@@ -12,7 +12,9 @@ export interface ApiEnvironment {
   SUPABASE_URL: string;
   GEMINI_API_KEY?: string;
   MASTER_ENCRYPTION_KEY?: string;
+  BYOK_ENCRYPTION_SECRET?: string;
   MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_CLIENT_KEY?: string;
   MIDTRANS_IS_PRODUCTION?: string;
 }
 

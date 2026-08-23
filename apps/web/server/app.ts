@@ -1015,6 +1015,7 @@ export function createApi(dependencies: ApiDependencies) {
     }
 
     const masterSecret =
+      context.env?.BYOK_ENCRYPTION_SECRET ||
       context.env?.MASTER_ENCRYPTION_KEY ||
       "default-development-master-secret-key-32-chars";
 
