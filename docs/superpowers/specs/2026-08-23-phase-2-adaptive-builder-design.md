@@ -1,4 +1,4 @@
-# Phase 2 Adaptive Builder Detailed Design Specification
+# Phase 2 — Adaptive Builder Design
 
 **Document Version:** 1.0.0  
 **Date:** 2026-08-23  
@@ -8,41 +8,48 @@
 
 ---
 
-## 1. Executive Summary & Objectives
+## 1. Scope
 
-Phase 2 delivers the core interactive value proposition of Rangkai: the **Adaptive Builder**.
-
-In Phase 1, users can authenticate, preserve an initial product idea, create draft projects, and manage project metadata in a secure, RLS-protected Cloudflare Worker + React application.
-
-Phase 2 introduces the **one-question-at-a-time adaptive grilling loop**, **live canonical blueprint graph synthesis**, **manual structural editing**, and **transparent readiness evaluation** without implementing final Build Pack generation (Phase 3) or paid usage accounting/BYOK (Phase 4).
-
-### Key Objectives
-
-1. **AI-Driven Idea Normalization & Seed Synthesis:** Normalize raw product descriptions into structured domain context and seed an initial canonical blueprint root (`product` node) and top-level modules.
-2. **Adaptive Question Engine:** Ask exactly one structured, high-leverage question at a time to resolve critical product boundaries, primary users, first-success actions, and business rules.
-3. **Live Canonical Blueprint Graph:** Transform AI question responses into validated patch operations that mutate the single source of truth (`packages/shared/src/schema/buildPack.ts`).
-4. **Interactive Builder UI (Dual-Pane Desktop & Tabbed Mobile):** Provide a focused question card on the left and an interactive React Flow canvas + accessible tree outline on the right, backed by node inspector editing.
-5. **Readiness & Unresolved Register:** Maintain a transparent multi-dimensional readiness model (0.00–1.00) that unlocks the "Review & Generate" action once critical boundaries are resolved.
+Phase 2 delivers the core interactive planning experience of Rangkai: the **Adaptive Builder**.
+It encompasses:
+- AI-assisted idea normalization and seed blueprint generation.
+- The one-question-at-a-time adaptive grilling loop.
+- Live canonical blueprint graph synthesis and real-time validation.
+- Dual-pane desktop and responsive mobile tabbed builder workspaces.
+- Interactive React Flow visualization with Dagre hierarchical layout and an accessible outline alternative.
+- Multi-dimensional readiness scoring and unresolved decision management.
+- Manual structural blueprint editing operations (rename, move, priority, phase, assumption confirmation).
 
 ---
 
-## 2. Architectural Boundaries & Non-Goals
+## 2. Source Requirements
 
-### Included in Phase 2
+Requirements derived directly from `docs/MASTER_SPEC.md`:
+- **Section 8 (Builder Experience):** Left pane for questions, right pane for live graph; mobile tab switching (`Pertanyaan` and `Blueprint`); accessible tree outline; selected node inspector.
+- **Section 9 (Adaptive Planning Engine):** Single-question flow; 5 core planning axes; 3 decision states (`confirmed`, `assumed`, `unresolved`); multi-dimensional readiness model (0.00–1.00); contradiction detection; subtype classification (saas, internal_tool, marketplace, content_platform, mobile_app, custom).
+- **Section 12 (Technical Architecture):** React 19 + Vite + Tailwind CSS 4; Cloudflare Worker API runtime; Hono framework; Supabase Auth/Postgres; Gemini capability-based model routing.
+- **Section 13 (Data Model):** `planning_sessions` and `answers` tables with RLS and owner isolation.
+- **Section 14 (API Contracts):** `/api/v1/projects/:id/planning-sessions`, `/api/v1/planning-sessions/:id/answers`, `/api/v1/projects/:id/blueprint`.
+- **Section 15 (AI Execution):** Structured JSON output via Zod schemas, 1-turn repair prompts, and deterministic fallbacks.
+- **Section 22 (Delivery Plan & Exit Gate):** Golden fixtures for 6 launch subtypes, all decisions captured in canonical state.
 
-- Gemini Planning Provider interface and Cloudflare Worker runtime integration via server-side environment secret (`GEMINI_API_KEY`).
-- Capability-based AI model routing using aliases (`fast`, `balanced`, `deep`).
-- Zod-enforced structured generation contracts for idea normalization and question/patch synthesis.
-- Postgres tables `planning_sessions` and `answers` with full RLS and trigger policies.
-- `/api/v1/projects/:id/planning-sessions`, `/api/v1/planning-sessions/:id`, `/api/v1/planning-sessions/:id/answers`, `/api/v1/planning-sessions/:id/review`, and `/api/v1/projects/:id/blueprint` endpoints.
-- Client route `/app/projects/:id/builder` with dual-pane layout (desktop) and synchronized tabbed view (mobile).
-- React Flow graph rendering with Dagre tree layout, custom node states (`confirmed`, `assumed`, `unresolved`), and node inspector drawer.
-- Accessible Hierarchical Outline alternative to canvas graph.
-- Manual blueprint editing operations: rename, edit description, add node, move node, remove node, change priority, confirm assumption, add/remove dependency.
-- AI Golden Fixture evaluation harness for all 6 launch subtypes.
+---
 
-### Explicitly Out of Scope for Phase 2
+## 3. Existing Foundations Reused
 
+Phase 2 builds on verified Phase 0 and Phase 1 foundations:
+- `packages/shared/src/schema/buildPack.ts`: `blueprintNodeSchema`, `blueprintDependencySchema`, `blueprintSchema`.
+- `packages/shared/src/schema/blueprintValidation.ts`: `validateBlueprint` (tree hierarchy, acyclic DAG verification, parent-child constraints).
+- `packages/shared/src/domain/stateMachine.ts`: `planningSessionTransitions`.
+- `packages/shared/src/domain/entitlements.ts`: `canCreateProject`, `canUseProFeatures`, `resolvePlanLimits`.
+- `packages/design-tokens`: Color scales, typography, elevation, and motion tokens.
+- `apps/web/server`: Hono router, Supabase JWT auth middleware, error handling envelope.
+
+---
+
+## 4. Explicit Non-Goals
+
+Phase 2 explicitly excludes:
 - Final Build Pack document compilation and markdown renderers (Phase 3).
 - ZIP packaging and Codex/Gemini/Claude export adapters (Phase 3).
 - Hosted quota consumption/accounting ledger and credit reservations (Phase 4).
@@ -52,187 +59,23 @@ Phase 2 introduces the **one-question-at-a-time adaptive grilling loop**, **live
 
 ---
 
-## 3. Shared Domain Models & Schema Contracts (`@rangkai/shared`)
+## 5. Canonical Planning State
 
-All state and network payloads are governed by strict Zod schemas defined in `@rangkai/shared`.
-
-### 3.1 Planning Session & Answer Schemas
-
-```ts
-// packages/shared/src/schema/planning.ts
-import { z } from "zod";
-import { blueprintDependencySchema, blueprintNodeSchema } from "./buildPack";
-
-export const decisionStateSchema = z.enum(["confirmed", "assumed", "unresolved"]);
-export type DecisionState = z.infer<typeof decisionStateSchema>;
-
-export const questionAnswerTypeSchema = z.enum([
-  "single_select",
-  "single_select_with_other",
-  "multi_select",
-  "text",
-]);
-export type QuestionAnswerType = z.infer<typeof questionAnswerTypeSchema>;
-
-export const questionOptionSchema = z.object({
-  id: z.string().min(1),
-  label: z.string().min(1),
-  whyRecommended: z.string().optional(),
-  recommended: z.boolean().default(false),
-});
-export type QuestionOption = z.infer<typeof questionOptionSchema>;
-
-export const adaptiveQuestionSchema = z.object({
-  id: z.string().min(1),
-  topic: z.string().min(1),
-  prompt: z.string().min(1),
-  whyItMatters: z.string().min(1),
-  answerType: questionAnswerTypeSchema,
-  options: z.array(questionOptionSchema).default([]),
-  allowSkip: z.boolean().default(true),
-});
-export type AdaptiveQuestion = z.infer<typeof adaptiveQuestionSchema>;
-
-export const readinessDimensionSchema = z.object({
-  dimension: z.string(),
-  score: z.number().min(0).max(1),
-  resolved: z.boolean(),
-  notes: z.string(),
-});
-export type ReadinessDimension = z.infer<typeof readinessDimensionSchema>;
-
-export const readinessScoreSchema = z.object({
-  overall: z.number().min(0).max(1),
-  readyForGeneration: z.boolean(),
-  dimensions: z.array(readinessDimensionSchema),
-  criticalGaps: z.array(z.string()),
-  unresolvedCount: z.number().int().min(0),
-});
-export type ReadinessScore = z.infer<typeof readinessScoreSchema>;
-
-export const unresolvedDecisionSchema = z.object({
-  id: z.string(),
-  topic: z.string(),
-  prompt: z.string(),
-  reason: z.string(),
-  nodeId: z.string().nullable().optional(),
-  createdAt: z.string().datetime(),
-});
-export type UnresolvedDecision = z.infer<typeof unresolvedDecisionSchema>;
-```
-
-### 3.2 Blueprint Patch Operation Schemas
-
-```ts
-export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
-  z.object({
-    op: z.literal("addNode"),
-    node: blueprintNodeSchema,
-  }),
-  z.object({
-    op: z.literal("updateNode"),
-    nodeId: z.string().uuid(),
-    changes: blueprintNodeSchema.partial().omit({ id: true }),
-  }),
-  z.object({
-    op: z.literal("moveNode"),
-    nodeId: z.string().uuid(),
-    newParentId: z.string().uuid().nullable(),
-  }),
-  z.object({
-    op: z.literal("removeNode"),
-    nodeId: z.string().uuid(),
-  }),
-  z.object({
-    op: z.literal("addDependency"),
-    dependency: blueprintDependencySchema,
-  }),
-  z.object({
-    op: z.literal("removeDependency"),
-    fromId: z.string().uuid(),
-    toId: z.string().uuid(),
-  }),
-]);
-export type BlueprintPatchOp = z.infer<typeof blueprintPatchOpSchema>;
-```
-
-### 3.3 AI Structured Output Contracts
-
-```ts
-export const ideaNormalizationOutputSchema = z.object({
-  normalizedTitle: z.string().min(1),
-  summary: z.string().min(1),
-  targetUser: z.string().min(1),
-  primaryProblem: z.string().min(1),
-  suggestedSubtype: z.enum([
-    "saas",
-    "internal_tool",
-    "marketplace",
-    "content_platform",
-    "mobile_app",
-    "custom",
-  ]),
-  initialNodes: z.array(blueprintNodeSchema),
-  initialDependencies: z.array(blueprintDependencySchema).default([]),
-  firstQuestion: adaptiveQuestionSchema,
-  readiness: readinessScoreSchema,
-});
-export type IdeaNormalizationOutput = z.infer<typeof ideaNormalizationOutputSchema>;
-
-export const questionSelectionOutputSchema = z.object({
-  readiness: readinessScoreSchema,
-  criticalGaps: z.array(z.string()),
-  contradictions: z.array(z.string()).default([]),
-  nextQuestion: adaptiveQuestionSchema.nullable(),
-  blueprintPatch: z.array(blueprintPatchOpSchema).default([]),
-  unresolvedAdditions: z.array(unresolvedDecisionSchema).default([]),
-});
-export type QuestionSelectionOutput = z.infer<typeof questionSelectionOutputSchema>;
-```
+The canonical planning state is the single source of truth for the project during planning.
+It is modeled in `@rangkai/shared` and persisted in Supabase:
+- **Project Intent:** `idea_text`, `normalized_context` (domain, target user, primary problem, subtype).
+- **Blueprint Hierarchy:** `nodes` (Product root, Module, Feature, Subfeature) and `dependencies` (acyclic DAG).
+- **Decision Provenance:** Each node tracks `decisionState` (`confirmed`, `assumed`, `unresolved`) and `sourceAnswerIds`.
+- **Readiness:** Multi-dimensional score object (`problem_user`, `first_success`, `scope_boundary`, `business_rules`, `technical_stack`, `data_entities`).
+- **Unresolved Register:** Explicit list of deferred/skipped questions requiring user resolution.
 
 ---
 
-## 4. AI Planning Provider & Capability Routing
+## 6. Persistence Model
 
-### 4.1 Provider Architecture
-
-```ts
-// apps/web/server/ai/provider.ts
-export interface StructuredGenerationInput<T> {
-  modelAlias: "fast" | "balanced" | "deep";
-  systemPrompt: string;
-  userPrompt: string;
-  responseSchema: z.ZodType<T>;
-  temperature?: number;
-  maxTokens?: number;
-}
-
-export interface PlanningProvider {
-  generateStructured<T>(input: StructuredGenerationInput<T>): Promise<T>;
-}
-```
-
-### 4.2 Capability Model Routing
-
-| Alias | Default Model | Responsibility in Phase 2 | Token Limit |
-|---|---|---|---|
-| `fast` | `gemini-2.5-flash` | Text classification, quick title generation | 1,024 |
-| `balanced` | `gemini-2.5-flash` | Idea normalization, adaptive question selection, blueprint patch synthesis | 4,096 |
-| `deep` | `gemini-2.5-pro` | Contradiction analysis, deep readiness evaluation | 8,192 |
-
-### 4.3 Deterministic Schema Repair & Fallback
-
-If the model response fails Zod schema validation:
-1. Attempt an automated single-turn repair prompt with the specific Zod validation errors.
-2. If repair fails, fall back to safe deterministic default states without crashing the user session.
-
----
-
-## 5. Database Schema & RLS (`supabase/migrations/202608230001_phase_2_adaptive_builder.sql`)
+Database tables added in `supabase/migrations/202608230001_phase_2_adaptive_builder.sql`:
 
 ```sql
--- Phase 2 Tables: planning_sessions and answers
-
 CREATE TABLE IF NOT EXISTS public.planning_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
@@ -252,9 +95,6 @@ CREATE TABLE IF NOT EXISTS public.planning_sessions (
   completed_at timestamptz
 );
 
-CREATE INDEX IF NOT EXISTS idx_planning_sessions_project ON public.planning_sessions (project_id);
-CREATE INDEX IF NOT EXISTS idx_planning_sessions_owner ON public.planning_sessions (owner_id);
-
 CREATE TABLE IF NOT EXISTS public.answers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   planning_session_id uuid NOT NULL REFERENCES public.planning_sessions(id) ON DELETE CASCADE,
@@ -266,127 +106,191 @@ CREATE TABLE IF NOT EXISTS public.answers (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-
-CREATE INDEX IF NOT EXISTS idx_answers_session ON public.answers (planning_session_id);
-CREATE INDEX IF NOT EXISTS idx_answers_owner ON public.answers (owner_id);
-
--- Enable RLS
-ALTER TABLE public.planning_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.answers ENABLE ROW LEVEL SECURITY;
-
--- Owner isolation policies
-CREATE POLICY "Users can manage own planning sessions"
-  ON public.planning_sessions
-  FOR ALL
-  USING (owner_id = auth.uid())
-  WITH CHECK (owner_id = auth.uid());
-
-CREATE POLICY "Users can manage own answers"
-  ON public.answers
-  FOR ALL
-  USING (owner_id = auth.uid())
-  WITH CHECK (owner_id = auth.uid());
 ```
 
----
-
-## 6. HTTP API Specification (`apps/web/server`)
-
-All endpoints live under `/api/v1` and require `Authorization: Bearer <supabase_jwt>`.
-
-### 6.1 `POST /api/v1/projects/:id/planning-sessions`
-- **Request:** `{ "idea": "A habit tracking app for busy remote developers" }`
-- **Behavior:**
-  - Verifies project ownership.
-  - Checks if an active session exists; resumes if present.
-  - If new, executes idea normalization via `GeminiPlanningProvider`.
-  - Creates root `product` node + initial module nodes.
-  - Generates initial `readiness` and `firstQuestion`.
-  - Persists session and returns `201 Created`.
-- **Response:** `PlanningSessionDetailResponse`
-
-### 6.2 `GET /api/v1/planning-sessions/:id`
-- **Behavior:** Returns full planning session state: `currentQuestion`, `currentBlueprint`, `readiness`, `answersHistory`, `unresolvedDecisions`.
-
-### 6.3 `POST /api/v1/planning-sessions/:id/answers`
-- **Request:**
-  ```json
-  {
-    "questionId": "q_first_success",
-    "answer": { "selectedOptionIds": ["sale"], "customText": null },
-    "decisionState": "confirmed"
-  }
-  ```
-- **Behavior:**
-  - Validates question ID matches `current_question.id`.
-  - Saves answer record.
-  - Calls `PlanningProvider` with answer history and current blueprint.
-  - Applies generated `blueprintPatch` atomically using `validateBlueprint`.
-  - Updates `readiness` and `current_question`.
-  - If budget is reached or critical gaps are resolved, sets `readyForGeneration: true`.
-
-### 6.4 `PATCH /api/v1/projects/:id/blueprint`
-- **Request:** `{ "operations": [ { "op": "updateNode", "nodeId": "...", "changes": { "title": "New Title" } } ] }`
-- **Behavior:**
-  - Validates operations against `blueprintPatchOpSchema`.
-  - Validates tree hierarchy and cyclic dependencies via `validateBlueprint`.
-  - Atomically persists updated blueprint and updates session/project.
+Transaction boundary: Answering a question saves the answer record and atomically updates `current_blueprint`, `readiness`, and `current_question` on the planning session.
 
 ---
 
-## 7. Frontend Builder Experience (`apps/web/src`)
+## 7. Adaptive Question Lifecycle
 
-### 7.1 Page Layout & Breakpoint Strategy
-
-- **Desktop (>= 1024px):** Dual-pane layout.
-  - **Left Pane (400px–480px fixed/resizable):** Sticky question card, why-it-matters explanation, AI recommendation badge, choice controls, custom other input, skip action, and dimension progress bars.
-  - **Right Pane (Flex fill):** Interactive React Flow canvas with mini-map, controls, and top bar toggle for **Canvas Graph** vs **Hierarchical Outline**.
-- **Narrow Screen (< 1024px, down to 360px):**
-  - Tab bar: `[Pertanyaan (1)]` and `[Blueprint (X nodes)]`.
-  - Answering a question remains on the Question tab while updating the badge counter and showing a subtle toast indicating added/updated nodes.
-  - Outline view is the default view on mobile for maximum touch usability and performance.
-
-### 7.2 React Flow Graph Visualization
-
-- **Nodes:**
-  - `ProductNode`: Purple accent border, root badge.
-  - `ModuleNode`: Cyan accent border, module grouping.
-  - `FeatureNode`: Mint accent border, priority badge (`must`, `should`, `could`).
-  - `SubfeatureNode`: Slate card, itemized capabilities.
-- **Node State Treatment:**
-  - `confirmed`: Solid mint border, check icon.
-  - `assumed`: Dashed amber border, AI tag.
-  - `unresolved`: Dotted coral border, alert tag.
-- **Layout:** Dagre auto-layout running left-to-right (`LR`) with smooth edge curves.
-- **Interactivity:**
-  - Click node: Opens Selected Node Inspector Drawer.
-  - Pan / Zoom / Fit View controls.
-
-### 7.3 Selected Node Inspector Drawer
-
-Allows direct manipulation:
-- Rename node title.
-- Edit markdown description.
-- Change priority (`must`, `should`, `could`, `wont_now`).
-- Change delivery phase (`MVP`, `Phase 2`, `Future`).
-- Toggle assumption status (`assumed` -> `confirmed`).
-- Delete node (cascades to orphaned children after user confirmation).
+1. **Session Start:** User creates session with idea text -> Engine normalizes idea -> Seeds root node & initial modules -> Generates `firstQuestion` -> Returns state.
+2. **Question Presentation:** Engine presents exactly one question with `topic`, `prompt`, `whyItMatters`, `answerType`, and recommended options.
+3. **Answer Submission:** User selects options, inputs custom text, skips, or selects "AI pilih".
+4. **Patch Synthesis:** AI synthesizes a `blueprintPatch` of atomic operations (`addNode`, `updateNode`, `moveNode`, `removeNode`, `addDependency`, `removeDependency`).
+5. **Validation & State Update:** Engine applies patch via `applyBlueprintPatch` with `validateBlueprint` constraints.
+6. **Readiness Evaluation:** Engine recalculates multi-dimensional readiness.
+7. **Next Step Decision:** If `readyForGeneration` or budget reached -> unlocks review/finalize; otherwise selects next targeted question.
 
 ---
 
-## 8. Verification & Golden Fixture Evaluation
+## 8. Decision & Provenance Semantics
 
-1. **Unit & Contract Testing:**
-   - 100% test coverage on `adaptiveQuestionSchema`, `blueprintPatchOpSchema`, and `validateBlueprint`.
-   - In-memory `PlanningSessionStore` and Hono route unit tests with mock `PlanningProvider`.
-2. **AI Provider Golden Fixtures:**
-   - Fixture verification against the 6 launch subtypes in `packages/shared/src/tests/fixtures/ai-golden/`.
-   - Verify that idea normalization produces valid Zod output and zero dependency cycles across all golden fixtures.
-3. **End-to-End Browser Tests (Playwright):**
-   - User creates project -> Enters builder -> Answers 3 questions -> Verifies nodes appear in React Flow and Outline -> Performs manual node rename -> Checks readiness update.
+- `confirmed`: Explicitly chosen or approved by the user. Visually represented by solid mint border and checkmark badge.
+- `assumed`: Inferred by the AI (e.g. via "AI pilih" or initial idea normalization). Visually marked with dashed amber border and "AI Asumsi" tag. Users can confirm assumptions with one click in the Node Inspector.
+- `unresolved`: Question skipped or deferred. Tracked in `unresolved_decisions` register. Visually indicated with dotted coral border.
+- **Provenance Tracking:** Every node stores `sourceAnswerIds: string[]` linking it back to the specific questions and answers that created or modified it.
 
 ---
 
-## 9. Next Steps
+## 9. Readiness Model
 
-Proceed directly to writing the Phase 2 Implementation Plan (`docs/superpowers/plans/2026-08-23-phase-2-adaptive-builder.md`).
+Readiness is evaluated across 6 core product dimensions:
+1. `problem_user`: Target audience and core pain point clarity.
+2. `first_success`: First core action and immediate value delivery path.
+3. `scope_boundary`: Clear MVP feature inclusions and non-goals.
+4. `business_rules`: Core logic, workflows, and edge case handling.
+5. `technical_stack`: Delivery medium, platform target, and constraints.
+6. `data_entities`: Key domain entities and relationships.
+
+Overall readiness (0.00–1.00) is a weighted sum. `readyForGeneration` is true when overall score >= 0.70 and zero critical blockers remain.
+
+---
+
+## 10. Contradiction Handling
+
+When an answer contradicts a previously confirmed decision or node:
+- The AI planning engine detects the contradiction during question selection/patch derivation.
+- It generates a specific contradiction resolution question highlighting the conflicting statements: `"Anda sebelumnya memilih X, tetapi kini memilih Y. Bagaimana hubungan keduanya?"`.
+- The existing node is not silently overwritten until the user resolves the conflict.
+
+---
+
+## 11. AI Provider Boundary
+
+```ts
+// apps/web/server/ai/provider.ts
+export interface StructuredGenerationInput<T> {
+  modelAlias: "fast" | "balanced" | "deep";
+  systemPrompt: string;
+  userPrompt: string;
+  responseSchema: z.ZodType<T>;
+  temperature?: number;
+  maxTokens?: number;
+}
+
+export interface PlanningProvider {
+  generateStructured<T>(input: StructuredGenerationInput<T>): Promise<T>;
+}
+```
+
+Capability model routing:
+- `fast`: `gemini-2.5-flash` (Token limit 1024, fast classification).
+- `balanced`: `gemini-2.5-flash` (Token limit 4096, idea normalization & patch synthesis).
+- `deep`: `gemini-2.5-pro` (Token limit 8192, contradiction detection & readiness review).
+
+---
+
+## 12. Structured Output Validation
+
+All AI responses must strictly conform to Zod schemas:
+- `ideaNormalizationOutputSchema`
+- `questionSelectionOutputSchema`
+- `blueprintPatchOpSchema`
+
+Error handling and repair protocol:
+1. Parse JSON and validate against Zod schema.
+2. If parsing fails, trigger a 1-turn repair prompt supplying the schema error diff.
+3. If repair fails, fall back to safe deterministic default question/patch without failing the HTTP request.
+
+---
+
+## 13. API Design
+
+All endpoints under `/api/v1` require `Authorization: Bearer <supabase_jwt>`:
+
+1. `POST /api/v1/projects/:id/planning-sessions`
+   - Input: `{ idea: string }`
+   - Output: `PlanningSessionDetailResponse` (status 201)
+2. `GET /api/v1/planning-sessions/:id`
+   - Output: `PlanningSessionDetailResponse`
+3. `POST /api/v1/planning-sessions/:id/answers`
+   - Input: `{ questionId: string, answer: AnswerInput, decisionState: DecisionState }`
+   - Output: `PlanningSessionDetailResponse`
+4. `POST /api/v1/planning-sessions/:id/review`
+   - Output: `{ readiness: ReadinessScore, unresolved: UnresolvedDecision[], summary: string }`
+5. `PATCH /api/v1/projects/:id/blueprint`
+   - Input: `{ operations: BlueprintPatchOp[] }`
+   - Output: `{ blueprint: Blueprint }`
+
+---
+
+## 14. Builder UI Architecture
+
+- **Desktop (>= 1024px):** Dual-pane workspace.
+  - Left pane (440px): Question card, "Kenapa ini penting", recommendation badges, option selectors, "AI pilih" button, and readiness dimension progress bars.
+  - Right pane (flex): Canvas view toggle (Graph / Outline), React Flow visual canvas, and Node Inspector drawer.
+- **Narrow/Mobile (< 1024px, 360px+):**
+  - Tab navigation: `[Pertanyaan (1)]` and `[Blueprint (N)]`.
+  - Outline view is the default on mobile for maximum touch ergonomics.
+  - Answering a question remains on the Question tab while updating the blueprint node badge.
+
+---
+
+## 15. Blueprint Graph Architecture
+
+- **React Flow Integration:** Derived visual layer; canonical state lives in `@rangkai/shared`.
+- **Nodes:** Custom nodes for `Product`, `Module`, `Feature`, `Subfeature` with state badges (`confirmed`, `assumed`, `unresolved`).
+- **Layout:** Dagre left-to-right (`LR`) tree layout computed dynamically whenever nodes or dependencies change.
+- **Outline Fallback:** Accessible tree view with keyboard navigation and expand/collapse support.
+
+---
+
+## 16. Failure & Recovery Behavior
+
+- **Draft Resilience:** Form answers and draft notes are cached in `sessionStorage` to prevent data loss on page refresh.
+- **Optimistic UI:** Question submission displays immediate loading skeleton; rollback occurs if API returns error.
+- **API Retries:** Network failures prompt a localized retry banner with cached answer state preserved.
+
+---
+
+## 17. Basic vs Pro Behavior
+
+- **Basic Tier:** Full access to Adaptive Builder, standard question budget (15 questions), live blueprint visualization, and manual structural editing.
+- **Pro Tier:** Access to deeper question budget (25 questions), advanced multi-tier dependency validation, and architectural trade-off analysis.
+
+---
+
+## 18. Testing Strategy
+
+- **Unit Tests:** 100% schema validation coverage on planning contracts and patch engine in `@rangkai/shared`.
+- **AI Contract Tests:** Mock `PlanningProvider` verifying structured schema serialization, repair, and error handling.
+- **Component Tests:** Vitest + React Testing Library testing `<QuestionCard />`, `<BlueprintCanvas />`, `<BlueprintOutline />`, and `<NodeInspector />`.
+- **Golden Fixture Tests:** AI planning harness validating 6 launch subtypes against canonical schemas.
+- **E2E Tests:** Playwright testing complete user journey: Idea -> Questions -> Live Graph -> Manual Node Edit -> Readiness review.
+
+---
+
+## 19. Security / Authorization
+
+- Supabase Row Level Security (RLS) on `planning_sessions` and `answers` ensuring users can only read and mutate their own sessions.
+- Server-side JWT bearer authentication on all `/api/v1` routes.
+- Secure environment management: `GEMINI_API_KEY` stored strictly on Cloudflare Worker server runtime; never exposed to browser.
+
+---
+
+## 20. Migration Considerations
+
+- Migration `202608230001_phase_2_adaptive_builder.sql` applies non-destructively on top of Phase 1 schema.
+- Uses `IF NOT EXISTS` for all tables, indexes, and RLS policies.
+- Foreign keys cascade on delete from `projects` and `profiles`.
+
+---
+
+## 21. Open Questions
+
+- *Resolved in Spec:* AI model selection is locked to Gemini 2.5 Flash / Pro capability routing.
+- *Resolved in Spec:* Graph layout uses Dagre tree layout derived from canonical nodes.
+- *No unresolved blockers remaining.*
+
+---
+
+## 22. Phase 2 Exit Gate
+
+Phase 2 is considered complete when:
+1. An authenticated user can submit an idea, answer 3+ adaptive questions, and see the blueprint grow in real time.
+2. Every node in the blueprint has an explicit decision state (`confirmed`, `assumed`, `unresolved`).
+3. Manual structural edits (add, edit, move, delete node) validate against acyclic graph rules.
+4. Readiness score reflects resolved dimensions and unlocks review.
+5. All 6 AI golden fixtures pass schema validation.
+6. Full test suite (`typecheck`, `lint`, `test`, `build`, `test:e2e`) passes cleanly.
