@@ -28,8 +28,8 @@ async function installSession(page: Page) {
 
 test("preserves a landing idea through the login handoff", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Apa ide software kamu?").fill("POS sederhana untuk warung");
-  await page.getByRole("button", { name: "Mulai merangkai" }).click();
+  await page.getByLabel("Punya ide software apa hari ini?").fill("POS sederhana untuk warung");
+  await page.getByRole("button", { name: "Urai Ide Sekarang" }).click();
 
   await expect(page).toHaveURL(/\/login\?returnTo=/);
   await expect(page.getByRole("heading", { name: "Simpan ide, lanjut merangkai." })).toBeVisible();
@@ -41,7 +41,7 @@ test("landing remains usable at its project breakpoints", async ({ page }, testI
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByLabel("Contoh blueprint")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mulai merangkai" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Urai Ide Sekarang" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({
     fullPage: true,

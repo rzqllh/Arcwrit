@@ -1,12 +1,23 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Check, CheckCircle2, CircleDashed, GitBranch, Sparkles, Terminal } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  CircleDashed,
+  FileCode2,
+  GitBranch,
+  HelpCircle,
+  Sparkles,
+} from "lucide-react";
 import { useState } from "react";
+import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "./ai-brand-icons";
 
 export interface HeroPreset {
   id: string;
   label: string;
   idea: string;
   question: {
+    gapTitle: string;
     prompt: string;
     reason: string;
     options: { id: string; label: string; state: "confirmed" | "assumed" }[];
@@ -14,13 +25,14 @@ export interface HeroPreset {
   };
   nodes: {
     title: string;
-    type: "module" | "feature";
+    type: "module" | "unresolved";
     state: "confirmed" | "assumed" | "unresolved";
-    children?: string[];
+    items: { label: string; state: "confirmed" | "assumed" | "unresolved" }[];
   }[];
   adapterPreview: {
     agent: string;
     file: string;
+    agentKind: "claude" | "gemini" | "codex";
     snippet: string;
   };
 }
@@ -29,35 +41,55 @@ export const HERO_PRESETS: HeroPreset[] = [
   {
     id: "pos",
     label: "Kasir Warung POS",
-    idea: "Aplikasi kasir warung dengan pencatatan transaksi cepat dan QRIS otomatis.",
+    idea: "Aplikasi kasir warung dengan transaksi kilat, QRIS otomatis, dan potong stok.",
     question: {
-      prompt: "Bagaimana cara kasir memproses pembayaran non-tunai?",
-      reason: "Menentukan integrasi gateway QRIS dinamis vs statis.",
+      gapTitle: "Metode Pembayaran & Hardware",
+      prompt: "Bagaimana cara kasir mencetak struk transaksi pelanggan?",
+      reason: "Menentukan apakah sistem butuh driver Web Bluetooth thermal atau cukup receipt digital via WA.",
       options: [
-        { id: "qris_dyn", label: "QRIS Dinamis (Midtrans Snap)", state: "confirmed" },
-        { id: "qris_static", label: "QRIS Statis Manual", state: "assumed" },
-        { id: "cash_only", label: "Hanya Tunai", state: "assumed" },
+        { id: "wa_receipt", label: "Struk Digital via WhatsApp (Rekomendasi MVP)", state: "confirmed" },
+        { id: "bt_printer", label: "Direct Bluetooth Thermal ESC/POS", state: "assumed" },
+        { id: "no_receipt", label: "Tanpa Struk (Catat Buku Kas Saja)", state: "assumed" },
       ],
-      selectedId: "qris_dyn",
+      selectedId: "wa_receipt",
     },
     nodes: [
       {
-        title: "Transaksi & Kasir",
+        title: "Checkout & Payment",
         type: "module",
         state: "confirmed",
-        children: ["Catat pesanan cepat", "Generate QRIS dinamis", "Cetak struk WhatsApp"],
+        items: [
+          { label: "Generate QRIS dinamis (Midtrans)", state: "confirmed" },
+          { label: "Kirim invoice PDF via WhatsApp API", state: "confirmed" },
+        ],
       },
       {
-        title: "Inventaris Barang",
+        title: "Manajemen Inventaris",
         type: "module",
         state: "confirmed",
-        children: ["Potong stok otomatis", "Alert stok menipis"],
+        items: [
+          { label: "Potong stok otomatis per item terjual", state: "confirmed" },
+          { label: "Alert peringatan stok menipis", state: "confirmed" },
+        ],
+      },
+      {
+        title: "Hardware Struk Fisik",
+        type: "unresolved",
+        state: "unresolved",
+        items: [
+          { label: "Driver Bluetooth Thermal ESC/POS (Perlu Keputusan)", state: "unresolved" },
+        ],
       },
     ],
     adapterPreview: {
       agent: "Claude Code",
       file: "CLAUDE.md",
-      snippet: "task(pos-01): implement dynamic QRIS checkout endpoint with idempotency",
+      agentKind: "claude",
+      snippet: `### Execution Order (Phase 1)
+- [ ] Task 1.1: Order ledger & payment webhook handler
+- [ ] Task 1.2: Idempotent QRIS settlement verification
+- [ ] Task 1.3: WhatsApp receipt queue dispatcher
+- [ ] Task 1.4: Realtime inventory stock decrement`,
     },
   },
   {
@@ -65,65 +97,103 @@ export const HERO_PRESETS: HeroPreset[] = [
     label: "Portal Klien SaaS",
     idea: "Portal klien terisolasi untuk approval kontrak, invoice, dan upload dokumen.",
     question: {
-      prompt: "Bagaimana hak akses klien antar workspace dibatasi?",
-      reason: "Menentukan aturan isolasi multi-tenant pada level PostgreSQL RLS.",
+      gapTitle: "Security & Multi-Tenancy",
+      prompt: "Bagaimana batas isolasi data antar workspace klien ditegakkan?",
+      reason: "Menentukan aturan arsitektur Row-Level Security (RLS) PostgreSQL dan middleware auth.",
       options: [
-        { id: "rls_strict", label: "Strict Tenant Isolation (RLS)", state: "confirmed" },
-        { id: "role_based", label: "Role-based Team Scopes", state: "assumed" },
+        { id: "rls_strict", label: "Strict Tenant Isolation via PostgreSQL RLS", state: "confirmed" },
+        { id: "app_level", label: "Filter Query Application-Level", state: "assumed" },
       ],
       selectedId: "rls_strict",
     },
     nodes: [
       {
-        title: "Workspace Tenant",
+        title: "Tenant Isolation",
         type: "module",
         state: "confirmed",
-        children: ["Multi-tenant RLS boundary", "Role & permission guard"],
+        items: [
+          { label: "Enforce tenant_id RLS policy di semua tabel", state: "confirmed" },
+          { label: "Role permission (Owner, Reviewer, Viewer)", state: "confirmed" },
+        ],
       },
       {
         title: "Approval Workflow",
         type: "module",
         state: "confirmed",
-        children: ["E-sign verification", "Audit trail timestamp"],
+        items: [
+          { label: "E-signature verification timestamp", state: "confirmed" },
+          { label: "Audit log perubahan status dokumen", state: "confirmed" },
+        ],
+      },
+      {
+        title: "Notifikasi Klien",
+        type: "unresolved",
+        state: "unresolved",
+        items: [
+          { label: "Webhook relay vs Email dispatch (Perlu Keputusan)", state: "unresolved" },
+        ],
       },
     ],
     adapterPreview: {
       agent: "OpenAI Codex",
       file: "AGENTS.md",
-      snippet: "rule(auth): enforce row-level security policy profiles_select_own on public.projects",
+      agentKind: "codex",
+      snippet: `## Security Invariants
+- rule(auth): Enforce tenant RLS on \`public.contracts\`
+- rule(sign): Cryptographic hash validation on e-sign
+- rule(audit): Append-only immutability for audit_logs`,
     },
   },
   {
     id: "community",
     label: "Platform Komunitas",
-    idea: "Platform kurasi bacaan dan diskusi buku dengan reputasi kontributor.",
+    idea: "Platform kurasi bacaan dan diskusi buku dengan sistem reputasi kontributor.",
     question: {
-      prompt: "Bagaimana sistem reputasi memoderasi diskusi publik?",
-      reason: "Menentukan kalkulasi skor keaktifan dan filter spam otomatis.",
+      gapTitle: "Anti-Spam & Moderasi",
+      prompt: "Bagaimana sistem reputasi memoderasi spam diskusi publik?",
+      reason: "Menentukan kalkulasi skor keaktifan karma vs filter otomatis abuse.",
       options: [
-        { id: "karma", label: "Skor Karma & Upvote Peer", state: "confirmed" },
-        { id: "mod_only", label: "Approval Manual Moderator", state: "assumed" },
+        { id: "karma", label: "Skor Karma & Upvote Peer (Rekomendasi)", state: "confirmed" },
+        { id: "mod_manual", label: "Moderasi Manual oleh Tim Admin", state: "assumed" },
       ],
       selectedId: "karma",
     },
     nodes: [
       {
-        title: "Feed Diskusi",
+        title: "Feed & Diskusi",
         type: "module",
         state: "confirmed",
-        children: ["Thread agregasi topik", "Anti-spam abuse limit"],
+        items: [
+          { label: "Thread agregasi topik & kurasi artikel", state: "confirmed" },
+          { label: "Anti-spam rate limiter per IP / User", state: "confirmed" },
+        ],
       },
       {
         title: "Sistem Reputasi",
         type: "module",
         state: "confirmed",
-        children: ["Kalkulasi poin kontribusi", "Badge verifikasi ahli"],
+        items: [
+          { label: "Kalkulasi poin kontribusi terverifikasi", state: "confirmed" },
+          { label: "Badge status kontributor ahli", state: "confirmed" },
+        ],
+      },
+      {
+        title: "Moderasi AI Toxicity",
+        type: "unresolved",
+        state: "unresolved",
+        items: [
+          { label: "Auto-hide komentar toksik via model (Perlu Keputusan)", state: "unresolved" },
+        ],
       },
     ],
     adapterPreview: {
       agent: "Gemini Antigravity",
       file: "GEMINI.md",
-      snippet: "plan(feed): build reputation scoring service with rate limiting and audit ledger",
+      agentKind: "gemini",
+      snippet: `## Core Directive & Principles
+- Repository evidence outranks assumptions
+- Enforce strict separation: Confirmed != Assumed != Unresolved
+- Verified: Rate-limiting on feed API endpoints`,
     },
   },
 ];
@@ -157,10 +227,10 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
           <span className="project-badge">{current.label}</span>
           <span className="chrome-status">
             <CircleDashed aria-hidden="true" size={13} className="spin-slow" />
-            Live Structured State
+            Live State
           </span>
         </div>
-        <div className="chrome-tabs" role="tablist">
+        <div className="chrome-tabs" role="tablist" aria-label="Mode Tampilan Preview">
           <button
             type="button"
             role="tab"
@@ -177,7 +247,7 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
             className={`tab-btn ${activeTab === "question" ? "is-active" : ""}`}
             onClick={() => setActiveTab("question")}
           >
-            Adaptive Question
+            Wawancara Adaptif
           </button>
           <button
             type="button"
@@ -214,16 +284,16 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
           {activeTab === "blueprint" && (
             <motion.div
               key={`blueprint-${current.id}`}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
               className="workbench-stage blueprint-stage"
             >
               {/* Product Root Card */}
               <div className="node-card product-node">
                 <div className="node-meta">
-                  <span className="node-tag">Product</span>
+                  <span className="node-tag">Product Intent</span>
                   <span className="decision-chip chip-confirmed">
                     <Check size={11} aria-hidden="true" /> Confirmed
                   </span>
@@ -240,21 +310,42 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
 
               <div className="module-grid">
                 {current.nodes.map((node) => (
-                  <div key={node.title} className="node-card module-node">
+                  <div
+                    key={node.title}
+                    className={`node-card module-node ${node.type === "unresolved" ? "is-unresolved-node" : ""}`}
+                  >
                     <div className="node-meta">
-                      <span className="node-tag module-tag">
-                        <GitBranch size={12} aria-hidden="true" /> Module
+                      <span className={`node-tag ${node.type === "unresolved" ? "unresolved-tag" : "module-tag"}`}>
+                        {node.type === "unresolved" ? (
+                          <>
+                            <AlertTriangle size={11} aria-hidden="true" /> Gap Detected
+                          </>
+                        ) : (
+                          <>
+                            <GitBranch size={11} aria-hidden="true" /> Module
+                          </>
+                        )}
                       </span>
-                      <span className="decision-chip chip-confirmed">
-                        <Check size={11} aria-hidden="true" /> Confirmed
+                      <span className={`decision-chip chip-${node.state}`}>
+                        {node.state === "confirmed" && <Check size={11} aria-hidden="true" />}
+                        {node.state === "unresolved" && <HelpCircle size={11} aria-hidden="true" />}
+                        {node.state}
                       </span>
                     </div>
                     <strong className="module-name">{node.title}</strong>
                     <ul className="feature-sublist">
-                      {node.children?.map((feat) => (
-                        <li key={feat}>
-                          <CheckCircle2 size={12} className="check-icon" aria-hidden="true" />
-                          <span>{feat}</span>
+                      {node.items.map((feat) => (
+                        <li
+                          key={feat.label}
+                          className={feat.state === "unresolved" ? "feature-unresolved" : ""}
+                        >
+                          {feat.state === "confirmed" && (
+                            <CheckCircle2 size={12} className="check-icon" aria-hidden="true" />
+                          )}
+                          {feat.state === "unresolved" && (
+                            <AlertTriangle size={12} className="alert-icon" aria-hidden="true" />
+                          )}
+                          <span>{feat.label}</span>
                         </li>
                       ))}
                     </ul>
@@ -267,9 +358,9 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
           {activeTab === "question" && (
             <motion.div
               key={`question-${current.id}`}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
               className="workbench-stage question-stage"
             >
@@ -277,10 +368,14 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
                 <span className="question-counter">
                   <Sparkles size={13} aria-hidden="true" /> Adaptive Grill Engine
                 </span>
-                <span className="gap-badge">Resolving Ambiguity</span>
+                <span className="gap-badge">
+                  <AlertTriangle size={11} aria-hidden="true" /> {current.question.gapTitle}
+                </span>
               </div>
               <h4 className="question-prompt">{current.question.prompt}</h4>
-              <p className="question-reason">{current.question.reason}</p>
+              <p className="question-reason">
+                <strong>Kenapa ini penting:</strong> {current.question.reason}
+              </p>
 
               <div className="option-list">
                 {current.question.options.map((opt) => (
@@ -308,24 +403,27 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
           {activeTab === "adapter" && (
             <motion.div
               key={`adapter-${current.id}`}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
               className="workbench-stage adapter-stage"
             >
               <div className="adapter-terminal-header">
-                <Terminal size={14} aria-hidden="true" />
-                <span className="terminal-agent">{current.adapterPreview.agent} Adapter</span>
-                <span className="terminal-file">{current.adapterPreview.file}</span>
+                <div className="terminal-agent-tag">
+                  {current.adapterPreview.agentKind === "claude" && <ClaudeIcon size={14} />}
+                  {current.adapterPreview.agentKind === "gemini" && <GeminiIcon size={14} />}
+                  {current.adapterPreview.agentKind === "codex" && <OpenAIIcon size={14} />}
+                  <span>{current.adapterPreview.agent}</span>
+                </div>
+                <span className="terminal-file">
+                  <FileCode2 size={12} aria-hidden="true" /> {current.adapterPreview.file}
+                </span>
               </div>
               <pre className="adapter-code">
                 <code>
-                  <span className="code-comment"># Derived from canonical state: {current.label}</span>{"\n"}
-                  <span className="code-accent">{current.adapterPreview.snippet}</span>{"\n"}
-                  <span className="code-sub">acceptance_criteria:</span>{"\n"}
-                  {"  - status code 200 with idempotent token\n"}
-                  {"  - RLS isolation strictly prevents cross-tenant access"}
+                  <span className="code-comment"># Generated deterministic Build Pack for {current.label}</span>{"\n"}
+                  <span className="code-accent">{current.adapterPreview.snippet}</span>
                 </code>
               </pre>
             </motion.div>
@@ -338,7 +436,9 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
         <span className="readiness-meter">
           <span className="readiness-fill" style={{ width: "88%" }} />
         </span>
-        <span className="readiness-text">Kesiapan Arsitektur: <strong>88% (Siap Bangun)</strong></span>
+        <span className="readiness-text">
+          Kesiapan Arsitektur: <strong>88% (Siap Eksekusi Agent)</strong>
+        </span>
       </div>
     </div>
   );

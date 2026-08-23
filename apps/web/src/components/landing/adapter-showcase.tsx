@@ -1,13 +1,14 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, Cpu, FileCode, Shield, Sparkles, Terminal } from "lucide-react";
+import { Check, Copy, Cpu, FileCode, Shield, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "./ai-brand-icons";
 
 interface AdapterItem {
   id: "codex" | "gemini" | "claude";
   title: string;
   toolName: string;
   filename: string;
-  icon: typeof Terminal;
+  icon: typeof ClaudeIcon;
   description: string;
   codeSnippet: string;
 }
@@ -18,7 +19,7 @@ const ADAPTERS: AdapterItem[] = [
     title: "Claude Code",
     toolName: "Anthropic Claude Code",
     filename: "CLAUDE.md",
-    icon: Terminal,
+    icon: ClaudeIcon,
     description:
       "Instruksi ringkas yang langsung ke poin: batas arsitektur, urutan task, dan test command. Claude tidak perlu menebak konteks proyek.",
     codeSnippet: `# CLAUDE.md — Rangkai Generated Build Pack
@@ -43,7 +44,7 @@ const ADAPTERS: AdapterItem[] = [
     title: "Gemini / Antigravity",
     toolName: "Google Antigravity & Gemini CLI",
     filename: "GEMINI.md",
-    icon: Cpu,
+    icon: GeminiIcon,
     description:
       "Memory dan aturan eksplisit—source of truth, batas confirmed vs assumed, dan verifikasi berbasis bukti objektif, bukan inferensi bebas.",
     codeSnippet: `# GEMINI.md — Project Memory & Agent Rules
@@ -62,9 +63,9 @@ const ADAPTERS: AdapterItem[] = [
   {
     id: "codex",
     title: "OpenAI Codex",
-    toolName: "Codex / Universal Agent",
+    toolName: "OpenAI Codex / Universal",
     filename: "AGENTS.md",
-    icon: FileCode,
+    icon: OpenAIIcon,
     description:
       "Dokumen referensi yang mendefinisikan aturan repo, convention, dan dependency graph—supaya Codex tahu apa yang perlu dikerjakan duluan.",
     codeSnippet: `# AGENTS.md — Coding Agent Configuration

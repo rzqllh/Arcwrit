@@ -17,10 +17,10 @@ describe("landing and authentication handoff", () => {
   it("preserves the landing idea and moves to login without a network call", () => {
     const screen = render(<LandingPage />);
 
-    fireEvent.change(screen.getByLabelText("Apa ide software kamu?"), {
+    fireEvent.change(screen.getByLabelText("Punya ide software apa hari ini?"), {
       target: { value: "  POS sederhana untuk warung  " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Mulai merangkai" }));
+    fireEvent.click(screen.getByRole("button", { name: "Urai Ide Sekarang" }));
 
     expect(readPendingIdea()).toBe("POS sederhana untuk warung");
     expect(window.location.pathname).toBe("/login");

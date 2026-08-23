@@ -1,17 +1,16 @@
 import {
   ArrowRight,
   Braces,
-  Cpu,
   FileCheck2,
   GitBranch,
   Lock,
   ShieldCheck,
   Sparkles,
-  Terminal,
   Zap,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "../components/landing/ai-brand-icons";
 import { AdapterShowcase } from "../components/landing/adapter-showcase";
 import { ArtifactInspectorGsap } from "../components/landing/artifact-inspector-gsap";
 import { LandingHeroShowcase } from "../components/landing/landing-hero-showcase";
@@ -82,7 +81,7 @@ export function LandingPage() {
             <div className="hero-eyebrow">
               <span className="eyebrow-pulsing-dot" aria-hidden="true" />
               <Sparkles size={13} aria-hidden="true" />
-              <span>Untuk AI Coding yang Lebih Terarah</span>
+              <span>Arsitektur AI Coding Anti-Halusinasi</span>
             </div>
 
             <h1 id="hero-title" className="hero-editorial-title">
@@ -91,18 +90,18 @@ export function LandingPage() {
             </h1>
 
             <p className="hero-summary-copy">
-              Coding agent bukan gagal karena bisa—mereka gagal karena kamu belum tahu apa yang sebenarnya ingin dibangun.{" "}
+              Coding agent sering ngelantur bukan karena mereka bodoh—tapi karena prompt kamu masih menyimpan ratusan asumsi yang belum diputuskan.{" "}
               <span className="brand-pill-inline">
                 <Braces size={12} className="inline-brace-icon" aria-hidden="true" />
                 <strong>Rangkai</strong>
               </span>{" "}
-              membantu kamu menemukan itu terlebih dahulu.
+              mengurai idemu lewat wawancara adaptif dan menguncinya jadi file instruksi yang siap dieksekusi.
             </p>
 
             {/* Quick Idea Composer Form */}
             <form id="hero-composer" className="hero-composer-box" onSubmit={submit} noValidate>
               <label htmlFor="hero-idea-input" className="composer-label">
-                Apa ide software kamu?
+                Punya ide software apa hari ini?
               </label>
               <div className="composer-input-wrapper">
                 <textarea
@@ -113,7 +112,7 @@ export function LandingPage() {
                     setIdea(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Contoh: Kasir warung dengan QRIS dan stok otomatis..."
+                  placeholder="Contoh: Aplikasi POS kasir warung kopi dengan QRIS dinamis, manajemen stok otomatis, dan struk WhatsApp..."
                   rows={3}
                   aria-describedby={error ? "idea-error idea-help" : "idea-help"}
                   aria-invalid={Boolean(error)}
@@ -122,10 +121,10 @@ export function LandingPage() {
 
               <div className="composer-action-row">
                 <p id="idea-help" className="privacy-reassurance">
-                  <Lock size={12} aria-hidden="true" /> Belum ada AI yang dipanggil di tahap ini.
+                  <Lock size={12} aria-hidden="true" /> Langsung coba gratis. AI baru dipanggil setelah kamu klik.
                 </p>
                 <button className="primary-button hero-submit-btn" type="submit">
-                  Mulai merangkai <ArrowRight size={16} aria-hidden="true" />
+                  Urai Ide Sekarang <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>
 
@@ -136,18 +135,18 @@ export function LandingPage() {
               )}
             </form>
 
-            {/* Supported Agent Ecosystem Strip */}
+            {/* Supported Agent Ecosystem Strip with Authentic Logos */}
             <div className="hero-agent-strip">
-              <span className="agent-strip-label">Kompatibel dengan:</span>
+              <span className="agent-strip-label">Format native untuk:</span>
               <div className="agent-pill-row">
                 <span className="agent-badge-pill pill-claude">
-                  <Terminal size={13} aria-hidden="true" /> Claude Code
+                  <ClaudeIcon size={14} /> Claude Code
                 </span>
                 <span className="agent-badge-pill pill-gemini">
-                  <Cpu size={13} aria-hidden="true" /> Gemini Antigravity
+                  <GeminiIcon size={14} /> Gemini Antigravity
                 </span>
                 <span className="agent-badge-pill pill-codex">
-                  <FileCheck2 size={13} aria-hidden="true" /> OpenAI Codex
+                  <OpenAIIcon size={14} /> OpenAI Codex
                 </span>
               </div>
             </div>
