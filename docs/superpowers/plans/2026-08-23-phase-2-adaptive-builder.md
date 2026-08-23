@@ -33,7 +33,7 @@
 - Produces `adaptiveQuestionSchema`, `readinessScoreSchema`, `unresolvedDecisionSchema`, `blueprintPatchOpSchema`, `applyBlueprintPatch`, and related TypeScript types.
 - Consumes `blueprintNodeSchema`, `blueprintDependencySchema`, and `validateBlueprint` from `packages/shared/src/schema/buildPack.ts` and `blueprintValidation.ts`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `packages/shared/src/tests/planning.test.ts`:
 ```ts
@@ -128,12 +128,12 @@ describe("Phase 2 Planning & Blueprint Patch Schemas", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm --filter @rangkai/shared test -- src/tests/planning.test.ts`  
 Expected: FAIL with missing exports `adaptiveQuestionSchema`, `applyBlueprintPatch`, etc.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 Create `packages/shared/src/schema/planning.ts`:
 ```ts
@@ -280,12 +280,12 @@ export function applyBlueprintPatch(
 
 Update `packages/shared/src/index.ts` to export planning schemas and `applyBlueprintPatch`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm --filter @rangkai/shared test`  
 Expected: PASS (all tests green).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/shared
