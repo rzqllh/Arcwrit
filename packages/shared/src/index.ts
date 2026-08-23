@@ -10,3 +10,5 @@ export * from './domain/stateMachine';
 export * from './domain/entitlements';
 export * from './domain/glossary';
 export * from './domain/blueprintPatch';
+export * from './domain/buildPackCompiler';
+export * from './renderers/markdownRenderer';

@@ -103,6 +103,7 @@ export const stackRecommendationSchema = z
     rationale: z.string().min(1),
   })
   .strict();
+export type StackRecommendation = z.infer<typeof stackRecommendationSchema>;
 
 export const dataRelationshipSchema = z
   .object({
