@@ -1,0 +1,31 @@
+{
+  "initialIdea": "Offline-first point of sale system for a specialty coffee shop.",
+  "expectedCriticalQuestions": [
+    "What payment methods must be supported at the counter?",
+    "How does receipt printing connect to the terminal?"
+  ],
+  "forbiddenAssumptions": [
+    "Do not assume constant internet connectivity.",
+    "Do not assume online delivery fleet integration."
+  ],
+  "minimumBlueprintNodes": [
+    {
+      "type": "product",
+      "titleSubstring": "Coffee Shop POS"
+    },
+    {
+      "type": "feature",
+      "titleSubstring": "Order Processing"
+    }
+  ],
+  "expectedUnresolved": ["Thermal printer integration model"],
+  "expectedCriticalGaps": ["offline_sync_strategy"],
+  "expectedDecisionStates": [
+    {
+      "nodeIdRef": "Coffee Shop POS",
+      "expectedState": "confirmed"
+    }
+  ],
+  "canonicalSchemaAssertions": ["blueprint.nodes.length >= 2"],
+  "traceabilityChecks": ["delivery.tasks.length > 0"]
+}

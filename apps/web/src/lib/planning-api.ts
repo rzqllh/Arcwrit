@@ -138,3 +138,9 @@ export class HttpPlanningSessionApi implements PlanningSessionApi {
     );
   }
 }
+
+export function createPlanningSessionApi(
+  accessToken: string,
+): PlanningSessionApi {
+  return new HttpPlanningSessionApi(() => Promise.resolve(accessToken));
+}

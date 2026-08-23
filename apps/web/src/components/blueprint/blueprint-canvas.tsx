@@ -1,4 +1,8 @@
-import type { BlueprintDependency, BlueprintNode } from "@rangkai/shared";
+import type {
+  Blueprint,
+  BlueprintDependency,
+  BlueprintNode,
+} from "@rangkai/shared";
 import {
   Background,
   BackgroundVariant,
@@ -14,8 +18,9 @@ import React, { useMemo } from "react";
 import { blueprintNodeTypes, type BlueprintNodeData } from "./custom-nodes";
 
 export interface BlueprintCanvasProps {
-  nodes: BlueprintNode[];
-  dependencies: BlueprintDependency[];
+  blueprint?: Blueprint;
+  nodes?: BlueprintNode[];
+  dependencies?: BlueprintDependency[];
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string) => void;
 }
@@ -24,11 +29,11 @@ const NODE_WIDTH = 250;
 const NODE_HEIGHT = 120;
 
 export function layoutBlueprint(
-  nodes: BlueprintNode[],
-  dependencies: BlueprintDependency[],
+  nodes: BlueprintNode[] = [],
+  dependencies: BlueprintDependency[] = [],
   direction: "LR" | "TB" = "LR",
 ): { nodes: Node<BlueprintNodeData>[]; edges: Edge[] } {
-  if (nodes.length === 0) {
+  if (!nodes || nodes.length === 0) {
     return { nodes: [], edges: [] };
   }
 
@@ -38,54 +43,86 @@ export function layoutBlueprint(
     rankdir: direction,
     nodesep: 40,
     ranksep: 80,
+    marginx: 20,
+    marginy: 20,
   });
 
   for (const node of nodes) {
     dagreGraph.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
   }
 
-  const flowEdges: Edge[] = [];
-
-  // 1. Hierarchy edges (Parent -> Child)
-  for (const node of nodes) {
-    if (node.parentId && nodes.some((n) => n.id === node.parentId)) {
-      const edgeId = `hierarchy-${node.parentId}-${node.id}`;
-      dagreGraph.setEdge(node.parentId, node.id);
-      flowEdges.push({
-        id: edgeId,
-        source: node.parentId,
-        target: node.id,
-        type: "smoothstep",
-        style: { stroke: "#52525b", strokeWidth: 1.5 },
-      });
-    }
-  }
-
-  // 2. Custom dependency edges
   for (const dep of dependencies) {
     if (
       nodes.some((n) => n.id === dep.fromId) &&
       nodes.some((n) => n.id === dep.toId)
     ) {
-      const edgeId = `dep-${dep.fromId}-${dep.toId}-${dep.type}`;
       dagreGraph.setEdge(dep.fromId, dep.toId);
-      flowEdges.push({
-        id: edgeId,
-        source: dep.fromId,
-        target: dep.toId,
-        type: "default",
-        animated: true,
-        style: { stroke: "#8b5cf6", strokeWidth: 2, strokeDasharray: "4 2" },
-        label: dep.type,
-        labelStyle: { fill: "#a78bfa", fontSize: 10, fontWeight: 600 },
-      });
+    }
+  }
+
+  // Also connect parent-child relationships as visual edges if no explicit dependency
+  for (const node of nodes) {
+    if (node.parentId && nodes.some((n) => n.id === node.parentId)) {
+      const alreadyHasEdge = dependencies.some(
+        (d) =>
+          (d.fromId === node.parentId && d.toId === node.id) ||
+          (d.fromId === node.id && d.toId === node.parentId),
+      );
+      if (!alreadyHasEdge) {
+        dagreGraph.setEdge(node.parentId, node.id);
+      }
     }
   }
 
   dagre.layout(dagreGraph);
 
+  const flowEdges: Edge[] = [];
+  const edgeSet = new Set<string>();
+
+  // Add dependency edges
+  for (const dep of dependencies) {
+    const edgeId = `e-${dep.fromId}-${dep.toId}`;
+    if (!edgeSet.has(edgeId)) {
+      edgeSet.add(edgeId);
+      flowEdges.push({
+        id: edgeId,
+        source: dep.fromId,
+        target: dep.toId,
+        animated: dep.type === "requires",
+        style: {
+          stroke:
+            dep.type === "blocks"
+              ? "#f43f5e"
+              : dep.type === "requires"
+                ? "#8b5cf6"
+                : "#64748b",
+          strokeWidth: 2,
+        },
+      });
+    }
+  }
+
+  // Add hierarchy edges
+  for (const node of nodes) {
+    if (node.parentId && nodes.some((n) => n.id === node.parentId)) {
+      const edgeId = `e-parent-${node.parentId}-${node.id}`;
+      if (!edgeSet.has(edgeId)) {
+        edgeSet.add(edgeId);
+        flowEdges.push({
+          id: edgeId,
+          source: node.parentId,
+          target: node.id,
+          style: { stroke: "#64748b", strokeWidth: 1.5, strokeDasharray: "4 4" },
+        });
+      }
+    }
+  }
+
   const flowNodes: Node<BlueprintNodeData>[] = nodes.map((node) => {
-    const nodeWithPos = dagreGraph.node(node.id);
+    const nodeWithPos = dagreGraph.node(node.id) || {
+      x: NODE_WIDTH / 2,
+      y: NODE_HEIGHT / 2,
+    };
     return {
       id: node.id,
       type: "blueprintNode",
@@ -103,11 +140,15 @@ export function layoutBlueprint(
 }
 
 export function BlueprintCanvas({
-  nodes,
-  dependencies,
+  blueprint,
+  nodes: rawNodesProp,
+  dependencies: rawDepsProp,
   selectedNodeId,
   onSelectNode,
 }: BlueprintCanvasProps) {
+  const nodes = blueprint ? blueprint.nodes : (rawNodesProp ?? []);
+  const dependencies = blueprint ? blueprint.dependencies : (rawDepsProp ?? []);
+
   const { flowNodes, flowEdges } = useMemo(() => {
     const { nodes: rawNodes, edges } = layoutBlueprint(nodes, dependencies);
     const nodesWithSelection = rawNodes.map((n) => ({

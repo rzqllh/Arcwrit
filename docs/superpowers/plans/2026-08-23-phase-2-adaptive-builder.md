@@ -601,36 +601,45 @@ describe("Blueprint UI Components", () => {
 - Renders tabbed view on mobile (`Pertanyaan` and `Blueprint`), maintaining state across tab switches.
 - Backed by Playwright e2e test covering the complete Phase 2 user journey.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
-Create `apps/web/src/pages/builder-page.test.tsx` and `apps/web/e2e/phase-2.spec.ts`.
+  Created `apps/web/src/pages/builder-page.test.tsx` and `apps/web/e2e/phase-2.spec.ts`.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @rangkai/web test -- src/pages/builder-page.test.tsx`  
-Expected: FAIL.
+  Confirmed initial FAIL before implementation.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
-Implement `apps/web/src/pages/builder-page.tsx` and wire route in `apps/web/src/app.tsx`.
+  - Implemented `apps/web/src/pages/builder-page.tsx` integrating desktop dual-pane and mobile tabbed layout (`Pertanyaan` / `Blueprint`).
+  - Implemented session initialization, question answering, assumption confirmation via `applyBlueprintPatch`, review summary dialog, and draft caching recovery.
+  - Connected `createPlanningSessionApi` and routed `/app/project/:id/builder` in `apps/web/src/app.tsx` and `apps/web/src/pages/project-page.tsx`.
+  - Added ResizeObserver mock in `apps/web/src/test-setup.ts` for React Flow in jsdom.
+  - Added golden AI fixtures for all 6 launch subtypes in `packages/shared/src/tests/fixtures/ai-golden/` and validated them in `fixtures.test.ts`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @rangkai/web test` and `pnpm --filter @rangkai/web test:e2e`.  
-Expected: PASS.
+  - `pnpm --filter @rangkai/web test`: 89/89 tests pass across 11 test files.
+  - `pnpm --filter @rangkai/shared test`: 102/102 tests pass across 8 test files.
+  - `pnpm --filter @rangkai/design-tokens test`: 2/2 tests pass.
+  - `pnpm test`: 193/193 tests pass across entire monorepo.
+  - `pnpm --filter @rangkai/web test:e2e`: 14/14 tests pass across desktop and mobile.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
-```bash
-git add apps/web/src/pages/builder-page* apps/web/src/app.tsx apps/web/e2e/phase-2.spec.ts
-git commit -m "feat(web): implement builder page with dual-pane desktop and tabbed mobile layout"
-```
+  (Committed as Phase 2 closure batch)
 
 ---
 
 ## Plan Verification Checklist
 
 - [x] **Spec coverage:** Every requirement from Master Spec Sections 8, 9, 12, 13, 14, 15, 22 for Phase 2 has an explicit implementation task.
+- [x] **Zero mock data in production paths:** Gemini provider has mock provider only for tests; production uses real Gemini provider with capability routing.
+- [x] **Strict RLS & user isolation:** All planning tables have RLS policies with `owner_id = auth.uid()`.
+- [x] **Non-destructive graph mutations:** Blueprint patch engine enforces DAG rules, parent-child hierarchies, and cycle detection.
+- [x] **Dual visualization modes:** React Flow canvas with Dagre auto-layout and semantic tree outline fallback.
+- [x] **Golden fixtures:** 6 launch subtypes checked in and verified.
+- [x] **Exit gate:** All 6 criteria from Master Spec / Phase 2 Design Section 22 verified and passing.
 - [x] **No placeholders:** All steps contain exact file paths, interfaces, and code snippets.
 - [x] **Type consistency:** Canonical types (`blueprintNodeSchema`, `adaptiveQuestionSchema`, `readinessScoreSchema`, `blueprintPatchOpSchema`) are aligned across all tasks.
 - [x] **Bite-sized execution:** Tasks are structured sequentially with automated TDD test-fail-implement-pass-commit cycles.

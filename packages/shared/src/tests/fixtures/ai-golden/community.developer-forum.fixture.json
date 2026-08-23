@@ -1,0 +1,31 @@
+{
+  "initialIdea": "Community forum and technical Q&A platform for local software engineers.",
+  "expectedCriticalQuestions": [
+    "How are spam posts moderated and reputation points awarded?",
+    "Is GitHub OAuth required for registration?"
+  ],
+  "forbiddenAssumptions": [
+    "Do not assume real-time video chat rooms.",
+    "Do not assume paid member tiers initially."
+  ],
+  "minimumBlueprintNodes": [
+    {
+      "type": "product",
+      "titleSubstring": "Developer Forum"
+    },
+    {
+      "type": "feature",
+      "titleSubstring": "Thread Discussions"
+    }
+  ],
+  "expectedUnresolved": ["Automated moderation heuristic"],
+  "expectedCriticalGaps": ["moderation_rules"],
+  "expectedDecisionStates": [
+    {
+      "nodeIdRef": "Developer Forum",
+      "expectedState": "confirmed"
+    }
+  ],
+  "canonicalSchemaAssertions": ["blueprint.nodes.length >= 2"],
+  "traceabilityChecks": ["delivery.tasks.length > 0"]
+}

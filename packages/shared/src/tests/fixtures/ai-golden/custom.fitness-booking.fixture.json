@@ -1,0 +1,31 @@
+{
+  "initialIdea": "On-demand personal trainer booking and schedule management app.",
+  "expectedCriticalQuestions": [
+    "How are trainer cancellations and refunds calculated?",
+    "What calendar syncing protocols are required (Google, Apple)?"
+  ],
+  "forbiddenAssumptions": [
+    "Do not assume continuous GPS location streaming.",
+    "Do not assume automatic trainer payroll processing."
+  ],
+  "minimumBlueprintNodes": [
+    {
+      "type": "product",
+      "titleSubstring": "Trainer Booking App"
+    },
+    {
+      "type": "feature",
+      "titleSubstring": "Session Scheduling"
+    }
+  ],
+  "expectedUnresolved": ["Cancellation refund grace period"],
+  "expectedCriticalGaps": ["scheduling_conflict_resolution"],
+  "expectedDecisionStates": [
+    {
+      "nodeIdRef": "Trainer Booking App",
+      "expectedState": "confirmed"
+    }
+  ],
+  "canonicalSchemaAssertions": ["blueprint.nodes.length >= 2"],
+  "traceabilityChecks": ["delivery.tasks.length > 0"]
+}

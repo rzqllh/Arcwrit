@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "./components/app-shell";
 import { useAuth } from "./auth/auth-context";
 import { createProjectApi, type ProjectApi } from "./lib/api";
+import {
+  createPlanningSessionApi,
+  type PlanningSessionApi,
+} from "./lib/planning-api";
 import { navigate } from "./lib/navigation";
 import { AuthCallbackPage } from "./pages/auth-callback-page";
 import { DashboardPage } from "./pages/dashboard-page";
@@ -23,6 +27,7 @@ export interface RouterAuthState {
 
 interface AppRouterProps {
   api?: ProjectApi;
+  planningApi?: PlanningSessionApi;
   auth: RouterAuthState;
 }
 
@@ -50,12 +55,18 @@ function AuthGuard({ auth, children }: { auth: RouterAuthState; children: React.
   return children;
 }
 
-export function AppRouter({ auth, api }: AppRouterProps) {
+export function AppRouter({ auth, api, planningApi }: AppRouterProps) {
   const location = usePathname();
   const pathname = location.split("?")[0];
   const projectApi = useMemo(
     () => api ?? (auth.session ? createProjectApi(auth.session.access_token) : null),
     [api, auth.session],
+  );
+  const sessionPlanningApi = useMemo(
+    () =>
+      planningApi ??
+      (auth.session ? createPlanningSessionApi(auth.session.access_token) : null),
+    [planningApi, auth.session],
   );
 
   if (pathname === "/") return <LandingPage />;
@@ -71,7 +82,14 @@ export function AppRouter({ auth, api }: AppRouterProps) {
         page = <NewProjectPage api={projectApi} />;
       } else {
         const match = pathname.match(/^\/app\/project\/([^/]+)\/builder$/);
-        if (match) page = <ProjectPage api={projectApi} projectId={match[1]} />;
+        if (match)
+          page = (
+            <ProjectPage
+              api={projectApi}
+              planningApi={sessionPlanningApi}
+              projectId={match[1]}
+            />
+          );
       }
     }
 

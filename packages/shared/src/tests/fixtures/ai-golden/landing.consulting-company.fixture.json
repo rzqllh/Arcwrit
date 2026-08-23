@@ -1,0 +1,31 @@
+{
+  "initialIdea": "Corporate landing page and lead capture form for a management consulting firm.",
+  "expectedCriticalQuestions": [
+    "Where should inbound consulting leads be routed?",
+    "Do you need multilingual content localization?"
+  ],
+  "forbiddenAssumptions": [
+    "Do not assume client portal login in MVP.",
+    "Do not assume automated quote pricing calculator."
+  ],
+  "minimumBlueprintNodes": [
+    {
+      "type": "product",
+      "titleSubstring": "Consulting Landing Page"
+    },
+    {
+      "type": "feature",
+      "titleSubstring": "Lead Capture"
+    }
+  ],
+  "expectedUnresolved": ["CRM webhook destination"],
+  "expectedCriticalGaps": ["form_validation_and_delivery"],
+  "expectedDecisionStates": [
+    {
+      "nodeIdRef": "Consulting Landing Page",
+      "expectedState": "confirmed"
+    }
+  ],
+  "canonicalSchemaAssertions": ["blueprint.nodes.length >= 2"],
+  "traceabilityChecks": ["delivery.tasks.length > 0"]
+}
