@@ -21,7 +21,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 import type { ApiEnvironment } from "./auth";
 import { GeminiPlanningProvider } from "./ai/gemini-provider";
-import type { PlanningProvider } from "./ai/provider";
+import { PlanningProviderError, type PlanningProvider } from "./ai/provider";
 import {
   PlanningService,
   PlanningServiceError,
@@ -102,7 +102,7 @@ interface ApiContext {
   };
 }
 
-type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 429 | 500 | 503;
+type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 429 | 500 | 502 | 503;
 
 function errorResponse(
   context: Context<ApiContext>,
@@ -1147,6 +1147,7 @@ export function createApi(dependencies: ApiDependencies) {
       );
     }
 
+    const previousStatus = payment.status;
     const normalizedStatus = normalizeMidtransStatus(
       payload.transaction_status,
       payload.fraud_status,
@@ -1159,7 +1160,7 @@ export function createApi(dependencies: ApiDependencies) {
       settledAt: normalizedStatus === "settled" ? new Date().toISOString() : undefined,
     });
 
-    if (normalizedStatus === "settled") {
+    if (normalizedStatus === "settled" && previousStatus !== "settled") {
       await billingStore.grantOrExtendEntitlement({
         userId: payment.userId,
         durationDays: payment.durationDays,
@@ -1291,6 +1292,15 @@ export function createApi(dependencies: ApiDependencies) {
         context,
         400,
         error.code,
+        error.message,
+      );
+    }
+
+    if (error instanceof PlanningProviderError) {
+      return errorResponse(
+        context,
+        502,
+        "AI_PROVIDER_ERROR",
         error.message,
       );
     }
