@@ -65,11 +65,16 @@ supabase db push
 
 ### Konfigurasi Auth Redirect URLs:
 Pada Dashboard Supabase > Authentication > URL Configuration:
-- **Site URL**: `https://rangkai.id` (atau domain staging)
+- **Site URL**: `https://rangkai.id` (atau domain staging / `http://localhost:5173`)
 - **Redirect URLs**:
-  - `https://rangkai.id/app/auth/callback`
-  - `https://staging.rangkai.id/app/auth/callback`
-  - `http://localhost:5173/app/auth/callback` (untuk local dev)
+  - `https://rangkai.id/auth/callback`
+  - `https://rangkai.id/**`
+  - `https://staging.rangkai.id/auth/callback`
+  - `https://staging.rangkai.id/**`
+  - `https://*.pages.dev/auth/callback`
+  - `https://*.pages.dev/**`
+  - `http://localhost:5173/auth/callback` (untuk local dev)
+  - `http://localhost:5173/**`
 
 ---
 

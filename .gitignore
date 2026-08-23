@@ -54,3 +54,8 @@ supabase/.temp/
 .impeccable
 skills-lock.json
 apps/web/artifacts/
+pnpm-lock.yaml
+package.json
+.npm-cache
+.wrangler.cache
+design.md
