@@ -80,6 +80,11 @@ export const basicBlueprintSchema = blueprintSchema.extend({
   nodes: z.array(basicBlueprintNodeSchema),
 });
 
+export type BlueprintNode = z.infer<typeof blueprintNodeSchema>;
+export type BasicBlueprintNode = z.infer<typeof basicBlueprintNodeSchema>;
+export type BlueprintDependency = z.infer<typeof blueprintDependencySchema>;
+export type BlueprintNodeType = BlueprintNode["type"];
+export type BlueprintPriority = BlueprintNode["priority"];
 export type Blueprint = z.infer<typeof blueprintSchema>;
 export type BasicBlueprint = z.infer<typeof basicBlueprintSchema>;
 
