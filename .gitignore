@@ -45,7 +45,12 @@ pnpm-debug.log*
 scratch/
 .temp/
 supabase/.temp/
+
+# AI agent config & artifacts (must not leak)
 .agents
 .claude
 .gemini
+.codex
+.impeccable
 skills-lock.json
+apps/web/artifacts/
