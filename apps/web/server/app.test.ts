@@ -12,6 +12,8 @@ import { MemoryPlanningSessionStore } from "./planning-store";
 import { MemoryRevisionStore } from "./revision-store";
 import { MemoryUsageStore } from "./usage-store";
 import { MemoryCredentialStore } from "./credential-store";
+import { MemoryBillingStore } from "./billing-store";
+import { calculateMidtransSignature } from "./midtrans";
 import type { PlanningProvider } from "./ai/provider";
 import { MockPlanningProvider } from "./ai/provider";
 import { ideaNormalizationOutputSchema } from "@rangkai/shared";
@@ -346,6 +348,7 @@ describe("Phase 2 planning session API", () => {
   let revisionStore: MemoryRevisionStore;
   let usageStore: MemoryUsageStore;
   let credentialStore: MemoryCredentialStore;
+  let billingStore: MemoryBillingStore;
   let app: ReturnType<typeof createApi>;
 
   function makeApp(provider: PlanningProvider = new MockPlanningProvider(makeNormalizationOutput())) {
@@ -359,6 +362,7 @@ describe("Phase 2 planning session API", () => {
           revisionStore,
           usageStore,
           credentialStore,
+          billingStore,
         };
       },
       createId: () => PROJECT_ID,
@@ -366,6 +370,7 @@ describe("Phase 2 planning session API", () => {
       planningProvider: provider,
       usageStore,
       credentialStore,
+      billingStore,
     });
   }
 
@@ -375,6 +380,7 @@ describe("Phase 2 planning session API", () => {
     revisionStore = new MemoryRevisionStore();
     usageStore = new MemoryUsageStore();
     credentialStore = new MemoryCredentialStore();
+    billingStore = new MemoryBillingStore();
     // Seed an owned project
     projectStore.projects.push({
       id: PROJECT_ID,
@@ -817,6 +823,227 @@ describe("Phase 2 planning session API", () => {
       );
       const getAfterDelBody = await getAfterDel.json();
       expect(getAfterDelBody.credentials.length).toBe(0);
+    });
+  });
+
+  describe("Phase 5: Billing & Midtrans Webhook API", () => {
+    it("GET /billing/status: returns current billing status and empty history", async () => {
+      const res = await app.request("/api/v1/billing/status", jsonRequest("GET"));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.summary.plan).toBe("basic");
+      expect(body.summary.isPro).toBe(false);
+      expect(body.summary.payments.length).toBe(0);
+    });
+
+    it("POST /billing/checkout: validates product and creates trusted order", async () => {
+      // 1. Invalid product
+      const invalidRes = await app.request(
+        "/api/v1/billing/checkout",
+        jsonRequest("POST", { productId: "invalid_plan" }),
+      );
+      expect(invalidRes.status).toBe(400);
+
+      // 2. Valid pro_30 checkout
+      const res30 = await app.request(
+        "/api/v1/billing/checkout",
+        jsonRequest("POST", { productId: "pro_30" }),
+      );
+      expect(res30.status).toBe(200);
+      const body30 = await res30.json();
+      expect(body30.orderId).toContain("ORDER-");
+      expect(body30.amountIdr).toBe(149000);
+      expect(body30.token).toBeDefined();
+      expect(body30.redirectUrl).toBeDefined();
+
+      // 3. Valid pro_90 checkout
+      const res90 = await app.request(
+        "/api/v1/billing/checkout",
+        jsonRequest("POST", { productId: "pro_90" }),
+      );
+      expect(res90.status).toBe(200);
+      const body90 = await res90.json();
+      expect(body90.amountIdr).toBe(399000);
+    });
+
+    it("POST /webhooks/midtrans: verifies signature and activates Pro entitlement", async () => {
+      // 1. Create checkout order first
+      const checkoutRes = await app.request(
+        "/api/v1/billing/checkout",
+        jsonRequest("POST", { productId: "pro_30" }),
+      );
+      const checkoutBody = await checkoutRes.json();
+      const orderId = checkoutBody.orderId;
+
+      // 2. Compute signature
+      const serverKey = "mock-server-key";
+      const statusCode = "200";
+      const grossAmount = "149000.00";
+      const validSig = await calculateMidtransSignature(orderId, statusCode, grossAmount, serverKey);
+
+      // 3. Reject invalid signature
+      const badSigRes = await app.request(
+        "/api/v1/webhooks/midtrans",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            order_id: orderId,
+            status_code: statusCode,
+            gross_amount: grossAmount,
+            signature_key: "invalid-signature",
+            transaction_status: "settlement",
+          }),
+        },
+      );
+      expect(badSigRes.status).toBe(401);
+
+      // 4. Accept valid webhook
+      const webhookRes = await app.request(
+        "/api/v1/webhooks/midtrans",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            order_id: orderId,
+            status_code: statusCode,
+            gross_amount: grossAmount,
+            signature_key: validSig,
+            transaction_status: "settlement",
+            transaction_id: "midtrans-trx-001",
+          }),
+        },
+      );
+      expect(webhookRes.status).toBe(200);
+      const webhookBody = await webhookRes.json();
+      expect(webhookBody.received).toBe(true);
+      expect(webhookBody.status).toBe("settled");
+
+      // 5. Verify user is now Pro
+      const statusRes = await app.request("/api/v1/billing/status", jsonRequest("GET"));
+      const statusBody = await statusRes.json();
+      expect(statusBody.summary.plan).toBe("pro");
+      expect(statusBody.summary.isPro).toBe(true);
+      expect(statusBody.summary.daysRemaining).toBeGreaterThanOrEqual(29);
+      expect(statusBody.summary.payments.length).toBe(1);
+      expect(statusBody.summary.payments[0].status).toBe("settled");
+    });
+  });
+
+  describe("Phase 5: Pro Workflow, Version History, Diff & Impact Proposals", () => {
+    it("GET /revisions, diff, restore: enforces Pro access boundary", async () => {
+      // 1. Finalize a session to create revision 1
+      const postResponse = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/planning-sessions`,
+        jsonRequest("POST", { idea: "POS kedai kopi" }),
+      );
+      const { session } = await postResponse.json();
+
+      const finRes1 = await app.request(
+        `/api/v1/planning-sessions/${session.id}/finalize`,
+        jsonRequest("POST"),
+      );
+      expect(finRes1.status).toBe(200);
+      const fin1 = await finRes1.json();
+      const rev1Id = fin1.revisionId;
+
+      // Basic user gets revisions list (limited to 1)
+      const listBasic = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/revisions`,
+        jsonRequest("GET"),
+      );
+      expect(listBasic.status).toBe(200);
+      const listBasicBody = await listBasic.json();
+      expect(listBasicBody.isPro).toBe(false);
+      expect(listBasicBody.revisions.length).toBe(1);
+
+      // Basic user cannot diff (403)
+      const diffBasic = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/revisions/${rev1Id}/diff`,
+        jsonRequest("GET"),
+      );
+      expect(diffBasic.status).toBe(403);
+      expect((await diffBasic.json()).error.code).toBe("PRO_REQUIRED");
+
+      // Basic user cannot restore (403)
+      const restoreBasic = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/revisions/${rev1Id}/restore`,
+        jsonRequest("POST"),
+      );
+      expect(restoreBasic.status).toBe(403);
+      expect((await restoreBasic.json()).error.code).toBe("PRO_REQUIRED");
+
+      // Upgrade user to Pro
+      await billingStore.grantOrExtendEntitlement({
+        userId: USER_ID,
+        durationDays: 30,
+        sourcePaymentId: "test-pay",
+      });
+
+      // Pro user can diff
+      const diffPro = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/revisions/${rev1Id}/diff`,
+        jsonRequest("GET"),
+      );
+      expect(diffPro.status).toBe(200);
+      const diffProBody = await diffPro.json();
+      expect(diffProBody.diff).toBeDefined();
+      expect(diffProBody.diff.summary).toBeDefined();
+
+      // Pro user can restore
+      const restorePro = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/revisions/${rev1Id}/restore`,
+        jsonRequest("POST"),
+      );
+      expect(restorePro.status).toBe(200);
+      const restoreProBody = await restorePro.json();
+      expect(restoreProBody.restored).toBe(true);
+      expect(restoreProBody.revision.revisionNumber).toBe(2);
+      expect(restoreProBody.revision.source).toBe("restore");
+    });
+
+    it("POST /impact-proposals and apply: generates structured proposal and applies patch", async () => {
+      // Start planning session
+      const postResponse = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/planning-sessions`,
+        jsonRequest("POST", { idea: "POS kedai kopi" }),
+      );
+      const { session } = await postResponse.json();
+
+      // Basic user is rejected
+      const propBasic = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/impact-proposals`,
+        jsonRequest("POST", { requestedChange: "Tambah integrasi printer Bluetooth" }),
+      );
+      expect(propBasic.status).toBe(403);
+
+      // Upgrade to Pro
+      await billingStore.grantOrExtendEntitlement({
+        userId: USER_ID,
+        durationDays: 30,
+        sourcePaymentId: "test-pay-pro",
+      });
+
+      // Pro user requests impact proposal
+      const propPro = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/impact-proposals`,
+        jsonRequest("POST", { requestedChange: "Tambah integrasi printer Bluetooth" }),
+      );
+      expect(propPro.status).toBe(200);
+      const propBody = await propPro.json();
+      expect(propBody.proposal).toBeDefined();
+      expect(propBody.proposal.summary).toContain("Bluetooth");
+      expect(propBody.proposal.patchOps.length).toBeGreaterThan(0);
+
+      // Pro user applies approved proposal
+      const applyRes = await app.request(
+        `/api/v1/projects/${PROJECT_ID}/impact-proposals/${propBody.proposal.id}/apply`,
+        jsonRequest("POST", { patchOps: propBody.proposal.patchOps }),
+      );
+      expect(applyRes.status).toBe(200);
+      const applyBody = await applyRes.json();
+      expect(applyBody.applied).toBe(true);
+      expect(applyBody.blueprint.nodes.length).toBeGreaterThan(session.currentBlueprint.nodes.length);
     });
   });
 });

@@ -119,6 +119,7 @@ export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
     .strict(),
 ]);
 export type BlueprintPatchOp = z.infer<typeof blueprintPatchOpSchema>;
+export type BlueprintPatchOperation = BlueprintPatchOp;
 
 export const ideaNormalizationOutputSchema = z
   .object({

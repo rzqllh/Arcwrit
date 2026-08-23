@@ -10,6 +10,7 @@ import {
 } from "./lib/planning-api";
 import { navigate } from "./lib/navigation";
 import { AuthCallbackPage } from "./pages/auth-callback-page";
+import { BillingPage } from "./pages/billing-page";
 import { DashboardPage } from "./pages/dashboard-page";
 import { ExportPage } from "./pages/export-page";
 import { LandingPage } from "./pages/landing-page";
@@ -20,6 +21,7 @@ import { PackPage } from "./pages/pack-page";
 import { ProjectPage } from "./pages/project-page";
 import { SettingsAiPage } from "./pages/settings-ai-page";
 import { createSettingsApi, type SettingsApi } from "./lib/settings-api";
+import { createBillingApi, type BillingApi } from "./lib/billing-api";
 
 export interface RouterAuthState {
   error: string | null;
@@ -33,6 +35,7 @@ interface AppRouterProps {
   api?: ProjectApi;
   planningApi?: PlanningSessionApi;
   settingsApi?: SettingsApi;
+  billingApi?: BillingApi;
   auth: RouterAuthState;
 }
 
@@ -60,7 +63,7 @@ function AuthGuard({ auth, children }: { auth: RouterAuthState; children: React.
   return children;
 }
 
-export function AppRouter({ auth, api, planningApi, settingsApi }: AppRouterProps) {
+export function AppRouter({ auth, api, planningApi, settingsApi, billingApi }: AppRouterProps) {
   const location = usePathname();
   const pathname = location.split("?")[0];
   const projectApi = useMemo(
@@ -79,6 +82,12 @@ export function AppRouter({ auth, api, planningApi, settingsApi }: AppRouterProp
       (auth.session ? createSettingsApi(auth.session.access_token) : null),
     [settingsApi, auth.session],
   );
+  const appBillingApi = useMemo(
+    () =>
+      billingApi ??
+      (auth.session ? createBillingApi(auth.session.access_token) : null),
+    [billingApi, auth.session],
+  );
 
   if (pathname === "/") return <LandingPage />;
   if (pathname === "/login") return <LoginPage />;
@@ -86,7 +95,11 @@ export function AppRouter({ auth, api, planningApi, settingsApi }: AppRouterProp
 
   if (pathname.startsWith("/app")) {
     let page: React.ReactNode = <NotFoundPage app />;
-    if (pathname === "/app/settings" || pathname === "/app/settings/ai") {
+    if (pathname === "/app/billing") {
+      if (appBillingApi) {
+        page = <BillingPage api={appBillingApi} />;
+      }
+    } else if (pathname === "/app/settings" || pathname === "/app/settings/ai") {
       if (appSettingsApi) {
         page = <SettingsAiPage api={appSettingsApi} />;
       }

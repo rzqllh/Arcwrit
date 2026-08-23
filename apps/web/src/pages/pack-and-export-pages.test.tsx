@@ -46,6 +46,11 @@ describe("PackPage and ExportPage Integration", () => {
         createdAt: NOW,
       }),
       exportPack: vi.fn(),
+      listRevisions: vi.fn().mockResolvedValue({ isPro: false, revisions: [] }),
+      getRevisionDiff: vi.fn(),
+      restoreRevision: vi.fn(),
+      requestImpactProposal: vi.fn(),
+      applyImpactProposal: vi.fn(),
     };
 
     render(<PackPage projectId={PROJECT_ID} api={mockApi} />);
@@ -87,6 +92,11 @@ describe("PackPage and ExportPage Integration", () => {
         content: "# GEMINI.md — Habit Tracker",
         contentType: "text/markdown",
       }),
+      listRevisions: vi.fn().mockResolvedValue({ isPro: false, revisions: [] }),
+      getRevisionDiff: vi.fn(),
+      restoreRevision: vi.fn(),
+      requestImpactProposal: vi.fn(),
+      applyImpactProposal: vi.fn(),
     };
 
     render(<ExportPage projectId={PROJECT_ID} api={mockApi} />);
@@ -114,6 +124,88 @@ describe("PackPage and ExportPage Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByText("# AGENTS.md — Codex Content")).toBeDefined();
+    });
+  });
+
+  it("renders Revision History and Diff viewer in PackPage", async () => {
+    const mockApi: ProjectApi = {
+      list: vi.fn(),
+      create: vi.fn(),
+      get: vi.fn().mockResolvedValue(mockProject),
+      update: vi.fn(),
+      archive: vi.fn(),
+      restore: vi.fn(),
+      getPack: vi.fn().mockResolvedValue({
+        pack: parsedBasicPack,
+        revisionNumber: 2,
+        revisionId: "rev-2",
+        createdAt: NOW,
+      }),
+      exportPack: vi.fn(),
+      listRevisions: vi.fn().mockResolvedValue({
+        isPro: true,
+        revisions: [
+          {
+            id: "rev-2",
+            revisionNumber: 2,
+            source: "restore",
+            changeSummary: {},
+            parentRevisionId: "rev-1",
+            createdAt: NOW,
+          },
+          {
+            id: "rev-1",
+            revisionNumber: 1,
+            source: "generation",
+            changeSummary: {},
+            parentRevisionId: null,
+            createdAt: "2026-08-20T00:00:00.000Z",
+          },
+        ],
+      }),
+      getRevisionDiff: vi.fn().mockResolvedValue({
+        diff: {
+          summary: "Perubahan: 1 node blueprint ditambah",
+          changedSections: ["Blueprint"],
+          addedNodes: ["Cloud Sync Node"],
+          removedNodes: [],
+          addedTasks: [],
+          removedTasks: [],
+          addedEntities: [],
+          removedEntities: [],
+        },
+      }),
+      restoreRevision: vi.fn().mockResolvedValue({
+        restored: true,
+        revision: { id: "rev-3", revisionNumber: 3, source: "restore" },
+      }),
+      requestImpactProposal: vi.fn(),
+      applyImpactProposal: vi.fn(),
+    };
+
+    render(<PackPage projectId={PROJECT_ID} api={mockApi} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Habit Tracker App")).toBeDefined();
+    });
+
+    // Switch to Revisions tab
+    fireEvent.click(screen.getByText(/6. Riwayat Versi/i));
+
+    await waitFor(() => {
+      expect(screen.getByText("Daftar Revisi (2)")).toBeDefined();
+      expect(screen.getByText("Revisi #2")).toBeDefined();
+      expect(screen.getByText("Revisi #1")).toBeDefined();
+    });
+
+    // Click "Lihat Diff" on rev-1
+    const diffButtons = screen.getAllByRole("button", { name: "Lihat Diff" });
+    fireEvent.click(diffButtons[1]);
+
+    await waitFor(() => {
+      expect(mockApi.getRevisionDiff).toHaveBeenCalledWith(PROJECT_ID, "rev-1");
+      expect(screen.getByText("Perubahan: 1 node blueprint ditambah")).toBeDefined();
+      expect(screen.getByText("Cloud Sync Node")).toBeDefined();
     });
   });
 });

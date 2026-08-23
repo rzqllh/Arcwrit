@@ -1,4 +1,4 @@
-import { Braces, FolderKanban, LogOut, Plus, Settings } from "lucide-react";
+import { Braces, CreditCard, FolderKanban, LogOut, Plus, Settings } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
 import { navigate } from "../lib/navigation";
@@ -29,6 +29,9 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
             <span>Basic</span>
             <small>{email ?? "Akun Rangkai"}</small>
           </div>
+          <a href="/app/billing" className="sidebar-action">
+            <CreditCard aria-hidden="true" /> Paket & Langganan Pro
+          </a>
           <a href="/app/settings/ai" className="sidebar-action">
             <Settings aria-hidden="true" /> Pengaturan AI & Kuota
           </a>

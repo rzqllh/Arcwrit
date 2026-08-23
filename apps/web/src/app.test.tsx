@@ -43,6 +43,11 @@ function api(overrides: Partial<ProjectApi> = {}): ProjectApi {
     restore: vi.fn(),
     getPack: vi.fn(),
     exportPack: vi.fn(),
+    listRevisions: vi.fn().mockResolvedValue({ isPro: false, revisions: [] }),
+    getRevisionDiff: vi.fn(),
+    restoreRevision: vi.fn(),
+    requestImpactProposal: vi.fn(),
+    applyImpactProposal: vi.fn(),
     ...overrides,
   };
 }

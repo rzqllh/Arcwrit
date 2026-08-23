@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { SupabaseBillingStore } from "./billing-store";
 import { SupabaseCredentialStore } from "./credential-store";
 import { SupabasePlanningSessionStore } from "./planning-store";
 import { SupabaseProjectStore } from "./project-store";
@@ -11,6 +12,8 @@ export interface ApiEnvironment {
   SUPABASE_URL: string;
   GEMINI_API_KEY?: string;
   MASTER_ENCRYPTION_KEY?: string;
+  MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_IS_PRODUCTION?: string;
 }
 
 export async function authenticateRequest(
@@ -44,5 +47,6 @@ export async function authenticateRequest(
     revisionStore: new SupabaseRevisionStore(client),
     usageStore: new SupabaseUsageStore(client),
     credentialStore: new SupabaseCredentialStore(client),
+    billingStore: new SupabaseBillingStore(client),
   };
 }

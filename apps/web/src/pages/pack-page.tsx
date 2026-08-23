@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Project } from "@rangkai/shared";
-import { ProjectApi, ProjectPackResponse } from "../lib/api";
+import { Project, RevisionDiff } from "@rangkai/shared";
+import { ProjectApi, ProjectPackResponse, RevisionItem } from "../lib/api";
 import { navigate } from "../lib/navigation";
 import { PlanningSessionApi } from "../lib/planning-api";
 
@@ -16,8 +16,14 @@ export function PackPage({ projectId, api }: PackPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "brief" | "decisions" | "stack" | "dataModel" | "delivery" | "pro"
+    "brief" | "decisions" | "stack" | "dataModel" | "delivery" | "revisions" | "pro"
   >("brief");
+  const [revisions, setRevisions] = useState<RevisionItem[]>([]);
+  const [isUserPro, setIsUserPro] = useState(false);
+  const [selectedDiffRevId, setSelectedDiffRevId] = useState<string | null>(null);
+  const [diffData, setDiffData] = useState<RevisionDiff | null>(null);
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [restoring, setRestoring] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -41,6 +47,16 @@ export function PackPage({ projectId, api }: PackPageProps) {
             setPackData(null);
           }
         }
+
+        try {
+          const revRes = await api.listRevisions(projectId);
+          if (mounted) {
+            setIsUserPro(revRes.isPro);
+            setRevisions(revRes.revisions);
+          }
+        } catch {
+          // ignore error for optional revision metadata
+        }
       } catch (err: unknown) {
         if (mounted) {
           setError(
@@ -61,6 +77,38 @@ export function PackPage({ projectId, api }: PackPageProps) {
       mounted = false;
     };
   }, [api, projectId]);
+
+  const handleSelectDiff = async (revId: string) => {
+    try {
+      setSelectedDiffRevId(revId);
+      setDiffLoading(true);
+      const res = await api.getRevisionDiff(projectId, revId);
+      setDiffData(res.diff);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat perbandingan diff.");
+    } finally {
+      setDiffLoading(false);
+    }
+  };
+
+  const handleRestore = async (revId: string) => {
+    if (!window.confirm("Pulihkan versi ini sebagai revisi aktif project?")) return;
+    try {
+      setRestoring(true);
+      await api.restoreRevision(projectId, revId);
+      const freshPack = await api.getPack(projectId);
+      setPackData(freshPack);
+      const revRes = await api.listRevisions(projectId);
+      setRevisions(revRes.revisions);
+      setSelectedDiffRevId(null);
+      setDiffData(null);
+      alert("Versi berhasil dipulihkan!");
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Gagal memulihkan versi.");
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -208,6 +256,16 @@ export function PackPage({ projectId, api }: PackPageProps) {
           }`}
         >
           5. Rencana Tugas ({pack.delivery.tasks.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("revisions")}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            activeTab === "revisions"
+              ? "bg-zinc-800 text-zinc-100"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40"
+          }`}
+        >
+          6. Riwayat Versi ({revisions.length || 1})
         </button>
         {!isPro && (
           <button
@@ -409,51 +467,37 @@ export function PackPage({ projectId, api }: PackPageProps) {
         {activeTab === "delivery" && (
           <div className="space-y-6">
             {pack.delivery.phases.map((phase) => (
-              <div
-                key={phase.id}
-                className="p-5 bg-zinc-900 border border-zinc-800 rounded-xl space-y-4"
-              >
-                <div>
-                  <h3 className="text-base font-semibold text-zinc-100">
-                    {phase.name}
-                  </h3>
-                  <p className="text-xs text-zinc-400">{phase.description}</p>
+              <div key={phase.id} className="p-5 bg-zinc-900 border border-zinc-800 rounded-xl space-y-3">
+                <div className="flex items-center gap-3">
+                  <h4 className="text-base font-bold text-zinc-200">{phase.name}</h4>
+                  <span className="text-xs text-zinc-500">{phase.description}</span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-3">
                   {pack.delivery.tasks
                     .filter((t) => t.phaseId === phase.id)
                     .map((task) => (
                       <div
                         key={task.id}
-                        className="p-4 bg-zinc-950 border border-zinc-800/70 rounded-lg space-y-2"
+                        className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="text-sm font-semibold text-zinc-200">
-                            <span className="text-zinc-500 font-mono mr-2">
-                              [{task.id}]
-                            </span>
-                            {task.title}
-                          </h4>
-                          <span className="text-xs font-mono text-zinc-500">
-                            Refs: {task.sourceRequirementRefs.join(", ")}
+                          <span className="font-medium text-zinc-100">{task.title}</span>
+                          <span className="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                            {task.id}
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-400 leading-relaxed">
-                          {task.description}
-                        </p>
-
-                        <div className="pt-2 border-t border-zinc-800/60 space-y-1">
-                          <span className="text-xs font-semibold text-zinc-400 uppercase">
-                            Acceptance Criteria:
-                          </span>
+                        {task.description && (
+                          <p className="text-xs text-zinc-400">{task.description}</p>
+                        )}
+                        <div className="space-y-1">
                           {task.acceptanceCriteria.map((ac) => (
                             <div
                               key={ac.id}
                               className="flex items-center gap-2 text-xs text-zinc-300"
                             >
-                              <span className="text-zinc-500">☐</span>
-                              <span>{ac.statement}</span>
+                              <span className="text-emerald-500">✓</span>
+                              {ac.statement}
                             </div>
                           ))}
                         </div>
@@ -462,6 +506,157 @@ export function PackPage({ projectId, api }: PackPageProps) {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {activeTab === "revisions" && (
+          <div className="space-y-6">
+            {!isUserPro && (
+              <div className="p-4 bg-amber-950/30 border border-amber-800/50 rounded-xl flex items-center justify-between gap-4">
+                <p className="text-xs text-amber-200">
+                  ⚡ Tingkatkan ke <strong>Rangkai Pro</strong> untuk melihat riwayat versi lengkap, visualisasi diff, dan memulihkan versi sebelumnya kapan saja.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/app/billing")}
+                  className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded-lg whitespace-nowrap"
+                >
+                  Upgrade ke Pro
+                </button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Revision List */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
+                  Daftar Revisi ({revisions.length || 1})
+                </h3>
+                <div className="space-y-2">
+                  {(revisions.length > 0
+                    ? revisions
+                    : [
+                        {
+                          id: packData.revisionId,
+                          revisionNumber: packData.revisionNumber,
+                          source: "generation",
+                          changeSummary: {},
+                          parentRevisionId: null,
+                          createdAt: new Date().toISOString(),
+                        },
+                      ]
+                  ).map((r) => (
+                    <div
+                      key={r.id}
+                      className={`p-4 rounded-xl border transition-colors ${
+                        selectedDiffRevId === r.id
+                          ? "bg-emerald-950/30 border-emerald-500/60 text-emerald-200"
+                          : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-mono font-bold text-sm text-zinc-100">
+                          Revisi #{r.revisionNumber}
+                        </span>
+                        <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">
+                          {r.source}
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-400 mb-3">
+                        {new Date(r.createdAt).toLocaleString("id-ID")}
+                      </p>
+
+                      {isUserPro && (
+                        <div className="flex items-center gap-2 pt-2 border-t border-zinc-800/80">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectDiff(r.id)}
+                            className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium rounded"
+                          >
+                            Lihat Diff
+                          </button>
+                          {r.id !== packData.revisionId && (
+                            <button
+                              type="button"
+                              onClick={() => handleRestore(r.id)}
+                              disabled={restoring}
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-zinc-950 text-xs font-bold rounded"
+                            >
+                              Restore
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Diff Viewer */}
+              <div className="md:col-span-2 space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
+                  Perbandingan Perubahan (Diff)
+                </h3>
+
+                {diffLoading ? (
+                  <div className="p-8 bg-zinc-900 border border-zinc-800 rounded-xl text-center text-zinc-400 text-xs animate-pulse">
+                    Menghitung diff arsitektur...
+                  </div>
+                ) : diffData ? (
+                  <div className="p-6 bg-zinc-900 border border-zinc-800 rounded-xl space-y-4">
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold text-emerald-400">
+                        Ringkasan Perubahan
+                      </span>
+                      <p className="text-sm text-zinc-200 font-medium">{diffData.summary}</p>
+                    </div>
+
+                    {diffData.addedNodes.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="text-xs font-semibold text-emerald-400">
+                          + Node Blueprint Ditambahkan ({diffData.addedNodes.length})
+                        </span>
+                        <ul className="text-xs text-zinc-300 list-disc list-inside space-y-0.5">
+                          {diffData.addedNodes.map((n, i) => (
+                            <li key={i}>{n}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {diffData.removedNodes.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="text-xs font-semibold text-red-400">
+                          - Node Blueprint Dihapus ({diffData.removedNodes.length})
+                        </span>
+                        <ul className="text-xs text-zinc-300 list-disc list-inside space-y-0.5">
+                          {diffData.removedNodes.map((n, i) => (
+                            <li key={i}>{n}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {diffData.addedTasks.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="text-xs font-semibold text-emerald-400">
+                          + Tugas Delivery Baru ({diffData.addedTasks.length})
+                        </span>
+                        <ul className="text-xs text-zinc-300 list-disc list-inside space-y-0.5">
+                          {diffData.addedTasks.map((t, i) => (
+                            <li key={i}>{t}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-8 bg-zinc-900 border border-zinc-800 rounded-xl text-center text-zinc-500 text-xs">
+                    Pilih salah satu revisi di samping untuk melihat rincian perubahan arsitektur.
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 

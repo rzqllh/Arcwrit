@@ -6,10 +6,13 @@ import {
   updateProjectInputSchema,
   type AdapterId,
   type BasicBuildPack,
+  type Blueprint,
+  type BlueprintPatchOperation,
   type CreateProjectInput,
   type ProBuildPack,
   type Project,
   type ProjectListResponse,
+  type RevisionDiff,
   type UpdateProjectInput,
 } from "@rangkai/shared";
 
@@ -30,6 +33,23 @@ export interface ProjectPackResponse {
   revisionNumber: number;
   revisionId: string;
   createdAt?: string;
+}
+
+export interface RevisionItem {
+  id: string;
+  revisionNumber: number;
+  source: string;
+  changeSummary: Record<string, unknown>;
+  parentRevisionId: string | null;
+  createdAt: string;
+}
+
+export interface ImpactProposal {
+  id: string;
+  summary: string;
+  affectedNodeIds: string[];
+  patchOps: BlueprintPatchOperation[];
+  explanation: string;
 }
 
 export interface ExportOptions {
@@ -54,6 +74,11 @@ export interface ProjectApi {
   restore(projectId: string): Promise<Project>;
   getPack(projectId: string): Promise<ProjectPackResponse>;
   exportPack(projectId: string, options?: ExportOptions): Promise<ExportResponse>;
+  listRevisions(projectId: string): Promise<{ isPro: boolean; revisions: RevisionItem[] }>;
+  getRevisionDiff(projectId: string, revisionId: string): Promise<{ diff: RevisionDiff }>;
+  restoreRevision(projectId: string, revisionId: string): Promise<{ restored: boolean; revision: { id: string; revisionNumber: number; source: string } }>;
+  requestImpactProposal(projectId: string, requestedChange: string): Promise<{ proposal: ImpactProposal }>;
+  applyImpactProposal(projectId: string, proposalId: string, patchOps: BlueprintPatchOperation[]): Promise<{ applied: boolean; blueprint: Blueprint }>;
 }
 
 interface ProjectResponse {
@@ -157,6 +182,29 @@ export function createProjectApi(
         body: JSON.stringify(options),
       })) as ExportResponse;
       return result;
+    },
+    async listRevisions(projectId) {
+      return (await call(`/${projectId}/revisions`)) as { isPro: boolean; revisions: RevisionItem[] };
+    },
+    async getRevisionDiff(projectId, revisionId) {
+      return (await call(`/${projectId}/revisions/${revisionId}/diff`)) as { diff: RevisionDiff };
+    },
+    async restoreRevision(projectId, revisionId) {
+      return (await call(`/${projectId}/revisions/${revisionId}/restore`, {
+        method: "POST",
+      })) as { restored: boolean; revision: { id: string; revisionNumber: number; source: string } };
+    },
+    async requestImpactProposal(projectId, requestedChange) {
+      return (await call(`/${projectId}/impact-proposals`, {
+        method: "POST",
+        body: JSON.stringify({ requestedChange }),
+      })) as { proposal: ImpactProposal };
+    },
+    async applyImpactProposal(projectId, proposalId, patchOps) {
+      return (await call(`/${projectId}/impact-proposals/${proposalId}/apply`, {
+        method: "POST",
+        body: JSON.stringify({ patchOps }),
+      })) as { applied: boolean; blueprint: Blueprint };
     },
   };
 }

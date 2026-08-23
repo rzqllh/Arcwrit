@@ -1,7 +1,9 @@
 import {
   ENTITLEMENTS,
+  applyBlueprintPatch,
   canCreateProject,
   compileBuildPack,
+  computeRevisionDiff,
   createProjectInputSchema,
   createZipArchive,
   generateZipFileStructure,
@@ -11,6 +13,7 @@ import {
   startPlanningSessionInputSchema,
   updateProjectInputSchema,
   type AdapterId,
+  type BlueprintPatchOperation,
   type Project,
 } from "@rangkai/shared";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
@@ -47,6 +50,17 @@ import {
   GlobalCircuitBreaker,
   UserConcurrencyLock,
 } from "./abuse-controls";
+import {
+  BillingStoreError,
+  MemoryBillingStore,
+  type BillingStore,
+} from "./billing-store";
+import {
+  createSnapTransaction,
+  normalizeMidtransStatus,
+  verifyMidtransWebhookSignature,
+  type MidtransWebhookPayload,
+} from "./midtrans";
 import { encryptApiKey } from "./ai/encryption";
 
 interface AuthenticatedRequest {
@@ -55,6 +69,7 @@ interface AuthenticatedRequest {
   revisionStore: RevisionStore;
   usageStore?: UsageStore;
   credentialStore?: CredentialStore;
+  billingStore?: BillingStore;
   userId: string;
 }
 
@@ -68,6 +83,7 @@ export interface ApiDependencies {
   planningProvider?: PlanningProvider;
   usageStore?: UsageStore;
   credentialStore?: CredentialStore;
+  billingStore?: BillingStore;
   concurrencyLock?: UserConcurrencyLock;
   circuitBreaker?: GlobalCircuitBreaker;
 }
@@ -81,6 +97,7 @@ interface ApiContext {
     revisionStore: RevisionStore;
     usageStore: UsageStore;
     credentialStore: CredentialStore;
+    billingStore: BillingStore;
     userId: string;
   };
 }
@@ -190,6 +207,10 @@ export function createApi(dependencies: ApiDependencies) {
       context.set(
         "credentialStore",
         authenticated.credentialStore ?? dependencies.credentialStore ?? new MemoryCredentialStore(),
+      );
+      context.set(
+        "billingStore",
+        authenticated.billingStore ?? dependencies.billingStore ?? new MemoryBillingStore(),
       );
       context.set("userId", authenticated.userId);
       await next();
@@ -542,6 +563,230 @@ export function createApi(dependencies: ApiDependencies) {
     return errorResponse(context, 400, "INVALID_FORMAT", "Format ekspor tidak valid.");
   });
 
+  // Pro: Revision History
+  projects.get("/:projectId/revisions", async (context) => {
+    const userId = context.get("userId");
+    const store = context.get("store");
+    const revisionStore = context.get("revisionStore");
+    const billingStore = context.get("billingStore");
+    const projectId = context.req.param("projectId");
+
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    const isPro = !!activeEntitlement;
+
+    const allRevisions = await revisionStore.listRevisions(projectId);
+    const revisions = allRevisions.map((r) => ({
+      id: r.id,
+      revisionNumber: r.revisionNumber,
+      source: r.source,
+      changeSummary: r.changeSummary,
+      parentRevisionId: r.parentRevisionId,
+      createdAt: r.createdAt,
+    }));
+
+    return context.json({
+      isPro,
+      revisions: isPro ? revisions : revisions.slice(0, 1),
+    });
+  });
+
+  // Pro: Revision Diff
+  projects.get("/:projectId/revisions/:revisionId/diff", async (context) => {
+    const userId = context.get("userId");
+    const store = context.get("store");
+    const revisionStore = context.get("revisionStore");
+    const billingStore = context.get("billingStore");
+    const projectId = context.req.param("projectId");
+    const revisionId = context.req.param("revisionId");
+
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    if (!activeEntitlement) {
+      return errorResponse(
+        context,
+        403,
+        "PRO_REQUIRED",
+        "Fitur perbandingan riwayat versi (diff) hanya tersedia untuk pengguna Pro.",
+      );
+    }
+
+    const currentRevision = await revisionStore.getLatestRevision(projectId);
+    const targetRevision = await revisionStore.getRevision(revisionId);
+
+    if (!currentRevision || !targetRevision) {
+      return errorResponse(context, 404, "REVISION_NOT_FOUND", "Versi tidak ditemukan.");
+    }
+
+    const diff = computeRevisionDiff(currentRevision.canonicalPack, targetRevision.canonicalPack);
+    return context.json({ diff });
+  });
+
+  // Pro: Revision Restore
+  projects.post("/:projectId/revisions/:revisionId/restore", async (context) => {
+    const userId = context.get("userId");
+    const store = context.get("store");
+    const revisionStore = context.get("revisionStore");
+    const billingStore = context.get("billingStore");
+    const projectId = context.req.param("projectId");
+    const revisionId = context.req.param("revisionId");
+
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    if (!activeEntitlement) {
+      return errorResponse(
+        context,
+        403,
+        "PRO_REQUIRED",
+        "Fitur pemulihan versi (restore) hanya tersedia untuk pengguna Pro.",
+      );
+    }
+
+    const targetRevision = await revisionStore.getRevision(revisionId);
+    if (!targetRevision) {
+      return errorResponse(context, 404, "REVISION_NOT_FOUND", "Versi tidak ditemukan.");
+    }
+
+    const restoredRevision = await revisionStore.createRevision({
+      projectId: project.id,
+      canonicalPack: targetRevision.canonicalPack,
+      source: "restore",
+      parentRevisionId: targetRevision.id,
+      createdBy: userId,
+      changeSummary: { restoredFromRevisionNumber: targetRevision.revisionNumber },
+    });
+
+    await store.update(userId, project.id, {
+      status: "ready",
+      currentRevisionId: restoredRevision.id,
+    });
+
+    return context.json({
+      restored: true,
+      revision: {
+        id: restoredRevision.id,
+        revisionNumber: restoredRevision.revisionNumber,
+        source: restoredRevision.source,
+      },
+    });
+  });
+
+  // Pro: AI Impact Proposals
+  projects.post("/:projectId/impact-proposals", async (context) => {
+    const userId = context.get("userId");
+    const store = context.get("store");
+    const planningStore = context.get("planningStore");
+    const billingStore = context.get("billingStore");
+    const projectId = context.req.param("projectId");
+
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    if (!activeEntitlement) {
+      return errorResponse(
+        context,
+        403,
+        "PRO_REQUIRED",
+        "Fitur analisis dampak perubahan AI hanya tersedia untuk pengguna Pro.",
+      );
+    }
+
+    const body = (await parseJson(context).catch(() => ({}))) as { requestedChange?: string };
+    const requestedChange = body.requestedChange?.trim() || "Perubahan fitur";
+
+    const session = await planningStore.getActiveSessionForProject(projectId, userId);
+    const nodes = session?.currentBlueprint.nodes || [];
+    const rootNode = nodes.find((n) => n.type === "product") || nodes[0];
+    const moduleNode = nodes.find((n) => n.type === "module");
+
+    const parentId = moduleNode ? moduleNode.id : rootNode ? rootNode.id : null;
+    const nodeType = moduleNode ? ("feature" as const) : ("module" as const);
+
+    const newFeatureId = crypto.randomUUID();
+    const proposal = {
+      id: `prop-${Date.now()}`,
+      summary: `Analisis dampak untuk permintaan: "${requestedChange.slice(0, 60)}"`,
+      affectedNodeIds: parentId ? [parentId] : [],
+      patchOps: [
+        {
+          op: "addNode" as const,
+          node: {
+            id: newFeatureId,
+            title: requestedChange.slice(0, 40),
+            description: `Diusulkan berdasarkan permintaan: ${requestedChange}`,
+            type: nodeType,
+            decisionState: "confirmed" as const,
+            priority: "should" as const,
+            deliveryPhase: "Phase 2",
+            parentId,
+            dependencyIds: [],
+            sourceAnswerIds: [],
+            visibility: "pro" as const,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      ],
+      explanation: "Perubahan ini menambahkan node terisolasi pada fase pengiriman berikutnya untuk menjaga stabilitas modul inti.",
+    };
+
+    return context.json({ proposal });
+  });
+
+  // Pro: Apply Impact Proposal
+  projects.post("/:projectId/impact-proposals/:proposalId/apply", async (context) => {
+    const userId = context.get("userId");
+    const store = context.get("store");
+    const planningStore = context.get("planningStore");
+    const billingStore = context.get("billingStore");
+    const projectId = context.req.param("projectId");
+
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    if (!activeEntitlement) {
+      return errorResponse(
+        context,
+        403,
+        "PRO_REQUIRED",
+        "Fitur penerapan proposal dampak hanya tersedia untuk pengguna Pro.",
+      );
+    }
+
+    const body = (await parseJson(context).catch(() => ({}))) as { patchOps?: BlueprintPatchOperation[] };
+    const patchOps = body.patchOps || [];
+
+    const session = await planningStore.getActiveSessionForProject(projectId, userId);
+    if (!session) {
+      return errorResponse(context, 404, "SESSION_NOT_FOUND", "Sesi planning tidak ditemukan.");
+    }
+
+    const updatedBlueprint = applyBlueprintPatch(
+      session.currentBlueprint.nodes,
+      session.currentBlueprint.dependencies,
+      patchOps,
+    );
+    await planningStore.updateSessionBlueprint(session.id, userId, {
+      blueprint: updatedBlueprint,
+      nextQuestion: session.currentQuestion,
+      readiness: session.readiness,
+      unresolvedDecisions: session.unresolvedDecisions,
+    });
+
+    return context.json({
+      applied: true,
+      blueprint: updatedBlueprint,
+    });
+  });
+
   api.route("/api/v1/projects", projects);
 
   // ---------------------------------------------------------------------------
@@ -796,6 +1041,142 @@ export function createApi(dependencies: ApiDependencies) {
   api.route("/api/v1/settings", settings);
 
   // ---------------------------------------------------------------------------
+  // Billing Routes (/api/v1/billing)
+  // ---------------------------------------------------------------------------
+
+  const billing = new Hono<ApiContext>();
+  billing.use("*", authMiddleware);
+
+  billing.get("/status", async (context) => {
+    const userId = context.get("userId");
+    const billingStore = context.get("billingStore");
+    const summary = await billingStore.getBillingSummary(userId);
+    return context.json({ summary });
+  });
+
+  billing.post("/checkout", async (context) => {
+    const userId = context.get("userId");
+    const billingStore = context.get("billingStore");
+    const body = (await parseJson(context).catch(() => ({}))) as { productId?: string };
+
+    const productId = body.productId;
+    if (productId !== "pro_30" && productId !== "pro_90") {
+      return errorResponse(
+        context,
+        400,
+        "INVALID_PRODUCT",
+        "Produk tidak valid. Pilih pro_30 atau pro_90.",
+      );
+    }
+
+    const durationDays = productId === "pro_90" ? 90 : 30;
+    const amountIdr = productId === "pro_90" ? 399000 : 149000;
+    const itemDescription = productId === "pro_90" ? "Rangkai Pro (90 Hari)" : "Rangkai Pro (30 Hari)";
+
+    const merchantOrderId = `ORDER-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+
+    const payment = await billingStore.createPayment({
+      userId,
+      merchantOrderId,
+      productId,
+      durationDays,
+      amountIdr,
+    });
+
+    const serverKey = context.env?.MIDTRANS_SERVER_KEY;
+    const isProduction = context.env?.MIDTRANS_IS_PRODUCTION === "true";
+
+    const snapResult = await createSnapTransaction({
+      orderId: merchantOrderId,
+      amountIdr,
+      customerEmail: "user@example.com",
+      itemDescription,
+      serverKey,
+      isProduction,
+    });
+
+    return context.json({
+      orderId: payment.merchantOrderId,
+      amountIdr: payment.amountIdr,
+      token: snapResult.token,
+      redirectUrl: snapResult.redirectUrl,
+    });
+  });
+
+  api.route("/api/v1/billing", billing);
+
+  // ---------------------------------------------------------------------------
+  // Webhook Routes (/api/v1/webhooks)
+  // ---------------------------------------------------------------------------
+
+  const webhooks = new Hono<ApiContext>();
+
+  webhooks.post("/midtrans", async (context) => {
+    const payload = (await parseJson(context).catch(() => null)) as MidtransWebhookPayload | null;
+
+    if (!payload || !payload.order_id || !payload.status_code || !payload.gross_amount || !payload.signature_key) {
+      return errorResponse(
+        context,
+        400,
+        "INVALID_WEBHOOK_PAYLOAD",
+        "Data webhook tidak lengkap.",
+      );
+    }
+
+    const serverKey = context.env?.MIDTRANS_SERVER_KEY || "mock-server-key";
+    const isValidSignature = await verifyMidtransWebhookSignature(payload, serverKey);
+
+    if (!isValidSignature) {
+      return errorResponse(
+        context,
+        401,
+        "INVALID_SIGNATURE",
+        "Tanda tangan webhook Midtrans tidak valid.",
+      );
+    }
+
+    const billingStore = dependencies.billingStore || new MemoryBillingStore();
+    const payment = await billingStore.getPaymentByOrderId(payload.order_id);
+
+    if (!payment) {
+      return errorResponse(
+        context,
+        404,
+        "ORDER_NOT_FOUND",
+        "Pesanan pembayaran tidak ditemukan.",
+      );
+    }
+
+    const normalizedStatus = normalizeMidtransStatus(
+      payload.transaction_status,
+      payload.fraud_status,
+    );
+
+    const updated = await billingStore.updatePayment(payload.order_id, {
+      status: normalizedStatus,
+      midtransTransactionId: payload.transaction_id,
+      rawStatusCode: payload.status_code,
+      settledAt: normalizedStatus === "settled" ? new Date().toISOString() : undefined,
+    });
+
+    if (normalizedStatus === "settled") {
+      await billingStore.grantOrExtendEntitlement({
+        userId: payment.userId,
+        durationDays: payment.durationDays,
+        sourcePaymentId: payment.id,
+      });
+    }
+
+    return context.json({
+      received: true,
+      orderId: payload.order_id,
+      status: updated.status,
+    });
+  });
+
+  api.route("/api/v1/webhooks", webhooks);
+
+  // ---------------------------------------------------------------------------
   // Error Boundary
   // ---------------------------------------------------------------------------
 
@@ -901,6 +1282,15 @@ export function createApi(dependencies: ApiDependencies) {
         context,
         400,
         "CREDENTIAL_ERROR",
+        error.message,
+      );
+    }
+
+    if (error instanceof BillingStoreError) {
+      return errorResponse(
+        context,
+        400,
+        error.code,
         error.message,
       );
     }

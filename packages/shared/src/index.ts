@@ -14,3 +14,4 @@ export * from './domain/buildPackCompiler';
 export * from './renderers/markdownRenderer';
 export * from './renderers/adapters';
 export * from './renderers/zipPackager';
+export * from './domain/revisionDiff';
