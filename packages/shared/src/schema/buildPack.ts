@@ -80,6 +80,9 @@ export const basicBlueprintSchema = blueprintSchema.extend({
   nodes: z.array(basicBlueprintNodeSchema),
 });
 
+export type Blueprint = z.infer<typeof blueprintSchema>;
+export type BasicBlueprint = z.infer<typeof basicBlueprintSchema>;
+
 export const basicEntitySchema = z
   .object({
     name: z.string().min(1),
