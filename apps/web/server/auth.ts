@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { SupabasePlanningSessionStore } from "./planning-store";
 import { SupabaseProjectStore } from "./project-store";
+import { SupabaseRevisionStore } from "./revision-store";
 
 export interface ApiEnvironment {
   SUPABASE_ANON_KEY: string;
@@ -37,5 +38,6 @@ export async function authenticateRequest(
     userId: data.user.id,
     store: new SupabaseProjectStore(client),
     planningStore: new SupabasePlanningSessionStore(client),
+    revisionStore: new SupabaseRevisionStore(client),
   };
 }

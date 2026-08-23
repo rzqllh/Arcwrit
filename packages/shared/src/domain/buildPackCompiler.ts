@@ -232,9 +232,31 @@ export function compileBuildPack(
   };
 
   // 6. Delivery Tasks Generation
-  const featureNodes = sanitizedNodes.filter(
+  let featureNodes = sanitizedNodes.filter(
     (n) => n.type === "feature" || n.type === "subfeature",
   );
+
+  // If no feature or subfeature nodes exist yet, synthesize a feature node under root
+  if (featureNodes.length === 0 && sanitizedNodes.length > 0) {
+    const rootNode = sanitizedNodes[0];
+    const defaultFeature: BlueprintNode = {
+      id: crypto.randomUUID(),
+      title: `Fondasi & Alur Utama: ${rootNode.title}`,
+      description: `Inisialisasi modul utama dan fungsionalitas inti produk ${rootNode.title}`,
+      type: "feature",
+      decisionState: "confirmed",
+      priority: "must",
+      deliveryPhase: "phase-mvp",
+      parentId: rootNode.id,
+      dependencyIds: [],
+      sourceAnswerIds: [],
+      visibility: "basic",
+      createdAt: now,
+      updatedAt: now,
+    };
+    sanitizedNodes.push(defaultFeature);
+    featureNodes = [defaultFeature];
+  }
 
   const tasks = featureNodes.map((node) => {
     const taskId = `task-${node.id.slice(0, 8)}`;
@@ -258,24 +280,6 @@ export function compileBuildPack(
       ],
     };
   });
-
-  // If no feature nodes exist yet, create a fallback core task to guarantee traceability
-  if (tasks.length === 0 && sanitizedNodes.length > 0) {
-    const rootNode = sanitizedNodes[0];
-    tasks.push({
-      id: `task-${rootNode.id.slice(0, 8)}`,
-      title: `Implementasi Fondasi: ${rootNode.title}`,
-      description: `Inisialisasi modul utama ${rootNode.title}`,
-      phaseId: "phase-mvp",
-      sourceRequirementRefs: [rootNode.id],
-      acceptanceCriteria: [
-        {
-          id: `ac-${rootNode.id.slice(0, 8)}-1`,
-          statement: "Arsitektur dasar siap dikembangkan.",
-        },
-      ],
-    });
-  }
 
   // 7. Data Model
   const defaultEntities =

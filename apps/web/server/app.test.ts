@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApi } from "./app";
 import type { CreateProjectRecord, ProjectStore } from "./project-store";
 import { MemoryPlanningSessionStore } from "./planning-store";
+import { MemoryRevisionStore } from "./revision-store";
 import type { PlanningProvider } from "./ai/provider";
 import { MockPlanningProvider } from "./ai/provider";
 import { ideaNormalizationOutputSchema } from "@rangkai/shared";
@@ -182,6 +183,7 @@ describe("Phase 1 project API", () => {
           userId: USER_ID,
           store,
           planningStore: new MemoryPlanningSessionStore(),
+          revisionStore: new MemoryRevisionStore(),
         };
       },
       createId: () => PROJECT_ID,
@@ -339,13 +341,14 @@ describe("Phase 1 project API", () => {
 describe("Phase 2 planning session API", () => {
   let projectStore: MemoryProjectStore;
   let planningStore: MemoryPlanningSessionStore;
+  let revisionStore: MemoryRevisionStore;
   let app: ReturnType<typeof createApi>;
 
   function makeApp(provider: PlanningProvider = new MockPlanningProvider(makeNormalizationOutput())) {
     app = createApi({
       authenticate: async (token) => {
         if (token !== "valid-token") throw new Error("invalid token");
-        return { userId: USER_ID, store: projectStore, planningStore };
+        return { userId: USER_ID, store: projectStore, planningStore, revisionStore };
       },
       createId: () => PROJECT_ID,
       now: () => NOW,
@@ -356,6 +359,7 @@ describe("Phase 2 planning session API", () => {
   beforeEach(() => {
     projectStore = new MemoryProjectStore();
     planningStore = new MemoryPlanningSessionStore();
+    revisionStore = new MemoryRevisionStore();
     // Seed an owned project
     projectStore.projects.push({
       id: PROJECT_ID,
@@ -510,7 +514,7 @@ describe("Phase 2 planning session API", () => {
     const answerApp = createApi({
       authenticate: async (token) => {
         if (token !== "valid-token") throw new Error("invalid token");
-        return { userId: USER_ID, store: projectStore, planningStore };
+        return { userId: USER_ID, store: projectStore, planningStore, revisionStore };
       },
       createId: () => PROJECT_ID,
       now: () => NOW,
@@ -668,5 +672,79 @@ describe("Phase 2 planning session API", () => {
       }),
     );
     expect(response.status).toBe(404);
+  });
+
+  // --- Phase 3: Finalize, Pack & Exports ---
+
+  it("POST /finalize: compiles canonical build pack and saves revision", async () => {
+    const postResponse = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/planning-sessions`,
+      jsonRequest("POST", { idea: "POS kedai kopi" }),
+    );
+    const { session } = await postResponse.json();
+
+    const finalizeRes = await app.request(
+      `/api/v1/planning-sessions/${session.id}/finalize`,
+      jsonRequest("POST"),
+    );
+
+    expect(finalizeRes.status).toBe(200);
+    const finalizeBody = await finalizeRes.json();
+    expect(finalizeBody.pack).toBeDefined();
+    expect(finalizeBody.revisionNumber).toBe(1);
+
+    // Read back via GET /projects/:id/pack
+    const packRes = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/pack`,
+      jsonRequest("GET"),
+    );
+    expect(packRes.status).toBe(200);
+    const packBody = await packRes.json();
+    expect(packBody.pack.meta.packLevel).toBe("basic");
+    expect(packBody.revisionNumber).toBe(1);
+  });
+
+  it("POST /exports: renders markdown, adapter, and zip exports", async () => {
+    const postResponse = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/planning-sessions`,
+      jsonRequest("POST", { idea: "POS kedai kopi" }),
+    );
+    const { session } = await postResponse.json();
+
+    await app.request(
+      `/api/v1/planning-sessions/${session.id}/finalize`,
+      jsonRequest("POST"),
+    );
+
+    // 1. Export markdown
+    const mdRes = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/exports`,
+      jsonRequest("POST", { format: "markdown" }),
+    );
+    expect(mdRes.status).toBe(200);
+    const mdBody = await mdRes.json();
+    expect(mdBody.filename).toContain(".md");
+    expect(mdBody.content).toContain("# Build Pack");
+
+    // 2. Export adapter (Codex)
+    const codexRes = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/exports`,
+      jsonRequest("POST", { format: "adapter", adapter: "codex" }),
+    );
+    expect(codexRes.status).toBe(200);
+    const codexBody = await codexRes.json();
+    expect(codexBody.filename).toBe("AGENTS.md");
+    expect(codexBody.content).toContain("# AGENTS.md");
+
+    // 3. Export ZIP
+    const zipRes = await app.request(
+      `/api/v1/projects/${PROJECT_ID}/exports`,
+      jsonRequest("POST", { format: "zip", adapter: "gemini" }),
+    );
+    expect(zipRes.status).toBe(200);
+    const zipBody = await zipRes.json();
+    expect(zipBody.filename).toContain(".zip");
+    expect(zipBody.files.length).toBeGreaterThan(0);
+    expect(zipBody.base64).toBeDefined();
   });
 });

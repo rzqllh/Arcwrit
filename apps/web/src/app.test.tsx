@@ -41,6 +41,8 @@ function api(overrides: Partial<ProjectApi> = {}): ProjectApi {
     update: vi.fn(),
     archive: vi.fn(),
     restore: vi.fn(),
+    getPack: vi.fn(),
+    exportPack: vi.fn(),
     ...overrides,
   };
 }

@@ -1,9 +1,11 @@
 import type {
   AnswerInput,
+  BasicBuildPack,
   Blueprint,
   BlueprintPatchOp,
   DecisionState,
   PlanningSessionDetailResponse,
+  ProBuildPack,
   ReadinessScore,
   UnresolvedDecision,
 } from "@rangkai/shared";
@@ -36,6 +38,13 @@ export interface PlanningSessionApi {
     sessionId: string,
     operations: BlueprintPatchOp[],
   ): Promise<{ blueprint: Blueprint }>;
+  finalizePlanningSession(
+    sessionId: string,
+  ): Promise<{
+    pack: BasicBuildPack | ProBuildPack;
+    revisionNumber: number;
+    revisionId: string;
+  }>;
 }
 
 export class HttpPlanningSessionApi implements PlanningSessionApi {
@@ -136,6 +145,20 @@ export class HttpPlanningSessionApi implements PlanningSessionApi {
         body: JSON.stringify({ sessionId, operations }),
       },
     );
+  }
+
+  async finalizePlanningSession(sessionId: string): Promise<{
+    pack: BasicBuildPack | ProBuildPack;
+    revisionNumber: number;
+    revisionId: string;
+  }> {
+    return this.request<{
+      pack: BasicBuildPack | ProBuildPack;
+      revisionNumber: number;
+      revisionId: string;
+    }>(`/api/v1/planning-sessions/${sessionId}/finalize`, {
+      method: "POST",
+    });
   }
 }
 

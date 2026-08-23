@@ -43,3 +43,7 @@ pnpm-debug.log*
 
 # Scratch & temporary files
 scratch/
+.agents
+.claude
+.gemini
+skills-lock.json

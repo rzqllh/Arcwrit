@@ -4,7 +4,10 @@ import {
   projectListResponseSchema,
   projectSchema,
   updateProjectInputSchema,
+  type AdapterId,
+  type BasicBuildPack,
   type CreateProjectInput,
+  type ProBuildPack,
   type Project,
   type ProjectListResponse,
   type UpdateProjectInput,
@@ -22,6 +25,26 @@ export class ProjectApiError extends Error {
   }
 }
 
+export interface ProjectPackResponse {
+  pack: BasicBuildPack | ProBuildPack;
+  revisionNumber: number;
+  revisionId: string;
+  createdAt?: string;
+}
+
+export interface ExportOptions {
+  format?: "markdown" | "adapter" | "zip";
+  adapter?: AdapterId;
+}
+
+export interface ExportResponse {
+  filename: string;
+  content?: string;
+  contentType: string;
+  files?: Array<{ path: string; content: string }>;
+  base64?: string;
+}
+
 export interface ProjectApi {
   list(): Promise<ProjectListResponse>;
   create(input: CreateProjectInput): Promise<Project>;
@@ -29,6 +52,8 @@ export interface ProjectApi {
   update(projectId: string, input: UpdateProjectInput): Promise<Project>;
   archive(projectId: string): Promise<Project>;
   restore(projectId: string): Promise<Project>;
+  getPack(projectId: string): Promise<ProjectPackResponse>;
+  exportPack(projectId: string, options?: ExportOptions): Promise<ExportResponse>;
 }
 
 interface ProjectResponse {
@@ -121,6 +146,17 @@ export function createProjectApi(
       return readProject(
         await call(`/${projectId}/restore`, { method: "POST" }),
       );
+    },
+    async getPack(projectId) {
+      const result = (await call(`/${projectId}/pack`)) as ProjectPackResponse;
+      return result;
+    },
+    async exportPack(projectId, options = {}) {
+      const result = (await call(`/${projectId}/exports`, {
+        method: "POST",
+        body: JSON.stringify(options),
+      })) as ExportResponse;
+      return result;
     },
   };
 }

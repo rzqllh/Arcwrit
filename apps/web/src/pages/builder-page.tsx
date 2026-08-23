@@ -25,6 +25,7 @@ import { NodeInspector } from "../components/blueprint/node-inspector";
 import { QuestionCard } from "../components/builder/question-card";
 import { ReadinessSummary } from "../components/builder/readiness-summary";
 import type { ProjectApi } from "../lib/api";
+import { navigate } from "../lib/navigation";
 import type { PlanningSessionApi } from "../lib/planning-api";
 
 export interface BuilderPageProps {
@@ -624,13 +625,31 @@ export function BuilderPage({
               </div>
             ) : null}
 
-            <div className="pt-4 border-t border-zinc-800 flex justify-end gap-3">
+            <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setIsReviewModalOpen(false)}
-                className="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-lg transition-colors"
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-lg transition-colors"
               >
                 Tutup & Lanjutkan Edit
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!planningApi || !session) return;
+                  try {
+                    await planningApi.finalizePlanningSession(session.id);
+                    navigate(`/app/project/${projectId}/pack`);
+                  } catch (err: unknown) {
+                    setError(
+                      (err as { message?: string })?.message ||
+                        "Gagal memfinalisasi Build Pack.",
+                    );
+                  }
+                }}
+                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold rounded-lg transition-colors shadow-sm"
+              >
+                Generate Build Pack & Ekspor →
               </button>
             </div>
           </div>

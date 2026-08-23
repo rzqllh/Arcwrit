@@ -42,6 +42,18 @@ export interface CreateProjectRecord extends CreateProjectInput {
   id: string;
   ownerId: string;
   slug: string;
+  status?: Project["status"];
+  currentRevisionId?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  archivedAt?: string | null;
+}
+
+export interface UpdateProjectRecord extends UpdateProjectInput {
+  status?: Project["status"];
+  currentRevisionId?: string | null;
+  slug?: string;
+  updatedAt?: string;
 }
 
 export interface ProjectStore {
@@ -52,7 +64,7 @@ export interface ProjectStore {
   update(
     ownerId: string,
     projectId: string,
-    input: UpdateProjectInput,
+    input: UpdateProjectRecord,
   ): Promise<Project | null>;
   archive(
     ownerId: string,

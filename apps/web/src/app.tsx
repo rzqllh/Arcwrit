@@ -11,10 +11,12 @@ import {
 import { navigate } from "./lib/navigation";
 import { AuthCallbackPage } from "./pages/auth-callback-page";
 import { DashboardPage } from "./pages/dashboard-page";
+import { ExportPage } from "./pages/export-page";
 import { LandingPage } from "./pages/landing-page";
 import { LoginPage } from "./pages/login-page";
 import { NewProjectPage } from "./pages/new-project-page";
 import { NotFoundPage } from "./pages/not-found-page";
+import { PackPage } from "./pages/pack-page";
 import { ProjectPage } from "./pages/project-page";
 
 export interface RouterAuthState {
@@ -81,15 +83,34 @@ export function AppRouter({ auth, api, planningApi }: AppRouterProps) {
       } else if (pathname === "/app/new") {
         page = <NewProjectPage api={projectApi} />;
       } else {
-        const match = pathname.match(/^\/app\/project\/([^/]+)\/builder$/);
-        if (match)
+        const builderMatch = pathname.match(/^\/app\/project\/([^/]+)\/builder$/);
+        const packMatch = pathname.match(/^\/app\/project\/([^/]+)\/pack$/);
+        const exportMatch = pathname.match(/^\/app\/project\/([^/]+)\/export$/);
+
+        if (builderMatch) {
           page = (
             <ProjectPage
               api={projectApi}
               planningApi={sessionPlanningApi}
-              projectId={match[1]}
+              projectId={builderMatch[1]}
             />
           );
+        } else if (packMatch) {
+          page = (
+            <PackPage
+              api={projectApi}
+              planningApi={sessionPlanningApi}
+              projectId={packMatch[1]}
+            />
+          );
+        } else if (exportMatch) {
+          page = (
+            <ExportPage
+              api={projectApi}
+              projectId={exportMatch[1]}
+            />
+          );
+        }
       }
     }
 

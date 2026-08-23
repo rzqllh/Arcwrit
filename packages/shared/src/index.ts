@@ -12,3 +12,5 @@ export * from './domain/glossary';
 export * from './domain/blueprintPatch';
 export * from './domain/buildPackCompiler';
 export * from './renderers/markdownRenderer';
+export * from './renderers/adapters';
+export * from './renderers/zipPackager';
