@@ -17,13 +17,15 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "@rangkai/design-tokens": "workspace:*",
     "@rangkai/shared": "workspace:*",
     "@supabase/supabase-js": "^2.112.3",
     "hono": "^4.13.1",
     "lucide-react": "^1.31.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.51.2",

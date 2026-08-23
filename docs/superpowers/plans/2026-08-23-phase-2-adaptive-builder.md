@@ -359,59 +359,37 @@ git commit -m "feat(shared): add Phase 2 planning schemas and blueprint patch en
 - Implements capability aliases `fast`, `balanced`, and `deep`.
 - Enforces strict Zod schema validation on model structured outputs with 1-turn automatic repair.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
-Create `apps/web/server/ai/gemini-provider.test.ts`:
-```ts
-import { describe, expect, it } from "vitest";
-import { z } from "zod";
-import { MockPlanningProvider } from "./provider";
+  Created `apps/web/server/ai/gemini-provider.test.ts` testing `MockPlanningProvider`, capability routing (`fast`, `balanced`, `deep`), `PlanningProviderError` mappings (`MALFORMED_RESPONSE`, `INVALID_RESPONSE`, `TIMEOUT`, `PROVIDER_UNAVAILABLE`, `REPAIR_FAILED`), and `GeminiPlanningProvider` (valid generation, 1-turn repair recovery, repair failure, network error mapping).
 
-describe("PlanningProvider & Capability Routing", () => {
-  it("generates structured output validated by Zod schema", async () => {
-    const schema = z.object({
-      summary: z.string(),
-      score: z.number(),
-    });
+- [x] **Step 2: Run test to verify it fails**
 
-    const mockProvider = new MockPlanningProvider({
-      summary: "Valid habit tracking app idea",
-      score: 0.85,
-    });
+  Confirmed FAIL before implementation.
 
-    const result = await mockProvider.generateStructured({
-      modelAlias: "balanced",
-      systemPrompt: "You are Rangkai planning engine.",
-      userPrompt: "Normalize this idea.",
-      responseSchema: schema,
-    });
+- [x] **Step 3: Write minimal implementation**
 
-    expect(result.summary).toBe("Valid habit tracking app idea");
-    expect(result.score).toBe(0.85);
-  });
-});
-```
+  Created `apps/web/server/ai/provider.ts`:
+  - `PlanningProvider` interface
+  - `StructuredGenerationInput<T>`
+  - `PlanningProviderError`
+  - `MockPlanningProvider`
 
-- [ ] **Step 2: Run test to verify it fails**
+  Created `apps/web/server/ai/prompts.ts`:
+  - `NORMALIZE_IDEA_SYSTEM_PROMPT`
+  - `SELECT_NEXT_QUESTION_SYSTEM_PROMPT`
+  - `REVIEW_SESSION_SYSTEM_PROMPT`
 
-Run: `pnpm --filter @rangkai/web test -- server/ai/gemini-provider.test.ts`  
-Expected: FAIL with missing provider module.
+  Created `apps/web/server/ai/gemini-provider.ts`:
+  - `GeminiPlanningProvider` with capability routing (`fast`/`balanced`/`deep`), JSON response MIME type, Zod schema validation, 1-turn automatic repair on malformed output, and error mapping.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 4: Run test to verify it passes**
 
-Create `apps/web/server/ai/provider.ts`, `apps/web/server/ai/prompts.ts`, and `apps/web/server/ai/gemini-provider.ts`.
+  11/11 PASS in `server/ai/gemini-provider.test.ts`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 5: Commit**
 
-Run: `pnpm --filter @rangkai/web test -- server/ai/gemini-provider.test.ts`  
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add apps/web/server/ai/
-git commit -m "feat(server): implement Gemini planning provider and capability router"
-```
+  (Grouped into batch commit for P2-03 + P2-04)
 
 ---
 
@@ -419,40 +397,40 @@ git commit -m "feat(server): implement Gemini planning provider and capability r
 
 **Files:**
 - Create: `apps/web/server/planning-service.ts`
+- Modify: `apps/web/server/auth.ts`
 - Modify: `apps/web/server/app.ts`
 - Modify: `apps/web/server/app.test.ts`
+- Modify: `packages/shared/src/schema/planning.ts`
 
 **Interfaces:**
-- Produces `/api/v1/projects/:id/planning-sessions` (POST)
-- Produces `/api/v1/planning-sessions/:id` (GET)
-- Produces `/api/v1/planning-sessions/:id/answers` (POST)
-- Produces `/api/v1/planning-sessions/:id/review` (POST)
-- Produces `/api/v1/projects/:id/blueprint` (PATCH)
+- Produces `POST /api/v1/projects/:id/planning-sessions`
+- Produces `GET /api/v1/planning-sessions/:id`
+- Produces `POST /api/v1/planning-sessions/:id/answers`
+- Produces `POST /api/v1/planning-sessions/:id/review`
+- Produces `PATCH /api/v1/projects/:id/blueprint`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
-Add API route tests in `apps/web/server/app.test.ts` testing session initialization, answering, readiness calculation, and manual blueprint patching.
+  Added 13 tests to `apps/web/server/app.test.ts` covering authentication, project ownership, session retrieval, answer submission and session state update, session completion gating (409), session review summary, and manual blueprint patching with validation error handling.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
-Run: `pnpm --filter @rangkai/web test -- server/app.test.ts`  
-Expected: FAIL with 404 on planning endpoints.
+  Confirmed FAIL with 404 on planning endpoints before route implementation.
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
-Implement `apps/web/server/planning-service.ts` and register planning route handlers in `apps/web/server/app.ts`.
+  - Created `apps/web/server/planning-service.ts` implementing `PlanningService` with `startSession`, `getSession`, `submitAnswer` (AI question selection, patch synthesis, `applyBlueprintPatch`, answer persistence, readiness update, auto-transition to `ready`), `reviewSession`, and `applyManualPatch`.
+  - Updated `packages/shared/src/schema/planning.ts` with `startPlanningSessionInputSchema`, `manualBlueprintPatchInputSchema`, and `sessionReviewOutputSchema`.
+  - Updated `apps/web/server/auth.ts` to return `planningStore: new SupabasePlanningSessionStore(client)` and declare `GEMINI_API_KEY` in `ApiEnvironment`.
+  - Updated `apps/web/server/app.ts` to register all 5 planning routes, auth middleware, and error boundary handling.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
-Run: `pnpm --filter @rangkai/web test -- server/app.test.ts`  
-Expected: PASS.
+  22/22 PASS in `server/app.test.ts`. Full unit suite: 102 shared + 63 web = 165 tests pass. E2E: 6/6 pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
-```bash
-git add apps/web/server
-git commit -m "feat(server): expose Phase 2 planning and blueprint patch API routes"
-```
+  (Grouped into batch commit for P2-03 + P2-04)
 
 ---
 

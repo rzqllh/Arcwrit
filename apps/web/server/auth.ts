@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { SupabasePlanningSessionStore } from "./planning-store";
 import { SupabaseProjectStore } from "./project-store";
 
 export interface ApiEnvironment {
   SUPABASE_ANON_KEY: string;
   SUPABASE_URL: string;
+  GEMINI_API_KEY?: string;
 }
 
 export async function authenticateRequest(
@@ -34,5 +36,6 @@ export async function authenticateRequest(
   return {
     userId: data.user.id,
     store: new SupabaseProjectStore(client),
+    planningStore: new SupabasePlanningSessionStore(client),
   };
 }

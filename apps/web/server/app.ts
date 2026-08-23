@@ -2,13 +2,25 @@ import {
   ENTITLEMENTS,
   canCreateProject,
   createProjectInputSchema,
+  manualBlueprintPatchInputSchema,
+  startPlanningSessionInputSchema,
   updateProjectInputSchema,
   type Project,
 } from "@rangkai/shared";
-import { Hono, type Context } from "hono";
+import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 
 import type { ApiEnvironment } from "./auth";
+import { GeminiPlanningProvider } from "./ai/gemini-provider";
+import type { PlanningProvider } from "./ai/provider";
+import {
+  PlanningService,
+  PlanningServiceError,
+} from "./planning-service";
+import {
+  PlanningSessionStoreError,
+  type PlanningSessionStore,
+} from "./planning-store";
 import {
   ProjectStoreError,
   type ProjectStore,
@@ -16,6 +28,7 @@ import {
 
 interface AuthenticatedRequest {
   store: ProjectStore;
+  planningStore: PlanningSessionStore;
   userId: string;
 }
 
@@ -26,6 +39,7 @@ export interface ApiDependencies {
   ): Promise<AuthenticatedRequest>;
   createId(): string;
   now(): string;
+  planningProvider?: PlanningProvider;
 }
 
 interface ApiContext {
@@ -33,6 +47,7 @@ interface ApiContext {
   Variables: {
     requestId: string;
     store: ProjectStore;
+    planningStore: PlanningSessionStore;
     userId: string;
   };
 }
@@ -68,6 +83,15 @@ function projectNotFound(context: Context<ApiContext>) {
   );
 }
 
+function sessionNotFound(context: Context<ApiContext>) {
+  return errorResponse(
+    context,
+    404,
+    "SESSION_NOT_FOUND",
+    "Sesi perencanaan tidak ditemukan.",
+  );
+}
+
 function createSlug(name: string, id: string): string {
   const base = name
     .normalize("NFKD")
@@ -100,8 +124,10 @@ export function createApi(dependencies: ApiDependencies) {
     context.json({ status: "ok" as const }),
   );
 
-  const projects = new Hono<ApiContext>();
-  projects.use("*", async (context, next) => {
+  const authMiddleware: MiddlewareHandler<ApiContext> = async (
+    context,
+    next,
+  ) => {
     const authorization = context.req.header("authorization");
     const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
 
@@ -120,6 +146,7 @@ export function createApi(dependencies: ApiDependencies) {
         context.env,
       );
       context.set("store", authenticated.store);
+      context.set("planningStore", authenticated.planningStore);
       context.set("userId", authenticated.userId);
       await next();
     } catch {
@@ -130,7 +157,22 @@ export function createApi(dependencies: ApiDependencies) {
         "Sesi tidak valid. Silakan masuk kembali.",
       );
     }
-  });
+  };
+
+  function getPlanningService(context: Context<ApiContext>): PlanningService {
+    const planningStore = context.get("planningStore");
+    const provider =
+      dependencies.planningProvider ??
+      new GeminiPlanningProvider(context.env?.GEMINI_API_KEY ?? "");
+    return new PlanningService(planningStore, provider);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Projects Routes (/api/v1/projects)
+  // ---------------------------------------------------------------------------
+
+  const projects = new Hono<ApiContext>();
+  projects.use("*", authMiddleware);
 
   projects.get("/", async (context) => {
     const store = context.get("store");
@@ -250,7 +292,157 @@ export function createApi(dependencies: ApiDependencies) {
     return project ? context.json({ project }) : projectNotFound(context);
   });
 
+  projects.post("/:projectId/planning-sessions", async (context) => {
+    const store = context.get("store");
+    const userId = context.get("userId");
+    const projectId = context.req.param("projectId");
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const payload = startPlanningSessionInputSchema.safeParse(
+      await parseJson(context),
+    );
+    if (!payload.success) {
+      return errorResponse(
+        context,
+        400,
+        "VALIDATION_ERROR",
+        "Data sesi perencanaan belum valid.",
+        payload.error.flatten(),
+      );
+    }
+
+    const service = getPlanningService(context);
+    const result = await service.startSession(
+      projectId,
+      userId,
+      payload.data,
+    );
+    return context.json(result, 201);
+  });
+
+  projects.patch("/:projectId/blueprint", async (context) => {
+    const store = context.get("store");
+    const userId = context.get("userId");
+    const projectId = context.req.param("projectId");
+    const project = await store.get(userId, projectId);
+    if (!project) return projectNotFound(context);
+
+    const payload = manualBlueprintPatchInputSchema.safeParse(
+      await parseJson(context),
+    );
+    if (!payload.success) {
+      return errorResponse(
+        context,
+        400,
+        "VALIDATION_ERROR",
+        "Data blueprint patch belum valid.",
+        payload.error.flatten(),
+      );
+    }
+
+    try {
+      const service = getPlanningService(context);
+      const blueprint = await service.applyManualPatch(
+        payload.data.sessionId,
+        userId,
+        payload.data.operations,
+      );
+      return context.json({ blueprint });
+    } catch (err) {
+      if (
+        err instanceof PlanningServiceError &&
+        err.code === "SESSION_NOT_FOUND"
+      ) {
+        return sessionNotFound(context);
+      }
+      return errorResponse(
+        context,
+        400,
+        "VALIDATION_ERROR",
+        err instanceof Error
+          ? err.message
+          : "Gagal menerapkan blueprint patch.",
+      );
+    }
+  });
+
   api.route("/api/v1/projects", projects);
+
+  // ---------------------------------------------------------------------------
+  // Planning Sessions Routes (/api/v1/planning-sessions)
+  // ---------------------------------------------------------------------------
+
+  const planningSessions = new Hono<ApiContext>();
+  planningSessions.use("*", authMiddleware);
+
+  planningSessions.get("/:sessionId", async (context) => {
+    const userId = context.get("userId");
+    const sessionId = context.req.param("sessionId");
+    const service = getPlanningService(context);
+    const result = await service.getSession(sessionId, userId);
+    return result ? context.json(result) : sessionNotFound(context);
+  });
+
+  planningSessions.post("/:sessionId/answers", async (context) => {
+    const userId = context.get("userId");
+    const sessionId = context.req.param("sessionId");
+    const body = await parseJson(context);
+    const service = getPlanningService(context);
+
+    try {
+      const result = await service.submitAnswer(sessionId, userId, body);
+      return context.json(result);
+    } catch (err) {
+      if (err instanceof PlanningServiceError) {
+        if (err.code === "SESSION_NOT_FOUND") {
+          return sessionNotFound(context);
+        }
+        if (err.code === "SESSION_NOT_ACTIVE") {
+          return errorResponse(
+            context,
+            409,
+            "SESSION_NOT_ACTIVE",
+            err.message,
+          );
+        }
+        if (err.code === "VALIDATION_ERROR") {
+          return errorResponse(
+            context,
+            400,
+            "VALIDATION_ERROR",
+            err.message,
+          );
+        }
+      }
+      throw err;
+    }
+  });
+
+  planningSessions.post("/:sessionId/review", async (context) => {
+    const userId = context.get("userId");
+    const sessionId = context.req.param("sessionId");
+    const service = getPlanningService(context);
+
+    try {
+      const result = await service.reviewSession(sessionId, userId);
+      return context.json(result);
+    } catch (err) {
+      if (
+        err instanceof PlanningServiceError &&
+        err.code === "SESSION_NOT_FOUND"
+      ) {
+        return sessionNotFound(context);
+      }
+      throw err;
+    }
+  });
+
+  api.route("/api/v1/planning-sessions", planningSessions);
+
+  // ---------------------------------------------------------------------------
+  // Error Boundary
+  // ---------------------------------------------------------------------------
 
   api.onError((error, context) => {
     if (
@@ -263,6 +455,52 @@ export function createApi(dependencies: ApiDependencies) {
         "PROJECT_LIMIT_REACHED",
         "Akun Basic dapat menyimpan maksimal 3 project aktif.",
       );
+    }
+
+    if (error instanceof PlanningSessionStoreError) {
+      if (error.code === "INVALID_TRANSITION") {
+        return errorResponse(
+          context,
+          409,
+          "INVALID_TRANSITION",
+          error.message,
+        );
+      }
+      if (error.code === "SESSION_NOT_FOUND") {
+        return errorResponse(
+          context,
+          404,
+          "SESSION_NOT_FOUND",
+          error.message,
+        );
+      }
+    }
+
+    if (error instanceof PlanningServiceError) {
+      if (error.code === "SESSION_NOT_FOUND") {
+        return errorResponse(
+          context,
+          404,
+          "SESSION_NOT_FOUND",
+          error.message,
+        );
+      }
+      if (error.code === "SESSION_NOT_ACTIVE") {
+        return errorResponse(
+          context,
+          409,
+          "SESSION_NOT_ACTIVE",
+          error.message,
+        );
+      }
+      if (error.code === "VALIDATION_ERROR") {
+        return errorResponse(
+          context,
+          400,
+          "VALIDATION_ERROR",
+          error.message,
+        );
+      }
     }
 
     return errorResponse(

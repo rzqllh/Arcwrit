@@ -226,3 +226,33 @@ export const planningSessionDetailResponseSchema = z
 export type PlanningSessionDetailResponse = z.infer<
   typeof planningSessionDetailResponseSchema
 >;
+
+// Used by POST /planning-sessions route
+export const startPlanningSessionInputSchema = z
+  .object({ idea: z.string().min(1).max(2000) })
+  .strict();
+export type StartPlanningSessionInput = z.infer<
+  typeof startPlanningSessionInputSchema
+>;
+
+// Used by PATCH /blueprint route
+export const manualBlueprintPatchInputSchema = z
+  .object({
+    sessionId: z.string().uuid(),
+    operations: z.array(blueprintPatchOpSchema).default([]),
+  })
+  .strict();
+export type ManualBlueprintPatchInput = z.infer<
+  typeof manualBlueprintPatchInputSchema
+>;
+
+// Used by POST /review route (AI response schema for review endpoint)
+export const sessionReviewOutputSchema = z
+  .object({
+    readiness: readinessScoreSchema,
+    unresolved: z.array(unresolvedDecisionSchema),
+    summary: z.string(),
+  })
+  .strict();
+export type SessionReviewOutput = z.infer<typeof sessionReviewOutputSchema>;
+
