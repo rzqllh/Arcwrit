@@ -41,25 +41,31 @@ export function LandingPage() {
         Loncat ke konten utama
       </a>
 
-      {/* Global Public Editorial Header */}
-      <header className="public-header">
-        <a className="wordmark" href="/" aria-label="Rangkai, halaman utama">
-          <Braces aria-hidden="true" />
-          <span>Rangkai</span>
-        </a>
-        <nav aria-label="Navigasi utama" className="public-nav">
-          <a href="#cara-kerja">Cara kerja</a>
-          <a href="#signature-artifact">Mekanisme</a>
-          <a href="#adapters">Adapters</a>
-          <a href="#pricing">Harga</a>
-        </nav>
-        <div className="header-actions">
-          <a className="login-link" href="/login">
-            Masuk
+      {/* Global Public Editorial Header - Sticky Frosted Glass Navigation Bar */}
+      <header className="public-header sticky-header">
+        <div className="public-header-inner">
+          <a className="wordmark" href="/" aria-label="Rangkai, halaman utama">
+            <div className="brand-logo-mark" aria-hidden="true">
+              <Braces size={16} />
+            </div>
+            <span className="brand-title">Rangkai</span>
+            <span className="brand-badge-pill">Beta</span>
           </a>
-          <a className="primary-button header-cta" href="/login?returnTo=%2Fapp%2Fnew">
-            Mulai Gratis
-          </a>
+          <nav aria-label="Navigasi utama" className="public-nav">
+            <a href="#cara-kerja" className="nav-item-link">Cara kerja</a>
+            <a href="#signature-artifact" className="nav-item-link">Mekanisme</a>
+            <a href="#adapters" className="nav-item-link">Adapters</a>
+            <a href="#pricing" className="nav-item-link">Harga</a>
+          </nav>
+          <div className="header-actions">
+            <a className="login-link" href="/login">
+              Masuk
+            </a>
+            <a className="primary-button header-cta" href="/login?returnTo=%2Fapp%2Fnew">
+              <span>Mulai Gratis</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -68,8 +74,13 @@ export function LandingPage() {
         {/* HERO SECTION: Split-Screen Interactive Showcase                  */}
         {/* ================================================================= */}
         <section className="landing-hero-split" aria-labelledby="hero-title">
+          {/* Ambient Background Glow and Blueprint Grid */}
+          <div className="hero-mesh-background" aria-hidden="true" />
+          <div className="hero-blueprint-grid" aria-hidden="true" />
+
           <div className="hero-left-column">
             <div className="hero-eyebrow">
+              <span className="eyebrow-pulsing-dot" aria-hidden="true" />
               <Sparkles size={13} aria-hidden="true" />
               <span>Untuk AI Coding yang Lebih Terarah</span>
             </div>
@@ -80,7 +91,12 @@ export function LandingPage() {
             </h1>
 
             <p className="hero-summary-copy">
-              Coding agent bukan gagal karena bisa—mereka gagal karena kamu belum tahu apa yang sebenarnya ingin dibangun. Rangkai membantu kamu menemukan itu terlebih dahulu.
+              Coding agent bukan gagal karena bisa—mereka gagal karena kamu belum tahu apa yang sebenarnya ingin dibangun.{" "}
+              <span className="brand-pill-inline">
+                <Braces size={12} className="inline-brace-icon" aria-hidden="true" />
+                <strong>Rangkai</strong>
+              </span>{" "}
+              membantu kamu menemukan itu terlebih dahulu.
             </p>
 
             {/* Quick Idea Composer Form */}
@@ -124,14 +140,14 @@ export function LandingPage() {
             <div className="hero-agent-strip">
               <span className="agent-strip-label">Kompatibel dengan:</span>
               <div className="agent-pill-row">
-                <span className="agent-badge-pill">
-                  <Terminal size={12} aria-hidden="true" /> Claude Code
+                <span className="agent-badge-pill pill-claude">
+                  <Terminal size={13} aria-hidden="true" /> Claude Code
                 </span>
-                <span className="agent-badge-pill">
-                  <Cpu size={12} aria-hidden="true" /> Gemini Antigravity
+                <span className="agent-badge-pill pill-gemini">
+                  <Cpu size={13} aria-hidden="true" /> Gemini Antigravity
                 </span>
-                <span className="agent-badge-pill">
-                  <FileCheck2 size={12} aria-hidden="true" /> OpenAI Codex
+                <span className="agent-badge-pill pill-codex">
+                  <FileCheck2 size={13} aria-hidden="true" /> OpenAI Codex
                 </span>
               </div>
             </div>
