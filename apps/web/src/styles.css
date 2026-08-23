@@ -1942,11 +1942,16 @@ button:disabled {
   gap: 6px;
 }
 
-.status-indicator-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #10b981;
+.footer-status-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  transition: color var(--rangkai-duration-quick) ease;
+}
+
+.footer-status-link:hover {
+  color: var(--rangkai-color-foreground);
 }
 
 /* -----------------------------------------------------------------------------

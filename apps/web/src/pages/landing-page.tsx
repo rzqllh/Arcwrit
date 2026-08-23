@@ -354,7 +354,9 @@ export function LandingPage() {
         <div className="footer-bottom-row">
           <span>&copy; {new Date().getFullYear()} Rangkai. Hak cipta dilindungi.</span>
           <span className="footer-status-pill">
-            <span className="status-indicator-dot" /> Sistem Beroperasi Normal
+            <a href="https://rangkai.statuspage.io" className="footer-status-link" target="_blank" rel="noopener noreferrer">
+              Status sistem
+            </a>
           </span>
         </div>
       </footer>

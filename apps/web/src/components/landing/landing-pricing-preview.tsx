@@ -87,7 +87,7 @@ export function LandingPricingPreview() {
                   className={`toggle-option ${billingPeriod === "90" ? "is-active" : ""}`}
                   onClick={() => setBillingPeriod("90")}
                 >
-                  90 Hari <span className="save-tag">Hemat 11%</span>
+                  90 Hari <span className="save-tag">Hemat ~11%</span>
                 </button>
               </div>
 
@@ -108,7 +108,11 @@ export function LandingPricingPreview() {
               <li>
                 <Check size={16} className="feat-check pro-check" aria-hidden="true" />
                 <span>
-                  <strong>{billingPeriod === "30" ? "30 Hosted Build Packs" : "90 Hosted Build Packs"}</strong>
+                  {billingPeriod === "30" ? (
+                    <><strong>30 Hosted Build Packs</strong> per 30 hari</>
+                  ) : (
+                    <><strong>3 × 30 Hosted Build Packs</strong> (3 periode 30-hari berturut-turut)</>
+                  )}
                 </span>
               </li>
               <li>
