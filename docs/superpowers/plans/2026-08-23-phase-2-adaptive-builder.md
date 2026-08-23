@@ -305,96 +305,44 @@ git commit -m "feat(shared): add Phase 2 planning schemas and blueprint patch en
 - Produces `PlanningSessionStore` interface with methods: `createSession`, `getSession`, `saveAnswer`, `updateSessionBlueprint`, `updateReadiness`.
 - Integrates with Supabase Postgres schema with RLS and owner isolation.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
-Create `apps/web/server/planning-store.test.ts`:
-```ts
-import { describe, expect, it } from "vitest";
-import { MemoryPlanningSessionStore } from "./planning-store";
+  Created `apps/web/server/planning-store.test.ts` with 18 tests covering:
+  createSession defaults, owner isolation on getSession, getActiveSessionForProject,
+  saveAnswer (including unauthorized rejection), getAnswers ordering, updateSessionBlueprint
+  increment, and updateSessionStatus state-machine validation.
 
-describe("PlanningSessionStore", () => {
-  const userId = "00000000-0000-0000-0000-000000000001";
-  const projectId = "00000000-0000-0000-0000-000000000010";
+- [x] **Step 2: Run test to verify it fails**
 
-  it("creates and retrieves a planning session with owner isolation", async () => {
-    const store = new MemoryPlanningSessionStore();
-    const session = await store.createSession({
-      projectId,
-      ownerId: userId,
-      ideaText: "AI code reviewer for GitHub",
-      normalizedContext: { title: "CodeReviewer AI" },
-      initialBlueprint: { nodes: [], dependencies: [] },
-      initialQuestion: {
-        id: "q_init",
-        topic: "target_user",
-        prompt: "Who is the primary user?",
-        whyItMatters: "Sets the context",
-        answerType: "text",
-        options: [],
-        allowSkip: false,
-      },
-    });
+  Confirmed FAIL: `Failed to resolve import "./planning-store"`.
 
-    expect(session.id).toBeDefined();
-    expect(session.ideaText).toBe("AI code reviewer for GitHub");
+- [x] **Step 3: Write minimal implementation**
 
-    const fetched = await store.getSession(session.id, userId);
-    expect(fetched).not.toBeNull();
-    expect(fetched?.ownerId).toBe(userId);
+  Created `supabase/migrations/202608230001_phase_2_adaptive_builder.sql` with:
+  - `planning_sessions` table (owner_id, current_blueprint, readiness, unresolved_decisions,
+    current_question as JSONB, question_budget/questions_asked, funding_source, completed_at)
+  - `answers` table (owner_id, question_snapshot, answer, decision_state as JSONB/text)
+  - RLS select/insert/update policies for both tables
+  - `set_updated_at` triggers
+  - Minimal grants following Phase 1 pattern
 
-    // Other user cannot fetch
-    const otherUserFetch = await store.getSession(session.id, "00000000-0000-0000-0000-999999999999");
-    expect(otherUserFetch).toBeNull();
-  });
+  Created `apps/web/server/planning-store.ts` exporting:
+  - `PlanningSessionStore` interface with `createSession`, `getSession`,
+    `getActiveSessionForProject`, `saveAnswer`, `getAnswers`,
+    `updateSessionBlueprint`, `updateSessionStatus`
+  - `MemoryPlanningSessionStore` (in-memory, TDD + local dev)
+  - `SupabasePlanningSessionStore` (production, RLS + owner eq guard)
 
-  it("saves answers and appends to session history", async () => {
-    const store = new MemoryPlanningSessionStore();
-    const session = await store.createSession({
-      projectId,
-      ownerId: userId,
-      ideaText: "POS for Cafe",
-      normalizedContext: {},
-      initialBlueprint: { nodes: [], dependencies: [] },
-      initialQuestion: null,
-    });
+  Also added `Blueprint` / `BasicBlueprint` type aliases to
+  `packages/shared/src/schema/buildPack.ts` (previously only schemas existed).
 
-    await store.saveAnswer({
-      planningSessionId: session.id,
-      ownerId: userId,
-      questionId: "q_target",
-      questionSnapshot: { prompt: "Who are you building for?" },
-      answer: { text: "Cafe owners in Jakarta" },
-      decisionState: "confirmed",
-    });
+- [x] **Step 4: Run test to verify it passes**
 
-    const answers = await store.getAnswers(session.id, userId);
-    expect(answers).toHaveLength(1);
-    expect(answers[0].questionId).toBe("q_target");
-  });
-});
-```
+  18/18 PASS. Full suite: 102 shared + 35 web = 137 tests. Typecheck and lint clean.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 5: Commit**
 
-Run: `pnpm --filter @rangkai/web test -- server/planning-store.test.ts`  
-Expected: FAIL with missing `MemoryPlanningSessionStore`.
-
-- [ ] **Step 3: Write minimal implementation**
-
-Create `supabase/migrations/202608230001_phase_2_adaptive_builder.sql` with the schema defined in the design spec.  
-Create `apps/web/server/planning-store.ts` exporting `PlanningSessionStore`, `MemoryPlanningSessionStore`, and `SupabasePlanningSessionStore`.
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `pnpm --filter @rangkai/web test -- server/planning-store.test.ts`  
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add supabase/migrations apps/web/server/planning-store*
-git commit -m "feat(server): implement Phase 2 planning session storage and SQL migration"
-```
+  Commit `40496f5`: `feat(server): implement Phase 2 planning session storage and SQL migration (P2-02)`
 
 ---
 
