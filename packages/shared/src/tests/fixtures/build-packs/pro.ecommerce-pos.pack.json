@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "packLevel": "pro",
+    "createdAt": "2026-08-11T12:00:00Z",
+    "updatedAt": "2026-08-11T12:00:00Z"
+  },
+  "brief": {
+    "problem": "UMKM retail store needs integrated POS and stock management.",
+    "targetUser": "Retail store owner and cashier.",
+    "proposedSolution": "Responsive cloud POS with offline capability and web dashboard.",
+    "firstSuccessAction": "Complete a sale transaction.",
+    "deepPrd": "The first release supports a cashier completing a cash sale while the store owner maintains product stock and reviews daily sales."
+  },
+  "users": ["Cashier", "Store Owner"],
+  "glossary": [
+    {
+      "term": "SKU",
+      "definition": "Stock Keeping Unit"
+    }
+  ],
+  "scope": {
+    "inScope": ["Checkout", "Stock tracking", "Daily sales report"],
+    "outOfScope": ["Multi-branch sync"]
+  },
+  "recommendedStack": [
+    {
+      "id": "stack-responsive-pos",
+      "technology": "Responsive web application",
+      "purpose": "Cashier and store-owner interface",
+      "rationale": "Supports the confirmed shared-device and desktop workflows."
+    }
+  ],
+  "blueprint": {
+    "nodes": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "title": "E-Commerce POS System",
+        "type": "product",
+        "decisionState": "confirmed",
+        "priority": "must",
+        "deliveryPhase": "phase-1",
+        "parentId": null,
+        "dependencyIds": [],
+        "sourceAnswerIds": ["a1"],
+        "visibility": "pro",
+        "createdAt": "2026-08-11T12:00:00Z",
+        "updatedAt": "2026-08-11T12:00:00Z"
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "title": "Sales & Checkout",
+        "type": "module",
+        "decisionState": "confirmed",
+        "priority": "must",
+        "deliveryPhase": "phase-1",
+        "parentId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "dependencyIds": [],
+        "sourceAnswerIds": ["a2"],
+        "visibility": "pro",
+        "createdAt": "2026-08-11T12:00:00Z",
+        "updatedAt": "2026-08-11T12:00:00Z"
+      },
+      {
+        "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "title": "Process Cash Payment",
+        "type": "feature",
+        "decisionState": "confirmed",
+        "priority": "must",
+        "deliveryPhase": "phase-1",
+        "parentId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "dependencyIds": [],
+        "sourceAnswerIds": ["a3"],
+        "visibility": "pro",
+        "createdAt": "2026-08-11T12:00:00Z",
+        "updatedAt": "2026-08-11T12:00:00Z"
+      }
+    ],
+    "dependencies": []
+  },
+  "journeys": [],
+  "screens": [
+    {
+      "id": "screen-checkout",
+      "name": "Checkout Screen",
+      "entitiesUsed": ["Product", "Transaction"],
+      "behaviors": [
+        {
+          "id": "behavior-cash-checkout",
+          "trigger": "Cashier confirms a cash sale",
+          "outcome": "The transaction is recorded and stock is updated",
+          "sourceRequirementRefs": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+        }
+      ]
+    }
+  ],
+  "dataModel": {
+    "entities": [
+      {
+        "name": "Product",
+        "description": "Item sold",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "primaryKey": true
+          },
+          { "name": "name", "type": "string", "required": true }
+        ]
+      },
+      {
+        "name": "Transaction",
+        "description": "Sales record",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "primaryKey": true
+          },
+          { "name": "total", "type": "number", "required": true }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "id": "relationship-transaction-product",
+        "fromEntity": "Transaction",
+        "toEntity": "Product",
+        "type": "many_to_many"
+      }
+    ]
+  },
+  "apiContracts": [
+    {
+      "endpoint": "/api/v1/checkout",
+      "method": "POST",
+      "description": "Process transaction",
+      "permissions": ["pos:cashier"]
+    }
+  ],
+  "permissions": [
+    {
+      "roleId": "role-cashier",
+      "roleName": "Cashier",
+      "permissionIds": ["pos:cashier"]
+    },
+    {
+      "roleId": "role-owner",
+      "roleName": "Store Owner",
+      "permissionIds": ["pos:owner"]
+    }
+  ],
+  "businessRules": [
+    {
+      "id": "req-cash-non-negative",
+      "title": "Non-negative cash payment",
+      "description": "Cash payment must be non-negative.",
+      "sourceFeatureIds": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "req-printer-unavailable",
+      "title": "Receipt printer unavailable",
+      "description": "Checkout remains recoverable when the receipt printer is out of paper.",
+      "sourceFeatureIds": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "req-checkout-latency",
+      "title": "Checkout latency",
+      "description": "Checkout completes in under 500 milliseconds.",
+      "sourceFeatureIds": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+    }
+  ],
+  "securityRequirements": [
+    {
+      "id": "req-checkout-permission",
+      "title": "Checkout authorization",
+      "description": "Only users with the cashier permission can create a transaction.",
+      "sourceFeatureIds": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+    }
+  ],
+  "privacyRequirements": [
+    {
+      "id": "req-minimize-customer-data",
+      "title": "Customer data minimization",
+      "description": "A cash sale does not require customer personal data.",
+      "sourceFeatureIds": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+    }
+  ],
+  "architectureDecisions": [],
+  "delivery": {
+    "phases": [
+      {
+        "id": "phase-1",
+        "name": "Phase 1 - Core POS",
+        "description": "Checkout and basic reporting"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task-checkout",
+        "title": "Build Cash Checkout Endpoint",
+        "description": "API endpoint for processing cash",
+        "phaseId": "phase-1",
+        "sourceRequirementRefs": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"],
+        "acceptanceCriteria": [
+          {
+            "id": "ac-valid-cash-amount",
+            "statement": "Validates cash amount"
+          }
+        ]
+      }
+    ],
+    "taskDependencies": [],
+    "readinessChecks": [
+      {
+        "id": "ready-checkout-contract",
+        "taskId": "task-checkout",
+        "description": "Checkout permission and amount validation are defined."
+      }
+    ]
+  },
+  "testing": {
+    "strategy": "Integration tests for checkout flow",
+    "criticalScenarios": [
+      {
+        "id": "test-cash-checkout-success",
+        "title": "Cash checkout success",
+        "sourceRequirementRefs": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc"]
+      }
+    ]
+  },
+  "deployment": {
+    "environments": [],
+    "notes": []
+  },
+  "observability": {
+    "signals": []
+  },
+  "projectInstructions": {
+    "principles": ["Preserve canonical requirement and task IDs."],
+    "scopeBoundaries": ["Do not add multi-branch synchronization."],
+    "verificationCommands": ["pnpm test"]
+  },
+  "decisionRegister": [],
+  "unresolved": []
+}

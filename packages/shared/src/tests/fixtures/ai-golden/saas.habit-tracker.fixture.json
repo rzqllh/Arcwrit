@@ -1,0 +1,31 @@
+{
+  "initialIdea": "A simple SaaS habit tracker.",
+  "expectedCriticalQuestions": [
+    "What is the first success action?",
+    "Who is the primary target user?"
+  ],
+  "forbiddenAssumptions": [
+    "Do not assume a mobile app.",
+    "Do not assume paid subscription on day 1."
+  ],
+  "minimumBlueprintNodes": [
+    {
+      "type": "product",
+      "titleSubstring": "Habit Tracker"
+    },
+    {
+      "type": "feature",
+      "titleSubstring": "Check in habit"
+    }
+  ],
+  "expectedUnresolved": ["Payment gateway choice"],
+  "expectedCriticalGaps": ["primary_user"],
+  "expectedDecisionStates": [
+    {
+      "nodeIdRef": "Habit Tracker",
+      "expectedState": "confirmed"
+    }
+  ],
+  "canonicalSchemaAssertions": ["blueprint.nodes.length >= 2"],
+  "traceabilityChecks": ["delivery.tasks.length > 0"]
+}
