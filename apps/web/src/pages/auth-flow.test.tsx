@@ -17,7 +17,7 @@ describe("landing and authentication handoff", () => {
   it("preserves the landing idea and moves to login without a network call", () => {
     const screen = render(<LandingPage />);
 
-    fireEvent.change(screen.getByLabelText("Ide software kamu"), {
+    fireEvent.change(screen.getByLabelText("Apa ide software kamu?"), {
       target: { value: "  POS sederhana untuk warung  " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Mulai merangkai" }));

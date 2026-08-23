@@ -34,9 +34,9 @@ const STEPS: StepData[] = [
     badge: "3 Keputusan Belum Jelas",
     badgeType: "warning",
     title: "1. Tulis Ide Mentah",
-    headline: "Ide awal seringkali bercampur antara bisnis, antarmuka, dan asumsi teknis.",
+    headline: "Ide awal hampir selalu bercampur antara bisnis, antarmuka, dan asumsi teknis.",
     explanation:
-      "Ketika langsung dimasukkan ke prompt coding agent, agent akan berhalusinasi atau menebak arsitektur sesuka hati.",
+      "Kalau langsung dimasukkan ke agent, hasilnya tebak-tebakan. Bukan karena agent-nya kurang pintar—tapi karena kamu sendiri belum memutuskan banyak hal.",
     visualKind: "idea",
   },
   {
@@ -44,9 +44,9 @@ const STEPS: StepData[] = [
     badge: "1 Pertanyaan Adaptif",
     badgeType: "info",
     title: "2. Urai dengan Pertanyaan Adaptif",
-    headline: "Rangkai menanyakan tepat 1 keputusan paling krusial untuk mengunci alur utama.",
+    headline: "Rangkai menanyakan satu keputusan paling krusial yang masih belum terjawab.",
     explanation:
-      "Bukan form panjang 20 pertanyaan generik. Setiap jawaban langsung memperbarui model kesiapan (readiness score).",
+      "Bukan kuesioner panjang 20 pertanyaan. Setiap jawaban langsung memperbarui skor kesiapan dan menentukan pertanyaan berikutnya.",
     visualKind: "question",
   },
   {
@@ -54,9 +54,9 @@ const STEPS: StepData[] = [
     badge: "Model Terkonfirmasi",
     badgeType: "success",
     title: "3. Blueprint Terhubung & Terdokumentasi",
-    headline: "Struktur hierarki terisi otomatis: Product → Module → Feature → Subfeature.",
+    headline: "Struktur terisi otomatis: Product → Module → Feature → Subfeature.",
     explanation:
-      "Setiap node memiliki status eksplisit: confirmed, assumed, atau unresolved. Tak ada keputusan liar yang tersembunyi.",
+      "Setiap node punya status eksplisit: confirmed, assumed, atau unresolved. Kamu tahu persis mana yang sudah aman dan mana yang masih perlu diputuskan.",
     visualKind: "blueprint",
   },
   {
@@ -64,9 +64,9 @@ const STEPS: StepData[] = [
     badge: "Agent-Ready Output",
     badgeType: "accent",
     title: "4. Build Pack Siap Bangun",
-    headline: "Bukan sekadar PRD pasif, melainkan artefak kerja yang dipahami coding agent.",
+    headline: "Bukan PRD statis—tapi file instruksi yang agent langsung bisa eksekusi.",
     explanation:
-      "Diekspor ke adapter resmi Codex, Gemini Antigravity, dan Claude Code dengan urutan eksekusi dan boundary RLS ketat.",
+      "Diekspor ke AGENTS.md, GEMINI.md, atau CLAUDE.md dengan urutan task, batas scope, dan kriteria penerimaan yang sudah dikunci.",
     visualKind: "pack",
   },
 ];
@@ -129,10 +129,10 @@ export function ArtifactInspectorGsap() {
             <span>Mekanisme Transformasi Rangkai</span>
           </div>
           <h2 id="inspector-section-title" className="section-headline">
-            Dari satu kalimat samar menjadi artefak kerja siap bangun.
+            Dari satu kalimat samar ke artefak siap bangun.
           </h2>
           <p className="section-subtext">
-            Lihat bagaimana Rangkai mengubah ketidakpastian menjadi keputusan arsitektur yang teruji dan siap dieksekusi coding agent.
+            Lihat langkah konkret yang Rangkai lakukan—dari ambiguitas sampai Build Pack yang bisa langsung dijalankan agent.
           </p>
         </div>
 

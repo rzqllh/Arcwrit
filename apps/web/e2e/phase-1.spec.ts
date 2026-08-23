@@ -28,7 +28,7 @@ async function installSession(page: Page) {
 
 test("preserves a landing idea through the login handoff", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Ide software kamu").fill("POS sederhana untuk warung");
+  await page.getByLabel("Apa ide software kamu?").fill("POS sederhana untuk warung");
   await page.getByRole("button", { name: "Mulai merangkai" }).click();
 
   await expect(page).toHaveURL(/\/login\?returnTo=/);

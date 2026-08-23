@@ -20,7 +20,7 @@ const ADAPTERS: AdapterItem[] = [
     filename: "CLAUDE.md",
     icon: Terminal,
     description:
-      "Struktur instruksi ringkas dengan batasan arsitektur, testing commands, dan prioritas implementasi tanpa basa-basi.",
+      "Instruksi ringkas yang langsung ke poin: batas arsitektur, urutan task, dan test command. Claude tidak perlu menebak konteks proyek.",
     codeSnippet: `# CLAUDE.md — Rangkai Generated Build Pack
 ## Project: Kasir Kedai Warung (MVP)
 
@@ -45,7 +45,7 @@ const ADAPTERS: AdapterItem[] = [
     filename: "GEMINI.md",
     icon: Cpu,
     description:
-      "Perintah terstruktur dengan source of truth eksplisit, memory references, dan format verifikasi berbasis fakta objektif.",
+      "Memory dan aturan eksplisit—source of truth, batas confirmed vs assumed, dan verifikasi berbasis bukti objektif, bukan inferensi bebas.",
     codeSnippet: `# GEMINI.md — Project Memory & Agent Rules
 # Source of truth: docs/MASTER_SPEC.md
 
@@ -66,7 +66,7 @@ const ADAPTERS: AdapterItem[] = [
     filename: "AGENTS.md",
     icon: FileCode,
     description:
-      "Dokumen referensi terstruktur yang mendefinisikan aturan repo, convention, dependencies, dan file pattern.",
+      "Dokumen referensi yang mendefinisikan aturan repo, convention, dan dependency graph—supaya Codex tahu apa yang perlu dikerjakan duluan.",
     codeSnippet: `# AGENTS.md — Coding Agent Configuration
 
 ## Repository Conventions
@@ -103,10 +103,10 @@ export function AdapterShowcase() {
             <span>Multi-Agent Compatibility</span>
           </div>
           <h2 id="adapter-section-title" className="section-headline">
-            Satu kebenaran kanonikal. Tiga adapter agent siap pakai.
+            Satu blueprint, tiga file instruksi siap pakai.
           </h2>
           <p className="section-subtext">
-            Kamu tidak perlu menulis prompt berulang kali. Rangkai menyusun satu state arsitektur yang konsisten, lalu mengompilasinya menjadi file instruksi khusus untuk agent pilihanmu.
+            Kamu tidak perlu nulis ulang konteks untuk setiap agent. Rangkai mengompilasi satu state yang sama jadi format yang agent-mu langsung pahami.
           </p>
         </div>
 

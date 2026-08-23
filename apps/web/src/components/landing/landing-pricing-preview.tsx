@@ -14,10 +14,10 @@ export function LandingPricingPreview() {
             <span>Biaya Transparan & Adil</span>
           </div>
           <h2 id="pricing-title" className="section-headline">
-            Mulai gratis, tingkatkan jika butuh kedalaman arsitektur.
+            Mulai gratis. Upgrade kalau mau lebih dalam.
           </h2>
           <p className="section-subtext">
-            Rangkai tidak pernah menyembunyikan hasil interview di balik paywall. Versi gratis selalu menghasilkan Build Pack yang dapat diedit dan diunduh.
+            Hasil interview tidak pernah dikunci di balik paywall. Versi gratis menghasilkan Build Pack yang lengkap dan bisa langsung dipakai.
           </p>
         </div>
 
@@ -32,7 +32,7 @@ export function LandingPricingPreview() {
                 <span className="price-period">Gratis selamanya</span>
               </div>
               <p className="plan-desc">
-                Ideal untuk mencoba merapikan ide software dan membuat Build Pack pertama tanpa komitmen.
+                Untuk kamu yang mau coba serius—bukan cuma lihat-lihat. Lima Build Pack gratis sudah cukup untuk validasi ide pertama.
               </p>
             </div>
 
@@ -100,7 +100,7 @@ export function LandingPricingPreview() {
                 </span>
               </div>
               <p className="plan-desc">
-                Kedalaman wawancara maksimal, revisi berdampak cerdas, dan riwayat versi untuk builder profesional.
+                Untuk yang sudah tahu produknya dan butuh perencanaan lebih detail: revisi cerdas, riwayat versi, dan gaya engineering yang bisa diatur.
               </p>
             </div>
 

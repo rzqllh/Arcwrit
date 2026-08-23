@@ -71,7 +71,7 @@ export function LandingPage() {
           <div className="hero-left-column">
             <div className="hero-eyebrow">
               <Sparkles size={13} aria-hidden="true" />
-              <span>Arsitektur Software untuk AI Coding</span>
+              <span>Untuk AI Coding yang Lebih Terarah</span>
             </div>
 
             <h1 id="hero-title" className="hero-editorial-title">
@@ -80,13 +80,13 @@ export function LandingPage() {
             </h1>
 
             <p className="hero-summary-copy">
-              Rangkai mengurai ide acak menjadi blueprint terstruktur dan Build Pack siap eksekusi coding agent sebelum baris kode pertama ditulis.
+              Coding agent bukan gagal karena bisa—mereka gagal karena kamu belum tahu apa yang sebenarnya ingin dibangun. Rangkai membantu kamu menemukan itu terlebih dahulu.
             </p>
 
             {/* Quick Idea Composer Form */}
             <form id="hero-composer" className="hero-composer-box" onSubmit={submit} noValidate>
               <label htmlFor="hero-idea-input" className="composer-label">
-                Ide software kamu
+                Apa ide software kamu?
               </label>
               <div className="composer-input-wrapper">
                 <textarea
@@ -97,7 +97,7 @@ export function LandingPage() {
                     setIdea(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Contoh: Aplikasi kasir warung dengan pembayaran QRIS dan stok otomatis..."
+                  placeholder="Contoh: Kasir warung dengan QRIS dan stok otomatis..."
                   rows={3}
                   aria-describedby={error ? "idea-error idea-help" : "idea-help"}
                   aria-invalid={Boolean(error)}
@@ -106,7 +106,7 @@ export function LandingPage() {
 
               <div className="composer-action-row">
                 <p id="idea-help" className="privacy-reassurance">
-                  <Lock size={12} aria-hidden="true" /> Belum ada AI yang dipanggil pada tahap ini.
+                  <Lock size={12} aria-hidden="true" /> Belum ada AI yang dipanggil di tahap ini.
                 </p>
                 <button className="primary-button hero-submit-btn" type="submit">
                   Mulai merangkai <ArrowRight size={16} aria-hidden="true" />
@@ -151,50 +151,50 @@ export function LandingPage() {
             <div className="section-head-center">
               <div className="section-eyebrow">
                 <Zap size={13} aria-hidden="true" />
-                <span>Masalah AI Coding Saat Ini</span>
+                <span>Masalah yang Sering Terjadi</span>
               </div>
               <h2 id="problem-title" className="section-headline">
-                Mengapa prompt panjang tetap menghasilkan kode yang berantakan?
+                Kenapa prompt panjang masih menghasilkan kode yang berantakan?
               </h2>
               <p className="section-subtext">
-                Coding agent tidak gagal karena bodoh. Mereka gagal karena ide yang dimasukkan masih menyimpan ratusan asumsi yang bertentangan.
+                Bukan salah agent-nya. Masalahnya ada di idenya sendiri—penuh asumsi tersembunyi yang belum pernah kamu putuskan.
               </p>
             </div>
 
             <div className="problem-cards-grid">
               <div className="problem-card">
                 <div className="problem-card-num">01</div>
-                <h3>Context Collapse & Halusinasi</h3>
+                <h3>Satu prompt, seribu asumsi liar</h3>
                 <p>
-                  Satu prompt panjang mencampuradukkan kebutuhan bisnis, tabel database, dan gaya UI. Agent menebak relasi yang tidak pernah kamu putuskan.
+                  Kebutuhan bisnis, skema database, dan gaya UI semuanya tercampur jadi satu. Agent menebak arsitektur yang tidak pernah kamu tentukan.
                 </p>
                 <div className="problem-contrast">
-                  <span className="contrast-bad">Prompt Biasa: Menebak skema data liar</span>
-                  <span className="contrast-good">Rangkai: Mengunci entitas kanonikal</span>
+                  <span className="contrast-bad">Tanpa Rangkai: Agent menebak sesuka hati</span>
+                  <span className="contrast-good">Dengan Rangkai: Entitas dikunci sebelum coding</span>
                 </div>
               </div>
 
               <div className="problem-card">
                 <div className="problem-card-num">02</div>
-                <h3>Keputusan Saling Bertentangan</h3>
+                <h3>Keputusan yang saling bertentangan</h3>
                 <p>
-                  Di awal ingin MVP sederhana tanpa login, tapi di tengah prompt meminta multi-tenant workspace. Agent bingung dan menghasilkan arsitektur tambal-sulam.
+                  Di awal minta MVP tanpa login, di tengah prompt minta multi-tenant workspace. Agent bingung, hasilnya arsitektur tambal-sulam.
                 </p>
                 <div className="problem-contrast">
-                  <span className="contrast-bad">Prompt Biasa: Kontradiksi tersembunyi</span>
-                  <span className="contrast-good">Rangkai: Gap & contradiction detector</span>
+                  <span className="contrast-bad">Tanpa Rangkai: Kontradiksi tersembunyi</span>
+                  <span className="contrast-good">Dengan Rangkai: Konflik terdeteksi lebih awal</span>
                 </div>
               </div>
 
               <div className="problem-card">
                 <div className="problem-card-num">03</div>
-                <h3>Scope Creep Tanpa Batas</h3>
+                <h3>Fitur sampingan duluan, inti belakangan</h3>
                 <p>
-                  Fitur pelengkap mendominasi waktu kerja, sementara alur utama belum berfungsi. Agent menghabiskan ribuan token untuk hal yang tidak penting.
+                  Yang seharusnya jadi MVP berubah jadi proyek 3 bulan. Agent menghabiskan ribuan token untuk hal yang tidak penting.
                 </p>
                 <div className="problem-contrast">
-                  <span className="contrast-bad">Prompt Biasa: Kehilangan batas MVP</span>
-                  <span className="contrast-good">Rangkai: Prioritas Must/Should/Could</span>
+                  <span className="contrast-bad">Tanpa Rangkai: Batas MVP kabur</span>
+                  <span className="contrast-good">Dengan Rangkai: Must / Should / Could jelas</span>
                 </div>
               </div>
             </div>
@@ -221,13 +221,13 @@ export function LandingPage() {
             <div className="section-head-center">
               <div className="section-eyebrow">
                 <ShieldCheck size={13} aria-hidden="true" />
-                <span>Prinsip Arsitektur Rangkai</span>
+                <span>Di Balik Rangkai</span>
               </div>
               <h2 id="principles-title" className="section-headline">
-                Bukan sekadar chat AI. Sebuah sistem perencanaan terverifikasi.
+                Bukan sekadar chatbot. Ini sistem perencanaan dengan struktur nyata.
               </h2>
               <p className="section-subtext">
-                Rangkai dibangun di atas kepastian matematika dan struktur data yang stabil, bukan spekulasi token.
+                Setiap keputusan dicatat, divalidasi, dan bisa dilacak ke baris tugas di Build Pack akhir.
               </p>
             </div>
 
@@ -236,9 +236,9 @@ export function LandingPage() {
                 <div className="principle-icon-box">
                   <GitBranch size={20} aria-hidden="true" />
                 </div>
-                <h4>Eksplisit: Confirmed vs Assumed vs Unresolved</h4>
+                <h4>Confirmed vs Assumed vs Unresolved</h4>
                 <p>
-                  Kamu selalu tahu bagian mana dari software yang sudah final, mana yang merupakan rekomendasi default AI, dan mana yang masih terbuka.
+                  Kamu selalu tahu mana yang sudah final, mana rekomendasi AI, dan mana yang masih perlu diputuskan. Tidak ada yang tersembunyi di balik prose panjang.
                 </p>
               </div>
 
@@ -246,9 +246,9 @@ export function LandingPage() {
                 <div className="principle-icon-box">
                   <FileCheck2 size={20} aria-hidden="true" />
                 </div>
-                <h4>Validasi Skema Zod & Deterministic Engine</h4>
+                <h4>Output tervalidasi, bukan teks bebas</h4>
                 <p>
-                  Setiap output Build Pack divalidasi dengan skema TypeScript ketat. Tidak ada format teks rusak yang membuat agent gagal membaca instruksi.
+                  Setiap Build Pack dikompilasi dari state terstruktur dan divalidasi dengan Zod. Format rusak tidak akan sampai ke agent-mu.
                 </p>
               </div>
 
@@ -256,9 +256,9 @@ export function LandingPage() {
                 <div className="principle-icon-box">
                   <Sparkles size={20} aria-hidden="true" />
                 </div>
-                <h4>Human-Controlled Propagation</h4>
+                <h4>AI mengusulkan, kamu yang memutuskan</h4>
                 <p>
-                  Saat mengedit blueprint, AI mengusulkan structured patch. Kamu memegang kendali penuh untuk menerima, memilih, atau menolak usulan.
+                  Saat blueprint diedit, AI memberi patch terstruktur beserta ringkasan dampaknya. Kamu yang pilih mana yang mau diterapkan.
                 </p>
               </div>
 
@@ -266,9 +266,9 @@ export function LandingPage() {
                 <div className="principle-icon-box">
                   <Lock size={20} aria-hidden="true" />
                 </div>
-                <h4>Privasi & Kunci Sendiri (BYOK AES-256-GCM)</h4>
+                <h4>Kunci Gemini-mu tetap milikmu</h4>
                 <p>
-                  Gunakan kuota hosted atau kunci Gemini milikmu sendiri. Kunci dienkripsi di server dengan AES-256-GCM dan tidak pernah dicatat dalam log.
+                  Pakai kuota hosted atau kunci Gemini sendiri. Jika disimpan, kunci dienkripsi di server dengan AES-256-GCM dan tidak pernah masuk ke log.
                 </p>
               </div>
             </div>
@@ -289,13 +289,13 @@ export function LandingPage() {
               <div className="cta-content">
                 <div className="section-eyebrow">
                   <Sparkles size={13} aria-hidden="true" />
-                  <span>Mulai Rangkai Sekarang</span>
+                  <span>Siap Mulai?</span>
                 </div>
                 <h2 id="cta-title" className="cta-headline">
                   Ubah ide acak jadi Build Pack yang siap dikerjakan.
                 </h2>
                 <p className="cta-desc">
-                  Mulai dari bahasa sehari-hari. Dapatkan blueprint lengkap dan instruksi agent siap pakai dalam hitungan menit.
+                  Tulis ide dalam bahasa sehari-hari. Dapat blueprint dan instruksi agent langsung pakai.
                 </p>
 
                 <form className="cta-inline-composer" onSubmit={submit} noValidate>
@@ -307,7 +307,7 @@ export function LandingPage() {
                         setIdea(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Tulis ide software kamu di sini..."
+                      placeholder="Ide software kamu..."
                       aria-label="Tulis ide software untuk mulai sekarang"
                     />
                     <button type="submit" className="primary-button cta-submit-btn">
@@ -354,7 +354,7 @@ export function LandingPage() {
         <div className="footer-bottom-row">
           <span>&copy; {new Date().getFullYear()} Rangkai. Hak cipta dilindungi.</span>
           <span className="footer-status-pill">
-            <a href="https://rangkai.statuspage.io" className="footer-status-link" target="_blank" rel="noopener noreferrer">
+            <a href="https://rangkai.rzqllh-labs.workers.dev/" className="footer-status-link" target="_blank" rel="noopener noreferrer">
               Status sistem
             </a>
           </span>
