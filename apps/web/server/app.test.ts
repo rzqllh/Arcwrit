@@ -10,6 +10,8 @@ import { createApi } from "./app";
 import type { CreateProjectRecord, ProjectStore } from "./project-store";
 import { MemoryPlanningSessionStore } from "./planning-store";
 import { MemoryRevisionStore } from "./revision-store";
+import { MemoryUsageStore } from "./usage-store";
+import { MemoryCredentialStore } from "./credential-store";
 import type { PlanningProvider } from "./ai/provider";
 import { MockPlanningProvider } from "./ai/provider";
 import { ideaNormalizationOutputSchema } from "@rangkai/shared";
@@ -342,17 +344,28 @@ describe("Phase 2 planning session API", () => {
   let projectStore: MemoryProjectStore;
   let planningStore: MemoryPlanningSessionStore;
   let revisionStore: MemoryRevisionStore;
+  let usageStore: MemoryUsageStore;
+  let credentialStore: MemoryCredentialStore;
   let app: ReturnType<typeof createApi>;
 
   function makeApp(provider: PlanningProvider = new MockPlanningProvider(makeNormalizationOutput())) {
     app = createApi({
       authenticate: async (token) => {
         if (token !== "valid-token") throw new Error("invalid token");
-        return { userId: USER_ID, store: projectStore, planningStore, revisionStore };
+        return {
+          userId: USER_ID,
+          store: projectStore,
+          planningStore,
+          revisionStore,
+          usageStore,
+          credentialStore,
+        };
       },
       createId: () => PROJECT_ID,
       now: () => NOW,
       planningProvider: provider,
+      usageStore,
+      credentialStore,
     });
   }
 
@@ -360,6 +373,8 @@ describe("Phase 2 planning session API", () => {
     projectStore = new MemoryProjectStore();
     planningStore = new MemoryPlanningSessionStore();
     revisionStore = new MemoryRevisionStore();
+    usageStore = new MemoryUsageStore();
+    credentialStore = new MemoryCredentialStore();
     // Seed an owned project
     projectStore.projects.push({
       id: PROJECT_ID,
@@ -746,5 +761,62 @@ describe("Phase 2 planning session API", () => {
     expect(zipBody.filename).toContain(".zip");
     expect(zipBody.files.length).toBeGreaterThan(0);
     expect(zipBody.base64).toBeDefined();
+  });
+
+  describe("Phase 4: Usage Ledger, BYOK & Settings API", () => {
+    it("GET /settings/usage: returns user credit summary", async () => {
+      const res = await app.request("/api/v1/settings/usage", jsonRequest("GET"));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.summary).toBeDefined();
+      expect(body.summary.plan).toBe("basic");
+      expect(body.summary.lifetimeBasicPacksRemaining).toBeGreaterThanOrEqual(0);
+    });
+
+    it("PUT, GET, DELETE /settings/ai-credentials: saves encrypted key and returns masked metadata", async () => {
+      // 1. Validate endpoint
+      const valRes = await app.request(
+        "/api/v1/settings/ai-credentials/gemini/validate",
+        jsonRequest("POST", { apiKey: "AIzaSyD-valid-test-key-1234" }),
+      );
+      expect(valRes.status).toBe(200);
+      const valBody = await valRes.json();
+      expect(valBody.valid).toBe(true);
+
+      // 2. PUT: Save encrypted key
+      const putRes = await app.request(
+        "/api/v1/settings/ai-credentials/gemini",
+        jsonRequest("PUT", { apiKey: "AIzaSyD-valid-test-key-1234" }),
+      );
+      expect(putRes.status).toBe(200);
+      const putBody = await putRes.json();
+      expect(putBody.credential.provider).toBe("gemini");
+      expect(putBody.credential.lastFour).toBe("1234");
+      expect(putBody.credential.ciphertext).toBeUndefined(); // NEVER returned!
+
+      // 3. GET: List metadata
+      const getRes = await app.request(
+        "/api/v1/settings/ai-credentials",
+        jsonRequest("GET"),
+      );
+      expect(getRes.status).toBe(200);
+      const getBody = await getRes.json();
+      expect(getBody.credentials.length).toBe(1);
+      expect(getBody.credentials[0].lastFour).toBe("1234");
+
+      // 4. DELETE: Remove key
+      const delRes = await app.request(
+        "/api/v1/settings/ai-credentials/gemini",
+        jsonRequest("DELETE"),
+      );
+      expect(delRes.status).toBe(200);
+
+      const getAfterDel = await app.request(
+        "/api/v1/settings/ai-credentials",
+        jsonRequest("GET"),
+      );
+      const getAfterDelBody = await getAfterDel.json();
+      expect(getAfterDelBody.credentials.length).toBe(0);
+    });
   });
 });

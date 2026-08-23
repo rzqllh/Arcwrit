@@ -29,9 +29,9 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
             <span>Basic</span>
             <small>{email ?? "Akun Rangkai"}</small>
           </div>
-          <button type="button" className="sidebar-action" disabled title="Tersedia pada fase berikutnya">
-            <Settings aria-hidden="true" /> Pengaturan
-          </button>
+          <a href="/app/settings/ai" className="sidebar-action">
+            <Settings aria-hidden="true" /> Pengaturan AI & Kuota
+          </a>
           <button type="button" className="sidebar-action" onClick={() => void signOut()}>
             <LogOut aria-hidden="true" /> Keluar
           </button>

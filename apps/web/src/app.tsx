@@ -18,6 +18,8 @@ import { NewProjectPage } from "./pages/new-project-page";
 import { NotFoundPage } from "./pages/not-found-page";
 import { PackPage } from "./pages/pack-page";
 import { ProjectPage } from "./pages/project-page";
+import { SettingsAiPage } from "./pages/settings-ai-page";
+import { createSettingsApi, type SettingsApi } from "./lib/settings-api";
 
 export interface RouterAuthState {
   error: string | null;
@@ -30,6 +32,7 @@ export interface RouterAuthState {
 interface AppRouterProps {
   api?: ProjectApi;
   planningApi?: PlanningSessionApi;
+  settingsApi?: SettingsApi;
   auth: RouterAuthState;
 }
 
@@ -57,7 +60,7 @@ function AuthGuard({ auth, children }: { auth: RouterAuthState; children: React.
   return children;
 }
 
-export function AppRouter({ auth, api, planningApi }: AppRouterProps) {
+export function AppRouter({ auth, api, planningApi, settingsApi }: AppRouterProps) {
   const location = usePathname();
   const pathname = location.split("?")[0];
   const projectApi = useMemo(
@@ -70,6 +73,12 @@ export function AppRouter({ auth, api, planningApi }: AppRouterProps) {
       (auth.session ? createPlanningSessionApi(auth.session.access_token) : null),
     [planningApi, auth.session],
   );
+  const appSettingsApi = useMemo(
+    () =>
+      settingsApi ??
+      (auth.session ? createSettingsApi(auth.session.access_token) : null),
+    [settingsApi, auth.session],
+  );
 
   if (pathname === "/") return <LandingPage />;
   if (pathname === "/login") return <LoginPage />;
@@ -77,7 +86,11 @@ export function AppRouter({ auth, api, planningApi }: AppRouterProps) {
 
   if (pathname.startsWith("/app")) {
     let page: React.ReactNode = <NotFoundPage app />;
-    if (projectApi) {
+    if (pathname === "/app/settings" || pathname === "/app/settings/ai") {
+      if (appSettingsApi) {
+        page = <SettingsAiPage api={appSettingsApi} />;
+      }
+    } else if (projectApi) {
       if (pathname === "/app" || pathname === "/app/") {
         page = <DashboardPage api={projectApi} />;
       } else if (pathname === "/app/new") {

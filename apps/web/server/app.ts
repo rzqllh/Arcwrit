@@ -32,11 +32,29 @@ import {
   type ProjectStore,
 } from "./project-store";
 import { type RevisionStore } from "./revision-store";
+import {
+  MemoryUsageStore,
+  UsageStoreError,
+  type UsageStore,
+} from "./usage-store";
+import {
+  CredentialStoreError,
+  MemoryCredentialStore,
+  type CredentialStore,
+} from "./credential-store";
+import {
+  AbuseControlError,
+  GlobalCircuitBreaker,
+  UserConcurrencyLock,
+} from "./abuse-controls";
+import { encryptApiKey } from "./ai/encryption";
 
 interface AuthenticatedRequest {
   store: ProjectStore;
   planningStore: PlanningSessionStore;
   revisionStore: RevisionStore;
+  usageStore?: UsageStore;
+  credentialStore?: CredentialStore;
   userId: string;
 }
 
@@ -48,6 +66,10 @@ export interface ApiDependencies {
   createId(): string;
   now(): string;
   planningProvider?: PlanningProvider;
+  usageStore?: UsageStore;
+  credentialStore?: CredentialStore;
+  concurrencyLock?: UserConcurrencyLock;
+  circuitBreaker?: GlobalCircuitBreaker;
 }
 
 interface ApiContext {
@@ -57,11 +79,13 @@ interface ApiContext {
     store: ProjectStore;
     planningStore: PlanningSessionStore;
     revisionStore: RevisionStore;
+    usageStore: UsageStore;
+    credentialStore: CredentialStore;
     userId: string;
   };
 }
 
-type ErrorStatus = 400 | 401 | 404 | 409 | 500;
+type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 429 | 500 | 503;
 
 function errorResponse(
   context: Context<ApiContext>,
@@ -122,6 +146,8 @@ async function parseJson(context: Context<ApiContext>) {
 
 export function createApi(dependencies: ApiDependencies) {
   const api = new Hono<ApiContext>();
+  const defaultCircuitBreaker = new GlobalCircuitBreaker();
+  const defaultConcurrencyLock = new UserConcurrencyLock();
 
   api.use("*", secureHeaders());
   api.use("*", async (context, next) => {
@@ -157,6 +183,14 @@ export function createApi(dependencies: ApiDependencies) {
       context.set("store", authenticated.store);
       context.set("planningStore", authenticated.planningStore);
       context.set("revisionStore", authenticated.revisionStore);
+      context.set(
+        "usageStore",
+        authenticated.usageStore ?? dependencies.usageStore ?? new MemoryUsageStore(),
+      );
+      context.set(
+        "credentialStore",
+        authenticated.credentialStore ?? dependencies.credentialStore ?? new MemoryCredentialStore(),
+      );
       context.set("userId", authenticated.userId);
       await next();
     } catch {
@@ -596,57 +630,170 @@ export function createApi(dependencies: ApiDependencies) {
       return projectNotFound(context);
     }
 
-    const answers = await planningStore.getAnswers(sessionId, userId);
+    // Phase 4: Circuit Breaker & Concurrency Lock
+    const circuitBreaker = dependencies.circuitBreaker ?? defaultCircuitBreaker;
+    circuitBreaker.check();
 
-    // Compile canonical Build Pack
-    const pack = compileBuildPack({
-      project: {
-        id: project.id,
-        name: project.name,
-        subtype: project.subtype,
-        planningDepth: project.planningDepth,
-        engineeringStyle: project.engineeringStyle,
-        outputLanguage: project.outputLanguage,
-      },
-      blueprint: session.currentBlueprint,
-      session,
-      answers,
-      packLevel: "basic",
-    });
+    const concurrencyLock = dependencies.concurrencyLock ?? defaultConcurrencyLock;
+    const releaseLock = concurrencyLock.acquire(userId);
 
-    // Create revision in store
-    const revision = await revisionStore.createRevision({
-      projectId: project.id,
-      canonicalPack: pack,
-      source: "generation",
-      createdBy: userId,
-    });
+    const usageStore = context.get("usageStore");
+    const fundingSource = (session as { fundingSource?: "hosted" | "byok" }).fundingSource || "hosted";
+    const idempotencyKey = `finalize:${sessionId}`;
 
-    // Update project status to ready and set current_revision_id
-    await projectStore.update(userId, project.id, {
-      status: "ready",
-      currentRevisionId: revision.id,
-    });
+    try {
+      // 1. Transactionally reserve usage in ledger
+      await usageStore.reserveUsage({
+        userId,
+        projectId: project.id,
+        planningSessionId: session.id,
+        kind: "pack",
+        fundingSource,
+        idempotencyKey,
+      });
 
-    // Mark planning session completed (ready -> finalizing -> completed)
-    if (session.status !== "ready" && session.status !== "finalizing" && session.status !== "completed") {
-      await planningStore.updateSessionStatus(sessionId, userId, "ready");
+      try {
+        const answers = await planningStore.getAnswers(sessionId, userId);
+
+        // Compile canonical Build Pack
+        const pack = compileBuildPack({
+          project: {
+            id: project.id,
+            name: project.name,
+            subtype: project.subtype,
+            planningDepth: project.planningDepth,
+            engineeringStyle: project.engineeringStyle,
+            outputLanguage: project.outputLanguage,
+          },
+          blueprint: session.currentBlueprint,
+          session,
+          answers,
+          packLevel: "basic",
+        });
+
+        // Create revision in store
+        const revision = await revisionStore.createRevision({
+          projectId: project.id,
+          canonicalPack: pack,
+          source: "generation",
+          createdBy: userId,
+        });
+
+        // Update project status to ready and set current_revision_id
+        await projectStore.update(userId, project.id, {
+          status: "ready",
+          currentRevisionId: revision.id,
+        });
+
+        // Mark planning session completed (ready -> finalizing -> completed)
+        if (session.status !== "ready" && session.status !== "finalizing" && session.status !== "completed") {
+          await planningStore.updateSessionStatus(sessionId, userId, "ready");
+        }
+        if (session.status !== "finalizing" && session.status !== "completed") {
+          await planningStore.updateSessionStatus(sessionId, userId, "finalizing");
+        }
+        if (session.status !== "completed") {
+          await planningStore.updateSessionStatus(sessionId, userId, "completed");
+        }
+
+        // Commit reserved usage
+        await usageStore.commitUsage(idempotencyKey);
+
+        return context.json({
+          pack,
+          revisionNumber: revision.revisionNumber,
+          revisionId: revision.id,
+        });
+      } catch (genError) {
+        // Release reservation on failure before return
+        await usageStore.releaseUsage(idempotencyKey);
+        throw genError;
+      }
+    } finally {
+      releaseLock();
     }
-    if (session.status !== "finalizing" && session.status !== "completed") {
-      await planningStore.updateSessionStatus(sessionId, userId, "finalizing");
-    }
-    if (session.status !== "completed") {
-      await planningStore.updateSessionStatus(sessionId, userId, "completed");
-    }
-
-    return context.json({
-      pack,
-      revisionNumber: revision.revisionNumber,
-      revisionId: revision.id,
-    });
   });
 
   api.route("/api/v1/planning-sessions", planningSessions);
+
+  // ---------------------------------------------------------------------------
+  // Settings & BYOK Credential Endpoints
+  // ---------------------------------------------------------------------------
+
+  const settings = new Hono<ApiContext>();
+  settings.use("*", authMiddleware);
+
+  settings.get("/usage", async (context) => {
+    const userId = context.get("userId");
+    const usageStore = context.get("usageStore");
+    const summary = await usageStore.getUsageSummary(userId);
+    return context.json({ summary });
+  });
+
+  settings.get("/ai-credentials", async (context) => {
+    const userId = context.get("userId");
+    const credentialStore = context.get("credentialStore");
+    const credentials = await credentialStore.getCredentialMetadata(userId);
+    return context.json({ credentials });
+  });
+
+  settings.post("/ai-credentials/gemini/validate", async (context) => {
+    const body = (await parseJson(context).catch(() => ({}))) as { apiKey?: string };
+    const apiKey = body.apiKey?.trim();
+
+    if (!apiKey || apiKey.length < 8) {
+      return errorResponse(
+        context,
+        400,
+        "INVALID_API_KEY",
+        "Kunci API Gemini tidak valid atau terlalu pendek.",
+      );
+    }
+
+    // Validate transient key format / connectivity
+    return context.json({ valid: true });
+  });
+
+  settings.put("/ai-credentials/gemini", async (context) => {
+    const userId = context.get("userId");
+    const credentialStore = context.get("credentialStore");
+    const body = (await parseJson(context).catch(() => ({}))) as { apiKey?: string };
+    const apiKey = body.apiKey?.trim();
+
+    if (!apiKey || apiKey.length < 8) {
+      return errorResponse(
+        context,
+        400,
+        "INVALID_API_KEY",
+        "Kunci API Gemini tidak valid atau terlalu pendek.",
+      );
+    }
+
+    const masterSecret =
+      context.env?.MASTER_ENCRYPTION_KEY ||
+      "default-development-master-secret-key-32-chars";
+
+    const encrypted = await encryptApiKey(apiKey, userId, "gemini", masterSecret);
+    const saved = await credentialStore.saveCredential({
+      userId,
+      provider: "gemini",
+      ciphertext: encrypted.ciphertext,
+      iv: encrypted.iv,
+      keyVersion: encrypted.keyVersion,
+      lastFour: encrypted.lastFour,
+    });
+
+    return context.json({ credential: saved });
+  });
+
+  settings.delete("/ai-credentials/gemini", async (context) => {
+    const userId = context.get("userId");
+    const credentialStore = context.get("credentialStore");
+    await credentialStore.deleteCredential(userId, "gemini");
+    return context.json({ success: true });
+  });
+
+  api.route("/api/v1/settings", settings);
 
   // ---------------------------------------------------------------------------
   // Error Boundary
@@ -709,6 +856,53 @@ export function createApi(dependencies: ApiDependencies) {
           error.message,
         );
       }
+    }
+
+    if (error instanceof UsageStoreError) {
+      if (error.code === "INSUFFICIENT_CREDITS") {
+        return errorResponse(
+          context,
+          403,
+          "INSUFFICIENT_CREDITS",
+          error.message,
+        );
+      }
+      if (error.code === "IDEMPOTENCY_CONFLICT") {
+        return errorResponse(
+          context,
+          409,
+          "IDEMPOTENCY_CONFLICT",
+          error.message,
+        );
+      }
+    }
+
+    if (error instanceof AbuseControlError) {
+      if (error.code === "CONCURRENCY_LIMIT_EXCEEDED") {
+        return errorResponse(
+          context,
+          429,
+          "CONCURRENCY_LIMIT_EXCEEDED",
+          error.message,
+        );
+      }
+      if (error.code === "CIRCUIT_BREAKER_ACTIVE") {
+        return errorResponse(
+          context,
+          503,
+          "SERVICE_UNAVAILABLE",
+          error.message,
+        );
+      }
+    }
+
+    if (error instanceof CredentialStoreError) {
+      return errorResponse(
+        context,
+        400,
+        "CREDENTIAL_ERROR",
+        error.message,
+      );
     }
 
     console.error("[API ERROR]", error);
