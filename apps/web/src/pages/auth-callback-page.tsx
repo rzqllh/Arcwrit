@@ -1,8 +1,9 @@
-import { LoaderCircle } from "lucide-react";
+import { CircleAlert, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { navigate, safeAppPath } from "../lib/navigation";
 import { getSupabaseClient } from "../lib/supabase";
+import "./auth-callback-page.css";
 
 interface CallbackAuthClient {
   exchangeCodeForSession(code: string): PromiseLike<{
@@ -41,33 +42,70 @@ export function AuthCallbackPage({ auth }: AuthCallbackPageProps) {
   }, [auth]);
 
   return (
-    <main id="main-content" className="auth-page callback-page">
-      <a className="wordmark auth-wordmark" href="/">
-        <img
-          src="/favicon.png"
-          alt=""
-          width="28"
-          height="28"
-          className="brand-logo-img"
-          aria-hidden="true"
-        />
+    <main id="main-content" className="auth-page callback-page callback-revamp">
+      <div className="callback-grid" aria-hidden="true" />
+      <div className="callback-glow callback-glow-primary" aria-hidden="true" />
+      <div className="callback-glow callback-glow-secondary" aria-hidden="true" />
+
+      <a className="wordmark auth-wordmark callback-wordmark" href="/">
+        <span className="callback-logo-shell" aria-hidden="true">
+          <img
+            src="/favicon.png"
+            alt=""
+            width="28"
+            height="28"
+            className="brand-logo-img"
+          />
+        </span>
         <span className="brand-title">Rangkai</span>
       </a>
-      <section className="auth-panel" aria-labelledby="callback-title">
+
+      <section className="callback-card" aria-labelledby="callback-title">
         {error ? (
-          <>
-            <h1 id="callback-title">Login belum selesai.</h1>
-            <p className="form-error" role="alert">{error}</p>
-            <a className="primary-button" href="/login">Kembali ke halaman masuk</a>
-          </>
+          <div className="callback-state callback-error-state">
+            <div className="callback-icon-shell callback-icon-error" aria-hidden="true">
+              <CircleAlert />
+            </div>
+
+            <div className="callback-copy">
+              <p className="callback-kicker">Autentikasi terhenti</p>
+              <h1 id="callback-title">Login belum selesai.</h1>
+              <p className="callback-description form-error" role="alert">{error}</p>
+            </div>
+
+            <a className="primary-button callback-action" href="/login">
+              Kembali ke halaman masuk
+            </a>
+          </div>
         ) : (
-          <>
-            <LoaderCircle className="spin" aria-hidden="true" />
-            <h1 id="callback-title">Menyiapkan workspace kamu.</h1>
-            <p aria-live="polite">Memverifikasi sesi dengan aman...</p>
-          </>
+          <div className="callback-state">
+            <div className="callback-icon-shell" aria-hidden="true">
+              <LoaderCircle className="spin callback-spinner" />
+            </div>
+
+            <div className="callback-copy">
+              <div className="callback-secure-label">
+                <ShieldCheck aria-hidden="true" />
+                <span>Koneksi aman</span>
+              </div>
+              <h1 id="callback-title">Menyiapkan workspace kamu.</h1>
+              <p className="callback-description" aria-live="polite">
+                Memverifikasi sesi dan menghubungkan akun ke Rangkai.
+              </p>
+            </div>
+
+            <div className="callback-progress" aria-hidden="true">
+              <span className="callback-progress-bar" />
+            </div>
+
+            <p className="callback-footnote">Biasanya selesai dalam beberapa detik.</p>
+          </div>
         )}
       </section>
+
+      <p className="callback-security-note">
+        Rangkai tidak pernah meminta password Google kamu.
+      </p>
     </main>
   );
 }
