@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BillingApi,
   BillingSummary,
@@ -16,13 +16,16 @@ export function BillingPage({ api }: BillingPageProps) {
   const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
   useEffect(() => {
     let mounted = true;
     async function load() {
       try {
         setLoading(true);
         setError(null);
-        const s = await api.getStatus();
+        const s = await apiRef.current.getStatus();
         if (mounted) setSummary(s);
       } catch (err) {
         if (mounted) {
@@ -36,7 +39,7 @@ export function BillingPage({ api }: BillingPageProps) {
     return () => {
       mounted = false;
     };
-  }, [api]);
+  }, []);
 
   const handleCheckout = async (productId: "pro_30" | "pro_90") => {
     try {

@@ -3,6 +3,7 @@ import {
   blueprintDependencySchema,
   blueprintNodeSchema,
   blueprintSchema,
+  rawBlueprintNodeSchema,
 } from "./buildPack";
 import { projectSubtypeSchema } from "./project";
 
@@ -31,7 +32,7 @@ export const questionOptionSchema = z
   .strict();
 export type QuestionOption = z.infer<typeof questionOptionSchema>;
 
-export const adaptiveQuestionSchema = z
+const rawAdaptiveQuestionSchema = z
   .object({
     id: z.string().min(1),
     topic: z.string().min(1),
@@ -42,9 +43,39 @@ export const adaptiveQuestionSchema = z
     allowSkip: z.boolean().default(true),
   })
   .strict();
+
+export const adaptiveQuestionSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (!copy.id || typeof copy.id !== "string") copy.id = crypto.randomUUID();
+
+  // answerType coercion
+  if (copy.answerType === "single_choice" || copy.answerType === "select" || copy.answerType === "choice") {
+    copy.answerType = "single_select";
+  } else if (
+    copy.answerType === "multiple_choice" ||
+    copy.answerType === "multiple_select" ||
+    copy.answerType === "multi"
+  ) {
+    copy.answerType = "multi_select";
+  } else if (!copy.answerType || !["single_select", "single_select_with_other", "multi_select", "text"].includes(copy.answerType as string)) {
+    copy.answerType = "single_select";
+  }
+
+  if (!copy.topic || typeof copy.topic !== "string") copy.topic = "scope_boundary";
+  if (!copy.prompt || typeof copy.prompt !== "string") copy.prompt = "Tentukan prioritas cakupan modul pertama.";
+  if (!copy.whyItMatters || typeof copy.whyItMatters !== "string") {
+    copy.whyItMatters = "Membantu mengonfirmasi batasan arsitektur sistem.";
+  }
+  if (!Array.isArray(copy.options)) copy.options = [];
+  if (typeof copy.allowSkip !== "boolean") copy.allowSkip = true;
+
+  return copy;
+}, rawAdaptiveQuestionSchema);
 export type AdaptiveQuestion = z.infer<typeof adaptiveQuestionSchema>;
 
-export const readinessDimensionSchema = z
+const rawReadinessDimensionSchema = z
   .object({
     dimension: z.string().min(1),
     score: z.number().min(0).max(1),
@@ -52,9 +83,23 @@ export const readinessDimensionSchema = z
     notes: z.string(),
   })
   .strict();
+
+export const readinessDimensionSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (!copy.dimension && copy.name) copy.dimension = copy.name;
+  if (!copy.dimension || typeof copy.dimension !== "string") copy.dimension = "scope_boundary";
+  if (typeof copy.score !== "number") copy.score = 0.2;
+  if (typeof copy.resolved !== "boolean") copy.resolved = false;
+  if (typeof copy.notes !== "string") copy.notes = "";
+  delete copy.name;
+
+  return copy;
+}, rawReadinessDimensionSchema);
 export type ReadinessDimension = z.infer<typeof readinessDimensionSchema>;
 
-export const readinessScoreSchema = z
+const rawReadinessScoreSchema = z
   .object({
     overall: z.number().min(0).max(1),
     readyForGeneration: z.boolean(),
@@ -63,6 +108,21 @@ export const readinessScoreSchema = z
     unresolvedCount: z.number().int().min(0),
   })
   .strict();
+
+export const readinessScoreSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (typeof copy.overall !== "number") copy.overall = 0.15;
+  if (typeof copy.readyForGeneration !== "boolean") copy.readyForGeneration = false;
+  if (!Array.isArray(copy.dimensions)) copy.dimensions = [];
+  if (!Array.isArray(copy.criticalGaps)) copy.criticalGaps = [];
+  if (typeof copy.unresolvedCount !== "number") {
+    copy.unresolvedCount = (copy.dimensions as any[]).filter((d: any) => !d?.resolved).length;
+  }
+
+  return copy;
+}, rawReadinessScoreSchema);
 export type ReadinessScore = z.infer<typeof readinessScoreSchema>;
 
 export const unresolvedDecisionSchema = z
@@ -88,7 +148,7 @@ export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
     .object({
       op: z.literal("updateNode"),
       nodeId: z.string().uuid(),
-      changes: blueprintNodeSchema.partial().omit({ id: true }),
+      changes: rawBlueprintNodeSchema.partial().omit({ id: true }),
     })
     .strict(),
   z
@@ -121,7 +181,7 @@ export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
 export type BlueprintPatchOp = z.infer<typeof blueprintPatchOpSchema>;
 export type BlueprintPatchOperation = BlueprintPatchOp;
 
-export const ideaNormalizationOutputSchema = z
+const rawIdeaNormalizationOutputSchema = z
   .object({
     normalizedTitle: z.string().min(1),
     summary: z.string().min(1),
@@ -134,8 +194,70 @@ export const ideaNormalizationOutputSchema = z
     readiness: readinessScoreSchema,
   })
   .strict();
+
+export const ideaNormalizationOutputSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (!copy.normalizedTitle && copy.title) copy.normalizedTitle = copy.title;
+  if (!copy.normalizedTitle || typeof copy.normalizedTitle !== "string") {
+    copy.normalizedTitle = "Software Solution";
+  }
+  delete copy.title;
+
+  if (!copy.primaryProblem && copy.problem) copy.primaryProblem = copy.problem;
+  if (!copy.primaryProblem || typeof copy.primaryProblem !== "string") {
+    copy.primaryProblem = "Membantu menyelesaikan alur kerja pengguna.";
+  }
+  delete copy.problem;
+
+  if (!copy.summary || typeof copy.summary !== "string") {
+    copy.summary = "Aplikasi software untuk mengoptimalkan operasional dan alur kerja.";
+  }
+  if (!copy.targetUser || typeof copy.targetUser !== "string") {
+    copy.targetUser = "Pengguna umum / tim profesional";
+  }
+
+  if (!copy.suggestedSubtype && copy.subtype) copy.suggestedSubtype = copy.subtype;
+  if (
+    !copy.suggestedSubtype ||
+    !["saas_web", "dashboard_internal", "ecommerce_pos", "landing_company", "community_content", "custom"].includes(
+      copy.suggestedSubtype as string,
+    )
+  ) {
+    copy.suggestedSubtype = "custom";
+  }
+  delete copy.subtype;
+
+  if (!copy.initialNodes && copy.nodes) copy.initialNodes = copy.nodes;
+  if (!Array.isArray(copy.initialNodes) || copy.initialNodes.length === 0) {
+    copy.initialNodes = [
+      {
+        id: crypto.randomUUID(),
+        title: copy.normalizedTitle as string,
+        type: "product",
+        decisionState: "assumed",
+        priority: "must",
+        deliveryPhase: "mvp",
+        parentId: null,
+        dependencyIds: [],
+        sourceAnswerIds: [],
+        visibility: "basic",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+  }
+  delete copy.nodes;
+
+  if (!copy.initialDependencies && copy.dependencies) copy.initialDependencies = copy.dependencies;
+  if (!Array.isArray(copy.initialDependencies)) copy.initialDependencies = [];
+  delete copy.dependencies;
+
+  return copy;
+}, rawIdeaNormalizationOutputSchema);
 export type IdeaNormalizationOutput = z.infer<
-  typeof ideaNormalizationOutputSchema
+  typeof rawIdeaNormalizationOutputSchema
 >;
 
 export const questionSelectionOutputSchema = z

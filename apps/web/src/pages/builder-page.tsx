@@ -10,14 +10,16 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Cpu,
   Layers,
   Layout,
   ListTree,
   Loader2,
   Sparkles,
+  Terminal,
   X,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { BlueprintCanvas } from "../components/blueprint/blueprint-canvas";
 import { BlueprintOutline } from "../components/blueprint/blueprint-outline";
@@ -32,6 +34,176 @@ export interface BuilderPageProps {
   projectId: string;
   api: ProjectApi;
   planningApi?: PlanningSessionApi | null;
+}
+
+const PLANNING_HUD_STEPS = [
+  {
+    title: "Membaca dan membedah ide software",
+    desc: "Ekstraksi intent, problem statement, dan target pengguna",
+  },
+  {
+    title: "Mengekstrak modul & entitas data",
+    desc: "Identifikasi kapabilitas utama, database entities, dan arsitektur logic",
+  },
+  {
+    title: "Menyusun kerangka Blueprint DAG",
+    desc: "Membangun dependensi antar komponen dan graph relasi",
+  },
+  {
+    title: "Merumuskan pertanyaan keputusan adaptif",
+    desc: "Menghitung readiness score dan memprioritaskan keputusan kunci",
+  },
+];
+
+interface PlanningEngineHUDProps {
+  idea: string;
+  projectSubtype?: string;
+  onCancel?: () => void;
+}
+
+function PlanningEngineHUD({
+  idea,
+  projectSubtype,
+  onCancel,
+}: PlanningEngineHUDProps) {
+  const [activeStep, setActiveStep] = useState(0);
+  const [progress, setProgress] = useState(18);
+  const [logs, setLogs] = useState<string[]>([
+    `[INGEST] Ide awal diterima (${idea.length} karakter)`,
+    `[ANALYZER] Memuat routing model AI untuk domain "${projectSubtype || "custom"}"...`,
+  ]);
+
+  useEffect(() => {
+    const timer1 = setTimeout(() => {
+      setActiveStep(1);
+      setProgress(44);
+      setLogs((prev) => [
+        ...prev,
+        "[DECOMPOSER] Mengurai modul fungsional & data boundary...",
+      ]);
+    }, 2400);
+
+    const timer2 = setTimeout(() => {
+      setActiveStep(2);
+      setProgress(72);
+      setLogs((prev) => [
+        ...prev,
+        "[DAG_ENGINE] Menyintesis node Blueprint & dependency tree...",
+      ]);
+    }, 5200);
+
+    const timer3 = setTimeout(() => {
+      setActiveStep(3);
+      setProgress(91);
+      setLogs((prev) => [
+        ...prev,
+        "[DECISION_GATE] Merumuskan pertanyaan keputusan pertama...",
+      ]);
+    }, 8400);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+    };
+  }, []);
+
+  return (
+    <div className="planning-engine-hud" role="status" aria-live="polite">
+      {/* Header */}
+      <div className="hud-header">
+        <div className="hud-icon-badge">
+          <Cpu className="w-5 h-5 text-emerald-400 animate-pulse" />
+        </div>
+        <div className="hud-header-text">
+          <div className="hud-title-row">
+            <h3 className="hud-title">Menyusun Blueprint & Planning</h3>
+            <span className="hud-badge">AI Engine Aktif</span>
+          </div>
+          <p className="hud-subtitle">
+            Rangkai sedang mengurai ide kamu menjadi arsitektur software terstruktur.
+          </p>
+        </div>
+      </div>
+
+      {/* Progress Track */}
+      <div className="hud-progress-section">
+        <div className="hud-progress-labels">
+          <span className="hud-progress-caption">Sintesis Blueprint Awal</span>
+          <span className="hud-progress-percent">{progress}%</span>
+        </div>
+        <div className="hud-progress-bar">
+          <div
+            className="hud-progress-fill"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Step Sequence */}
+      <div className="hud-steps">
+        {PLANNING_HUD_STEPS.map((step, idx) => {
+          const isDone = idx < activeStep;
+          const isActive = idx === activeStep;
+          return (
+            <div
+              key={step.title}
+              className={`hud-step-item ${
+                isDone ? "is-done" : isActive ? "is-active" : "is-pending"
+              }`}
+            >
+              <div className="hud-step-indicator">
+                {isDone ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                ) : isActive ? (
+                  <div className="hud-step-spinner" />
+                ) : (
+                  <div className="hud-step-dot" />
+                )}
+              </div>
+              <div className="hud-step-info">
+                <div className="hud-step-title">{step.title}</div>
+                <div className="hud-step-desc">{step.desc}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Live Stream Terminal */}
+      <div className="hud-terminal">
+        <div className="hud-terminal-header">
+          <Terminal className="w-3.5 h-3.5 text-zinc-400" />
+          <span>Live Engine Stream</span>
+          <div className="hud-pulse-dot" />
+        </div>
+        <div className="hud-terminal-body">
+          {logs.map((log, i) => (
+            <div key={i} className="hud-log-line">
+              <span className="hud-log-prompt">&gt;</span>
+              <span>{log}</span>
+            </div>
+          ))}
+          <div className="hud-cursor-line">
+            <span className="hud-log-prompt">&gt;</span>
+            <span className="hud-terminal-cursor" />
+          </div>
+        </div>
+      </div>
+
+      {onCancel ? (
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+          >
+            Batal / Ubah Ide
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function BuilderPage({
@@ -67,6 +239,11 @@ export function BuilderPage({
     summary: string;
   } | null>(null);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+  const planningApiRef = useRef(planningApi);
+  planningApiRef.current = planningApi;
+
   // Load project on mount
   useEffect(() => {
     let isCancelled = false;
@@ -76,10 +253,18 @@ export function BuilderPage({
       setError(null);
 
       try {
-        const p = await api.get(projectId);
+        const p = await apiRef.current.get(projectId);
         if (isCancelled) return;
         setProject(p);
-        setStartIdea(p.name);
+        const storedIdea =
+          localStorage.getItem(`rangkai_project_idea_${projectId}`) ||
+          sessionStorage.getItem(`rangkai_project_idea_${projectId}`) ||
+          "";
+        if (storedIdea.trim()) {
+          setStartIdea((prev) => (prev.trim() ? prev : storedIdea.trim()));
+        } else if (p.name) {
+          setStartIdea((prev) => (prev.trim() ? prev : p.name));
+        }
       } catch (err: unknown) {
         if (isCancelled) return;
         setError(
@@ -96,19 +281,20 @@ export function BuilderPage({
     return () => {
       isCancelled = true;
     };
-  }, [api, projectId]);
+  }, [projectId]);
 
   // Load or resume active session for this project
+  const projectIdForSession = project?.id;
   useEffect(() => {
-    if (!project || !planningApi) return;
+    if (!projectIdForSession || !planningApiRef.current) return;
 
     let isCancelled = false;
-    const sessionKey = `rangkai_active_session_${project.id}`;
+    const sessionKey = `rangkai_active_session_${projectIdForSession}`;
     const storedSessionId = localStorage.getItem(sessionKey);
 
     if (storedSessionId) {
       setIsLoadingSession(true);
-      planningApi
+      planningApiRef.current
         .getPlanningSession(storedSessionId)
         .then((sess) => {
           if (!isCancelled) {
@@ -127,7 +313,7 @@ export function BuilderPage({
     return () => {
       isCancelled = true;
     };
-  }, [project, planningApi]);
+  }, [projectIdForSession]);
 
   // Start new adaptive planning session
   async function handleStartSession(e: React.FormEvent) {
@@ -288,10 +474,10 @@ export function BuilderPage({
   return (
     <div
       data-theme="builder"
-      className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-sans"
+      className="builder-page-container flex flex-col h-full bg-zinc-950 text-zinc-100 font-sans"
     >
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-zinc-900/90 backdrop-blur border-b border-zinc-800 px-4 py-3 sm:px-6 flex items-center justify-between gap-4">
+      <header className="shrink-0 bg-zinc-900/90 backdrop-blur border-b border-zinc-800 px-4 py-3 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <a
             href="/app"
@@ -303,6 +489,7 @@ export function BuilderPage({
 
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs text-zinc-500 hidden sm:inline">Projects /</span>
               <h1 className="text-sm sm:text-base font-bold text-zinc-100 truncate">
                 {project.name}
               </h1>
@@ -376,29 +563,54 @@ export function BuilderPage({
         </div>
       </header>
 
-      {/* Global Error Banner */}
+      {/* Structured Error Alert Banner */}
       {error ? (
         <div
           role="alert"
-          className="bg-rose-950/60 border-b border-rose-800 px-4 py-2.5 text-xs text-rose-200 flex items-center justify-between gap-3"
+          className="bg-rose-950/80 border-b border-rose-800/80 px-4 py-3 sm:px-6 text-xs text-rose-200 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0"
         >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{error}</span>
+          <div className="flex items-start gap-3 min-w-0">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1 min-w-0">
+              <p className="font-semibold text-rose-100">
+                {error.includes("schema validation")
+                  ? "Format respon AI sedang disesuaikan otomatis dengan skema blueprint."
+                  : error}
+              </p>
+              {error.includes("Errors:") ? (
+                <details className="text-[11px] text-rose-300/80 cursor-pointer">
+                  <summary className="hover:text-rose-200">Lihat rincian teknis</summary>
+                  <pre className="mt-1 p-2 bg-black/40 rounded border border-rose-900/50 text-[10px] font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
+                    {error}
+                  </pre>
+                </details>
+              ) : null}
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            className="text-rose-400 hover:text-rose-200"
-            aria-label="Tutup pesan error"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            {!session ? (
+              <button
+                type="button"
+                onClick={(e) => void handleStartSession(e)}
+                className="px-3 py-1.5 bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-rose-100 rounded-md font-semibold text-xs transition-colors cursor-pointer"
+              >
+                Coba Lagi
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              className="p-1.5 text-rose-400 hover:text-rose-200 rounded hover:bg-rose-900/40 cursor-pointer"
+              aria-label="Tutup pesan error"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       ) : null}
 
       {/* Main Workspace Body */}
-      <main id="main-content" className="flex-1 flex flex-col p-4 sm:p-6 overflow-x-hidden">
+      <div className="flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto min-h-0">
         {isLoadingSession ? (
           <div className="flex-1 flex items-center justify-center p-12 text-zinc-400">
             <Loader2 className="w-6 h-6 animate-spin text-emerald-400 mr-2" />
@@ -406,56 +618,77 @@ export function BuilderPage({
           </div>
         ) : !session ? (
           /* Start Session Card */
-          <div className="max-w-2xl mx-auto my-auto w-full p-6 sm:p-8 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl space-y-6">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-violet-950/60 border border-violet-800 flex items-center justify-center text-violet-400">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-zinc-100">
-                Mulai Perencanaan Adaptif
-              </h2>
-              <p className="text-sm text-zinc-400">
-                Rangkai akan menganalisis ide software Anda, menyusun kerangka blueprint awal, dan mengajukan pertanyaan keputusan satu per satu.
-              </p>
-            </div>
+          <div className="max-w-2xl mx-auto my-auto w-full p-6 sm:p-8 bg-zinc-900/90 border border-zinc-800/90 rounded-2xl shadow-2xl space-y-6 backdrop-blur-sm">
+            {isStartingSession ? (
+              <PlanningEngineHUD
+                idea={startIdea}
+                projectSubtype={project?.subtype}
+                onCancel={() => setIsStartingSession(false)}
+              />
+            ) : (
+              <>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-800/80 flex items-center justify-center text-emerald-400 shadow-sm">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <span className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700/60">
+                      Domain: {project.subtype.replace("_", " ")}
+                    </span>
+                  </div>
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-zinc-100 tracking-tight">
+                      Mulai Perencanaan Adaptif
+                    </h2>
+                    <p className="text-sm text-zinc-400 mt-1 leading-relaxed">
+                      Rangkai akan menguraikan ide produk Anda menjadi kerangka Blueprint terstruktur dan memvalidasi keputusan arsitektur utama secara berurutan.
+                    </p>
+                  </div>
+                </div>
 
-            <form onSubmit={handleStartSession} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="builder-initial-idea-input"
-                  className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5"
-                >
-                  Jelaskan Ide atau Fitur Utama Produk
-                </label>
-                <textarea
-                  id="builder-initial-idea-input"
-                  rows={4}
-                  required
-                  value={startIdea}
-                  onChange={(e) => setStartIdea(e.target.value)}
-                  placeholder="Contoh: Aplikasi manajemen stok dan kasir POS untuk kedai kopi dengan sinkronisasi offline..."
-                  className="w-full px-4 py-3 bg-zinc-950 border border-zinc-700 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                />
-              </div>
+                <form onSubmit={handleStartSession} className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label
+                        htmlFor="builder-initial-idea-input"
+                        className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                      >
+                        Jelaskan Ide atau Fitur Utama Produk
+                      </label>
+                      <span className="text-[11px] text-zinc-500 font-mono">
+                        {startIdea.length} karakter
+                      </span>
+                    </div>
+                    <textarea
+                      id="builder-initial-idea-input"
+                      rows={5}
+                      required
+                      value={startIdea}
+                      onChange={(e) => setStartIdea(e.target.value)}
+                      placeholder="Contoh: Aplikasi manajemen stok dan kasir POS untuk kedai kopi dengan sinkronisasi offline, multi-cabang, dan laporan laba rugi real-time..."
+                      className="w-full px-4 py-3 bg-zinc-950/90 border border-zinc-700/80 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-sans leading-relaxed resize-y"
+                    />
+                    <div className="flex items-center gap-2 mt-2 text-[11px] text-zinc-400 flex-wrap">
+                      <span className="text-zinc-500">Sertakan detail:</span>
+                      <span className="px-2 py-0.5 bg-zinc-800/80 rounded text-zinc-300 border border-zinc-700/50">🎯 Sasaran Pengguna</span>
+                      <span className="px-2 py-0.5 bg-zinc-800/80 rounded text-zinc-300 border border-zinc-700/50">⚡ Alur Nilai Pertama</span>
+                      <span className="px-2 py-0.5 bg-zinc-800/80 rounded text-zinc-300 border border-zinc-700/50">🔒 Batasan MVP</span>
+                    </div>
+                  </div>
 
-              <button
-                type="submit"
-                disabled={isStartingSession || !startIdea.trim()}
-                className="w-full sm:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm rounded-xl transition-colors shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isStartingSession ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Menyiapkan Blueprint Awal...
-                  </>
-                ) : (
-                  <>
-                    Mulai Planning
-                    <Sparkles className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      disabled={!startIdea.trim()}
+                      className="w-full sm:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-zinc-950 font-bold text-sm rounded-xl transition-all shadow-lg hover:shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <span>Mulai Planning</span>
+                      <Sparkles className="w-4 h-4" />
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
           </div>
         ) : (
           /* Active Planning Dual Pane */
@@ -549,7 +782,7 @@ export function BuilderPage({
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Review Modal / Summary Dialog */}
       {isReviewModalOpen && reviewData ? (

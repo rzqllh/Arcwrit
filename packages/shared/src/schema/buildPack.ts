@@ -39,7 +39,7 @@ export const scopeSchema = z
   })
   .strict();
 
-export const blueprintNodeSchema = z
+export const rawBlueprintNodeSchema = z
   .object({
     id: z.string().uuid(),
     title: z.string().min(1),
@@ -57,17 +57,101 @@ export const blueprintNodeSchema = z
   })
   .strict();
 
-export const basicBlueprintNodeSchema = blueprintNodeSchema.extend({
+export const blueprintNodeSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  // priority coercion
+  if (copy.priority === "high" || copy.priority === "critical") copy.priority = "must";
+  else if (copy.priority === "medium" || copy.priority === "normal") copy.priority = "should";
+  else if (copy.priority === "low") copy.priority = "could";
+  else if (!copy.priority || !["must", "should", "could", "wont_now"].includes(copy.priority as string)) {
+    copy.priority = "must";
+  }
+
+  // visibility coercion
+  if (copy.visibility === "public" || copy.visibility === "all") copy.visibility = "basic";
+  else if (copy.visibility === "private" || copy.visibility === "hidden") copy.visibility = "pro";
+  else if (!copy.visibility || !["basic", "pro"].includes(copy.visibility as string)) {
+    copy.visibility = "basic";
+  }
+
+  // decisionState coercion
+  if (!copy.decisionState || !["confirmed", "assumed", "unresolved"].includes(copy.decisionState as string)) {
+    copy.decisionState = "assumed";
+  }
+
+  // type coercion
+  if (!copy.type || !["product", "module", "feature", "subfeature"].includes(copy.type as string)) {
+    copy.type = copy.parentId ? "feature" : "product";
+  }
+
+  // id / uuid validation fallback
+  if (
+    !copy.id ||
+    typeof copy.id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(copy.id)
+  ) {
+    copy.id = crypto.randomUUID();
+  }
+
+  // parentId uuid fallback
+  if (
+    copy.parentId &&
+    typeof copy.parentId === "string" &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(copy.parentId)
+  ) {
+    copy.parentId = null;
+  }
+
+  // dates & arrays
+  if (!copy.createdAt) copy.createdAt = new Date().toISOString();
+  if (!copy.updatedAt) copy.updatedAt = new Date().toISOString();
+  if (!copy.deliveryPhase) copy.deliveryPhase = "mvp";
+  if (!Array.isArray(copy.dependencyIds)) copy.dependencyIds = [];
+  if (!Array.isArray(copy.sourceAnswerIds)) copy.sourceAnswerIds = [];
+
+  return copy;
+}, rawBlueprintNodeSchema);
+
+export const basicBlueprintNodeSchema = rawBlueprintNodeSchema.extend({
   visibility: z.literal("basic"),
 });
 
-export const blueprintDependencySchema = z
+export const rawBlueprintDependencySchema = z
   .object({
     fromId: z.string().uuid(),
     toId: z.string().uuid(),
     type: z.enum(["blocks", "requires", "related"]),
   })
   .strict();
+
+export const blueprintDependencySchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (!copy.type || !["blocks", "requires", "related"].includes(copy.type as string)) {
+    copy.type = "requires";
+  }
+
+  if (
+    !copy.fromId ||
+    typeof copy.fromId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(copy.fromId)
+  ) {
+    copy.fromId = crypto.randomUUID();
+  }
+
+  if (
+    !copy.toId ||
+    typeof copy.toId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(copy.toId)
+  ) {
+    copy.toId = crypto.randomUUID();
+  }
+
+  return copy;
+}, rawBlueprintDependencySchema);
 
 export const blueprintSchema = z
   .object({
@@ -80,7 +164,7 @@ export const basicBlueprintSchema = blueprintSchema.extend({
   nodes: z.array(basicBlueprintNodeSchema),
 });
 
-export type BlueprintNode = z.infer<typeof blueprintNodeSchema>;
+export type BlueprintNode = z.infer<typeof rawBlueprintNodeSchema>;
 export type BasicBlueprintNode = z.infer<typeof basicBlueprintNodeSchema>;
 export type BlueprintDependency = z.infer<typeof blueprintDependencySchema>;
 export type BlueprintNodeType = BlueprintNode["type"];

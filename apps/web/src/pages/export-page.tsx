@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdapterId, Project } from "@rangkai/shared";
 import { ExportResponse, ProjectApi } from "../lib/api";
 import { navigate } from "../lib/navigation";
@@ -19,12 +19,15 @@ export function ExportPage({ projectId, api }: ExportPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
   useEffect(() => {
     let mounted = true;
     async function loadProject() {
       try {
         setLoading(true);
-        const p = await api.get(projectId);
+        const p = await apiRef.current.get(projectId);
         if (mounted) setProject(p);
       } catch (err) {
         if (mounted) {
@@ -40,24 +43,25 @@ export function ExportPage({ projectId, api }: ExportPageProps) {
     return () => {
       mounted = false;
     };
-  }, [api, projectId]);
+  }, [projectId]);
 
+  const projectIdForExport = project?.id;
   useEffect(() => {
     let mounted = true;
     async function fetchExport() {
-      if (!project) return;
+      if (!projectIdForExport) return;
       try {
         setExporting(true);
         let res: ExportResponse;
         if (selectedTarget === "markdown") {
-          res = await api.exportPack(projectId, { format: "markdown" });
+          res = await apiRef.current.exportPack(projectId, { format: "markdown" });
         } else if (selectedTarget === "zip") {
-          res = await api.exportPack(projectId, {
+          res = await apiRef.current.exportPack(projectId, {
             format: "zip",
             adapter: "gemini",
           });
         } else {
-          res = await api.exportPack(projectId, {
+          res = await apiRef.current.exportPack(projectId, {
             format: "adapter",
             adapter: selectedTarget as AdapterId,
           });
@@ -82,7 +86,7 @@ export function ExportPage({ projectId, api }: ExportPageProps) {
     return () => {
       mounted = false;
     };
-  }, [api, projectId, project, selectedTarget]);
+  }, [projectId, projectIdForExport, selectedTarget]);
 
   const handleCopy = async () => {
     if (!exportData?.content) return;

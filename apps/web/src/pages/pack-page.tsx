@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Project, RevisionDiff } from "@rangkai/shared";
 import { ProjectApi, ProjectPackResponse, RevisionItem } from "../lib/api";
 import { navigate } from "../lib/navigation";
@@ -25,6 +25,9 @@ export function PackPage({ projectId, api }: PackPageProps) {
   const [diffLoading, setDiffLoading] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
   useEffect(() => {
     let mounted = true;
 
@@ -33,12 +36,12 @@ export function PackPage({ projectId, api }: PackPageProps) {
         setLoading(true);
         setError(null);
 
-        const p = await api.get(projectId);
+        const p = await apiRef.current.get(projectId);
         if (!mounted) return;
         setProject(p);
 
         try {
-          const packRes = await api.getPack(projectId);
+          const packRes = await apiRef.current.getPack(projectId);
           if (mounted) {
             setPackData(packRes);
           }
@@ -49,7 +52,7 @@ export function PackPage({ projectId, api }: PackPageProps) {
         }
 
         try {
-          const revRes = await api.listRevisions(projectId);
+          const revRes = await apiRef.current.listRevisions(projectId);
           if (mounted) {
             setIsUserPro(revRes.isPro);
             setRevisions(revRes.revisions);
@@ -76,7 +79,7 @@ export function PackPage({ projectId, api }: PackPageProps) {
     return () => {
       mounted = false;
     };
-  }, [api, projectId]);
+  }, [projectId]);
 
   const handleSelectDiff = async (revId: string) => {
     try {

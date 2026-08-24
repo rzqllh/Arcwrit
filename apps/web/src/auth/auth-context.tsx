@@ -37,9 +37,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setLoading(false);
       });
 
-      const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
         if (!active) return;
-        setSession(nextSession);
+        if (event === "SIGNED_OUT") {
+          setSession(null);
+          setLoading(false);
+          return;
+        }
+        setSession((prev) => {
+          if (!prev && !nextSession) return null;
+          if (
+            prev?.access_token === nextSession?.access_token &&
+            prev?.user?.id === nextSession?.user?.id
+          ) {
+            return prev;
+          }
+          return nextSession;
+        });
         setLoading(false);
       });
 

@@ -7,7 +7,7 @@ import {
   RefreshCcw,
   RotateCcw,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ProjectApi } from "../lib/api";
 
@@ -27,14 +27,17 @@ export function DashboardPage({ api }: DashboardPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
   const load = useCallback(async () => {
     setError(null);
     try {
-      setData(await api.list());
+      setData(await apiRef.current.list());
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Project gagal dimuat.");
     }
-  }, [api]);
+  }, []);
 
   useEffect(() => {
     void load();

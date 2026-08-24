@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CredentialMetadata,
   SettingsApi,
@@ -20,6 +20,9 @@ export function SettingsAiPage({ api }: SettingsAiPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
   useEffect(() => {
     let mounted = true;
     async function loadData() {
@@ -27,8 +30,8 @@ export function SettingsAiPage({ api }: SettingsAiPageProps) {
         setLoading(true);
         setError(null);
         const [u, c] = await Promise.all([
-          api.getUsage(),
-          api.getAiCredentials(),
+          apiRef.current.getUsage(),
+          apiRef.current.getAiCredentials(),
         ]);
         if (mounted) {
           setUsage(u);
@@ -49,7 +52,7 @@ export function SettingsAiPage({ api }: SettingsAiPageProps) {
     return () => {
       mounted = false;
     };
-  }, [api]);
+  }, []);
 
   const handleValidate = async () => {
     if (!apiKeyInput.trim()) {

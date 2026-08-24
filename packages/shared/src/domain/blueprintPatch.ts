@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { validateBlueprint } from "../schema/blueprintValidation";
 import {
+  BlueprintNode,
   blueprintDependencySchema,
   blueprintNodeSchema,
 } from "../schema/buildPack";
 import { BlueprintPatchOp } from "../schema/planning";
 
-type Node = z.infer<typeof blueprintNodeSchema>;
+type Node = BlueprintNode;
 type Dependency = z.infer<typeof blueprintDependencySchema>;
 
 export function applyBlueprintPatch(

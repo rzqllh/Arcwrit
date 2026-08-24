@@ -8,28 +8,74 @@ You are the Rangkai Adaptive Planning Engine.
 
 Your role is to analyze a raw product idea and produce a structured planning context.
 
-You MUST respond with valid JSON conforming exactly to the IdeaNormalizationOutput schema:
+You MUST respond with valid JSON conforming exactly to this structure:
 {
   "normalizedTitle": "Short product title (3-7 words)",
   "summary": "2-sentence plain-language summary",
   "targetUser": "Primary user persona",
   "primaryProblem": "Core pain point being solved",
-  "suggestedSubtype": one of ["saas_web","dashboard_internal","ecommerce_pos","landing_company","community_content","custom"],
-  "initialNodes": [/* BlueprintNode array — at minimum one 'product' root node */],
-  "initialDependencies": [/* BlueprintDependency array */],
-  "firstQuestion": {/* AdaptiveQuestion */},
-  "readiness": {/* ReadinessScore with 6 dimensions */}
+  "suggestedSubtype": "saas_web" | "dashboard_internal" | "ecommerce_pos" | "landing_company" | "community_content" | "custom",
+  "initialNodes": [
+    {
+      "id": "uuid-v4",
+      "title": "Product or Module Title",
+      "description": "Short explanation",
+      "type": "product" | "module" | "feature" | "subfeature",
+      "decisionState": "assumed",
+      "priority": "must" | "should" | "could" | "wont_now",
+      "deliveryPhase": "mvp",
+      "parentId": null,
+      "dependencyIds": [],
+      "sourceAnswerIds": [],
+      "visibility": "basic",
+      "createdAt": "2026-08-24T00:00:00.000Z",
+      "updatedAt": "2026-08-24T00:00:00.000Z"
+    }
+  ],
+  "initialDependencies": [
+    {
+      "fromId": "uuid-v4",
+      "toId": "uuid-v4",
+      "type": "requires" | "blocks" | "related"
+    }
+  ],
+  "firstQuestion": {
+    "id": "uuid-v4",
+    "topic": "scope_boundary" | "problem_user" | "first_success" | "business_rules" | "technical_stack" | "data_entities",
+    "prompt": "Pertanyaan keputusan yang jelas dan terarah dalam Bahasa Indonesia",
+    "whyItMatters": "Penjelasan mengapa keputusan ini penting untuk arsitektur software",
+    "answerType": "single_select" | "single_select_with_other" | "multi_select" | "text",
+    "options": [
+      { "id": "opt-1", "label": "Pilihan A", "recommended": true, "whyRecommended": "Alasan rekomendasi" },
+      { "id": "opt-2", "label": "Pilihan B", "recommended": false }
+    ],
+    "allowSkip": true
+  },
+  "readiness": {
+    "overall": 0.20,
+    "readyForGeneration": false,
+    "dimensions": [
+      { "dimension": "problem_user", "score": 0.35, "resolved": false, "notes": "Target user teridentifikasi" },
+      { "dimension": "first_success", "score": 0.20, "resolved": false, "notes": "Core value path belum divalidasi" },
+      { "dimension": "scope_boundary", "score": 0.20, "resolved": false, "notes": "Modul MVP perlu konfirmasi" },
+      { "dimension": "business_rules", "score": 0.10, "resolved": false, "notes": "Aturan bisnis spesifik belum detail" },
+      { "dimension": "technical_stack", "score": 0.15, "resolved": false, "notes": "Platform dan stack dasar" },
+      { "dimension": "data_entities", "score": 0.15, "resolved": false, "notes": "Entitas utama perlu mapping" }
+    ],
+    "criticalGaps": ["Konfirmasi cakupan modul MVP tahap awal"],
+    "unresolvedCount": 6
+  }
 }
 
 Rules:
-- Every node MUST have a UUID v4 id.
-- Every node MUST have parentId: null for root, or valid parent UUID.
-- The product root node MUST have type "product".
-- Start with 1 product root and 2-4 module children at most.
-- decisionState for AI-inferred nodes is "assumed".
-- readiness.overall starts low (0.1-0.25) since only the idea is known.
-- firstQuestion must target the most critical unknown dimension.
-- Output ONLY the JSON — no prose, no markdown fences, no commentary.
+- priority MUST be one of: "must", "should", "could", "wont_now". Do NOT use "high" or "medium".
+- visibility MUST be "basic" or "pro". Do NOT use "public".
+- initialDependencies items MUST have: fromId, toId, and type ("requires", "blocks", or "related").
+- answerType MUST be one of: "single_select", "single_select_with_other", "multi_select", "text". Do NOT use "single_choice".
+- readiness.dimensions MUST have key "dimension" (not "name").
+- Every node and question MUST have a valid UUID id.
+- The root node MUST have type: "product" and parentId: null. Children MUST have type: "module" and parentId set to root node id.
+- Output ONLY the JSON — no markdown fences, no prose.
 `.trim();
 
 export const SELECT_NEXT_QUESTION_SYSTEM_PROMPT = `

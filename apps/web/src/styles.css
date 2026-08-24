@@ -2478,6 +2478,15 @@ button:disabled {
 .app-main {
   min-width: 0;
   padding: clamp(32px, 5vw, 72px);
+  overflow-y: auto;
+  height: 100vh;
+}
+
+.app-main:has(.builder-page-container),
+.app-main.is-builder-mode {
+  padding: 0;
+  overflow: hidden;
+  height: 100vh;
 }
 
 .dashboard-page,
@@ -2485,6 +2494,15 @@ button:disabled {
 .project-page {
   width: min(100%, 1120px);
   margin-inline: auto;
+}
+
+.builder-page-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #090a0d;
+  overflow: hidden;
 }
 
 .workspace-heading {
@@ -3340,6 +3358,272 @@ button:disabled {
   .form-actions > * {
     width: 100%;
   }
+}
+
+/* -----------------------------------------------------------------------------
+   Planning Engine HUD (Interactive Live Analysis State)
+   ----------------------------------------------------------------------------- */
+
+.planning-engine-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.hud-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.hud-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hud-header-text {
+  flex: 1;
+}
+
+.hud-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.hud-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  letter-spacing: -0.01em;
+}
+
+.hud-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.hud-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #a1a1aa;
+  line-height: 1.5;
+}
+
+.hud-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #0d0e12;
+  border: 1px solid #1c1d25;
+  border-radius: 10px;
+}
+
+.hud-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.hud-progress-caption {
+  color: #a1a1aa;
+}
+
+.hud-progress-percent {
+  color: #34d399;
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.hud-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #181920;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.hud-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.hud-step-item.is-done {
+  background: rgba(16, 185, 129, 0.04);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.hud-step-item.is-active {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 16px -4px rgba(16, 185, 129, 0.2);
+}
+
+.hud-step-item.is-pending {
+  opacity: 0.45;
+}
+
+.hud-step-indicator {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.hud-step-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(52, 211, 153, 0.2);
+  border-top-color: #34d399;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.hud-step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #52525b;
+}
+
+.hud-step-info {
+  flex: 1;
+}
+
+.hud-step-title {
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: #f4f4f5;
+}
+
+.hud-step-item.is-done .hud-step-title {
+  color: #d4d4d8;
+}
+
+.hud-step-desc {
+  font-size: 0.76rem;
+  color: #71717a;
+  margin-top: 2px;
+}
+
+.hud-terminal {
+  background: #08090b;
+  border: 1px solid #1c1d25;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #71717a;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #16171d;
+}
+
+.hud-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-left: auto;
+  box-shadow: 0 0 6px #10b981;
+  animation: pulse 1.5s infinite;
+}
+
+.hud-terminal-body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #34d399;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-log-line {
+  display: flex;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.hud-log-prompt {
+  color: #10b981;
+  font-weight: 700;
+  user-select: none;
+}
+
+.hud-cursor-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hud-terminal-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  background: #34d399;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

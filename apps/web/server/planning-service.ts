@@ -104,6 +104,8 @@ export class PlanningService {
         dependencies: normalized.initialDependencies ?? [],
       },
       currentQuestion: normalized.firstQuestion ?? null,
+      initialReadiness: normalized.readiness,
+      initialUnresolvedDecisions: [],
     });
 
     return planningSessionDetailResponseSchema.parse({

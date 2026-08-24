@@ -42,6 +42,7 @@ export function NewProjectPage({ api }: NewProjectPageProps) {
         engineeringStyle,
         outputLanguage,
       });
+      localStorage.setItem(`rangkai_project_idea_${project.id}`, idea.trim());
       clearPendingIdea();
       navigate(`/app/project/${project.id}/builder`, true);
     } catch (caught) {

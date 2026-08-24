@@ -172,6 +172,82 @@ export function createApi(dependencies: ApiDependencies) {
     await next();
   });
 
+  api.onError((err, context) => {
+    console.error("[API ERROR]", err);
+    if (err instanceof PlanningProviderError) {
+      const statusMap: Record<string, ErrorStatus> = {
+        PROVIDER_UNAVAILABLE: 502,
+        RATE_LIMITED: 429,
+        MALFORMED_RESPONSE: 502,
+        REPAIR_FAILED: 502,
+        CONTEXT_OVERFLOW: 400,
+        INVALID_PROMPT: 400,
+      };
+      return errorResponse(
+        context,
+        statusMap[err.code] ?? 502,
+        err.code,
+        err.message,
+      );
+    }
+
+    if (err instanceof PlanningServiceError) {
+      const statusMap: Record<string, ErrorStatus> = {
+        SESSION_NOT_FOUND: 404,
+        SESSION_FINALIZED: 409,
+        SESSION_ABANDONED: 409,
+        SESSION_EXPIRED: 409,
+        CONTRADICTION_DETECTED: 409,
+        BUDGET_EXHAUSTED: 409,
+        INVALID_ANSWER: 400,
+        INVALID_PATCH: 400,
+        PATCH_APPLICATION_FAILED: 400,
+      };
+      return errorResponse(
+        context,
+        statusMap[err.code] ?? 400,
+        err.code,
+        err.message,
+      );
+    }
+
+    if (err instanceof AbuseControlError) {
+      return errorResponse(
+        context,
+        err.code === "RATE_LIMIT_EXCEEDED" ? 429 : 503,
+        err.code,
+        err.message,
+      );
+    }
+
+    if (err instanceof UsageStoreError) {
+      return errorResponse(context, 400, "USAGE_STORE_ERROR", err.message);
+    }
+
+    if (err instanceof ProjectStoreError) {
+      return errorResponse(context, 400, "PROJECT_STORE_ERROR", err.message);
+    }
+
+    if (err instanceof PlanningSessionStoreError) {
+      return errorResponse(context, 400, "PLANNING_STORE_ERROR", err.message);
+    }
+
+    if (err instanceof CredentialStoreError) {
+      return errorResponse(context, 400, "CREDENTIAL_STORE_ERROR", err.message);
+    }
+
+    if (err instanceof BillingStoreError) {
+      return errorResponse(context, 400, "BILLING_STORE_ERROR", err.message);
+    }
+
+    return errorResponse(
+      context,
+      500,
+      "INTERNAL_SERVER_ERROR",
+      err instanceof Error ? err.message : "Terjadi kesalahan internal server.",
+    );
+  });
+
   api.get("/api/v1/health", (context) =>
     context.json({ status: "ok" as const }),
   );

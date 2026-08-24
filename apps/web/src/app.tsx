@@ -66,27 +66,28 @@ function AuthGuard({ auth, children }: { auth: RouterAuthState; children: React.
 export function AppRouter({ auth, api, planningApi, settingsApi, billingApi }: AppRouterProps) {
   const location = usePathname();
   const pathname = location.split("?")[0];
+  const accessToken = auth.session?.access_token;
   const projectApi = useMemo(
-    () => api ?? (auth.session ? createProjectApi(auth.session.access_token) : null),
-    [api, auth.session],
+    () => api ?? (accessToken ? createProjectApi(accessToken) : null),
+    [api, accessToken],
   );
   const sessionPlanningApi = useMemo(
     () =>
       planningApi ??
-      (auth.session ? createPlanningSessionApi(auth.session.access_token) : null),
-    [planningApi, auth.session],
+      (accessToken ? createPlanningSessionApi(accessToken) : null),
+    [planningApi, accessToken],
   );
   const appSettingsApi = useMemo(
     () =>
       settingsApi ??
-      (auth.session ? createSettingsApi(auth.session.access_token) : null),
-    [settingsApi, auth.session],
+      (accessToken ? createSettingsApi(accessToken) : null),
+    [settingsApi, accessToken],
   );
   const appBillingApi = useMemo(
     () =>
       billingApi ??
-      (auth.session ? createBillingApi(auth.session.access_token) : null),
-    [billingApi, auth.session],
+      (accessToken ? createBillingApi(accessToken) : null),
+    [billingApi, accessToken],
   );
 
   if (pathname === "/") return <LandingPage />;

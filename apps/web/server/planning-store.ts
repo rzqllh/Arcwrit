@@ -27,6 +27,8 @@ export interface CreatePlanningSessionInput {
   normalizedContext: Record<string, unknown>;
   initialBlueprint: Blueprint;
   currentQuestion: AdaptiveQuestion | null;
+  initialReadiness?: ReadinessScore;
+  initialUnresolvedDecisions?: UnresolvedDecision[];
   fundingSource?: "hosted" | "byok";
   questionBudget?: number;
 }
@@ -97,6 +99,14 @@ export class PlanningSessionStoreError extends Error {
   }
 }
 
+const DEFAULT_INITIAL_READINESS: ReadinessScore = {
+  overall: 0,
+  readyForGeneration: false,
+  dimensions: [],
+  criticalGaps: [],
+  unresolvedCount: 0,
+};
+
 // ---------------------------------------------------------------------------
 // MemoryPlanningSessionStore — used in unit tests and local dev
 // ---------------------------------------------------------------------------
@@ -117,14 +127,8 @@ export class MemoryPlanningSessionStore implements PlanningSessionStore {
       ideaText: input.ideaText,
       normalizedContext: input.normalizedContext,
       currentBlueprint: input.initialBlueprint,
-      readiness: {
-        overall: 0,
-        readyForGeneration: false,
-        dimensions: [],
-        criticalGaps: [],
-        unresolvedCount: 0,
-      },
-      unresolvedDecisions: [],
+      readiness: input.initialReadiness ?? DEFAULT_INITIAL_READINESS,
+      unresolvedDecisions: input.initialUnresolvedDecisions ?? [],
       currentQuestion: input.currentQuestion,
       questionBudget: input.questionBudget ?? 15,
       questionsAsked: 0,
@@ -308,17 +312,19 @@ function mapSessionRow(row: PlanningSessionRow): PlanningSessionRecord {
     ownerId: row.owner_id,
     status: row.status,
     ideaText: row.idea_text,
-    normalizedContext: row.normalized_context,
-    currentBlueprint: row.current_blueprint,
-    readiness: row.readiness,
-    unresolvedDecisions: row.unresolved_decisions,
-    currentQuestion: row.current_question,
-    questionBudget: row.question_budget,
-    questionsAsked: row.questions_asked,
-    fundingSource: row.funding_source,
+    normalizedContext: row.normalized_context || {},
+    currentBlueprint: row.current_blueprint || { nodes: [], dependencies: [] },
+    readiness: row.readiness || DEFAULT_INITIAL_READINESS,
+    unresolvedDecisions: Array.isArray(row.unresolved_decisions)
+      ? row.unresolved_decisions
+      : [],
+    currentQuestion: row.current_question || null,
+    questionBudget: row.question_budget ?? 15,
+    questionsAsked: row.questions_asked ?? 0,
+    fundingSource: row.funding_source || "hosted",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    completedAt: row.completed_at,
+    completedAt: row.completed_at || null,
   });
 }
 
@@ -375,6 +381,8 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
   ): Promise<PlanningSessionRecord> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
+    const readiness = input.initialReadiness ?? DEFAULT_INITIAL_READINESS;
+    const unresolvedDecisions = input.initialUnresolvedDecisions ?? [];
 
     const { data, error } = await this.client
       .from("planning_sessions")
@@ -387,6 +395,8 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
         normalized_context: input.normalizedContext,
         current_blueprint: input.initialBlueprint,
         current_question: input.currentQuestion,
+        readiness,
+        unresolved_decisions: unresolvedDecisions,
         question_budget: input.questionBudget ?? 15,
         questions_asked: 0,
         funding_source: input.fundingSource ?? "hosted",

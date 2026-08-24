@@ -22,13 +22,13 @@ const MODEL_ROUTING: Record<
   "fast" | "balanced" | "deep",
   { model: string; maxOutputTokens: number; temperature: number }
 > = {
-  fast: { model: "gemini-2.5-flash", maxOutputTokens: 1024, temperature: 0.1 },
+  fast: { model: "gemini-3.5-flash-lite", maxOutputTokens: 1024, temperature: 0.1 },
   balanced: {
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     maxOutputTokens: 4096,
     temperature: 0.2,
   },
-  deep: { model: "gemini-2.5-pro", maxOutputTokens: 8192, temperature: 0.15 },
+  deep: { model: "gemini-3.5-flash-lite", maxOutputTokens: 8192, temperature: 0.15 },
 };
 
 /**
@@ -58,8 +58,7 @@ export async function validateGeminiApiKey(apiKey: string): Promise<void> {
   } catch (err) {
     throw new PlanningProviderError(
       "PROVIDER_UNAVAILABLE",
-      `Gemini API key tidak dapat digunakan: ${
-        err instanceof Error ? err.message : String(err)
+      `Gemini API key tidak dapat digunakan: ${err instanceof Error ? err.message : String(err)
       }`,
     );
   }
@@ -76,6 +75,71 @@ export class GeminiPlanningProvider implements PlanningProvider {
     this.client = new GoogleGenerativeAI(apiKey);
   }
 
+  private async callWithTimeoutAndFallback(
+    preferredModel: string,
+    config: GenerationConfig,
+    systemInstruction: string,
+    prompt: string,
+  ): Promise<string> {
+    const candidateModels = [
+      preferredModel,
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.1-flash-lite",
+    ].filter((v, i, a) => a.indexOf(v) === i);
+
+    let lastError: Error | null = null;
+
+    for (const candidate of candidateModels) {
+      try {
+        const model = this.client.getGenerativeModel({
+          model: candidate,
+          generationConfig: config,
+          systemInstruction,
+        });
+
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          const timer = setTimeout(() => {
+            reject(
+              new Error(
+                `Koneksi ke Gemini API timeout setelah 60 detik (model: ${candidate}).`,
+              ),
+            );
+          }, 60000);
+          // Let node timer not keep process alive
+          if (typeof timer === "object" && "unref" in timer) {
+            (timer as { unref: () => void }).unref();
+          }
+        });
+
+        const response = await Promise.race([
+          model.generateContent(prompt),
+          timeoutPromise,
+        ]);
+
+        return response.response.text();
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        const msg = lastError.message.toLowerCase();
+        // If the model was not found / 404, try next candidate model in list
+        if (
+          msg.includes("not found") ||
+          msg.includes("404") ||
+          msg.includes("is not supported") ||
+          msg.includes("unsupported model")
+        ) {
+          continue;
+        }
+        throw lastError;
+      }
+    }
+
+    throw (
+      lastError ??
+      new Error("Semua kandidat model Gemini gagal dihubungi.")
+    );
+  }
+
   async generateStructured<T>(
     input: StructuredGenerationInput<T>,
   ): Promise<T> {
@@ -86,17 +150,15 @@ export class GeminiPlanningProvider implements PlanningProvider {
       temperature: input.temperature ?? route.temperature,
     };
 
-    const model = this.client.getGenerativeModel({
-      model: route.model,
-      generationConfig: config,
-      systemInstruction: input.systemPrompt,
-    });
-
     // --- First attempt ---
     let rawText: string;
     try {
-      const response = await model.generateContent(input.userPrompt);
-      rawText = response.response.text();
+      rawText = await this.callWithTimeoutAndFallback(
+        route.model,
+        config,
+        input.systemPrompt,
+        input.userPrompt,
+      );
     } catch (err) {
       throw new PlanningProviderError(
         "PROVIDER_UNAVAILABLE",
@@ -111,8 +173,12 @@ export class GeminiPlanningProvider implements PlanningProvider {
     const repairPrompt = buildRepairPrompt(rawText, firstParsed.error);
     let repairText: string;
     try {
-      const repairResponse = await model.generateContent(repairPrompt);
-      repairText = repairResponse.response.text();
+      repairText = await this.callWithTimeoutAndFallback(
+        route.model,
+        config,
+        input.systemPrompt,
+        repairPrompt,
+      );
     } catch {
       throw new PlanningProviderError(
         "REPAIR_FAILED",
