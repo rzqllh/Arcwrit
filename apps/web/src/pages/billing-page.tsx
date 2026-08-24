@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { isAdminEmail } from "@rangkai/shared";
+import { ShieldCheck } from "lucide-react";
 import {
   BillingApi,
   BillingSummary,
@@ -66,7 +68,8 @@ export function BillingPage({ api }: BillingPageProps) {
     );
   }
 
-  const isPro = summary?.isPro ?? false;
+  const isAdmin = summary?.isAdmin || isAdminEmail(summary?.userId);
+  const isPro = isAdmin || (summary?.isPro ?? false);
   const daysRemaining = summary?.daysRemaining ?? 0;
   const activeEntitlement = summary?.activeEntitlement;
 
@@ -74,11 +77,14 @@ export function BillingPage({ api }: BillingPageProps) {
     <main id="main-content" className="p-6 max-w-5xl mx-auto space-y-8">
       {/* Header */}
       <div className="pb-6 border-b border-zinc-800">
-        <h1 className="text-2xl font-bold text-zinc-100">
-          Paket & Langganan Rangkai Pro
+        <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2">
+          {isAdmin && <ShieldCheck className="w-6 h-6 text-emerald-400" aria-hidden="true" />}
+          {isAdmin ? "Status Akses Developer & Admin" : "Paket & Langganan Rangkai Pro"}
         </h1>
         <p className="text-sm text-zinc-400 mt-1">
-          Buka kapasitas penuh perencanaan software: 30 Build Pack hosted/bulan, analisis dampak AI, dan riwayat versi tanpa batas.
+          {isAdmin
+            ? "Akun Developer / Owner memiliki hak istimewa dengan akses tak terbatas ke seluruh fitur Rangkai Pro."
+            : "Buka kapasitas penuh perencanaan software: 30 Build Pack hosted/bulan, analisis dampak AI, dan riwayat versi tanpa batas."}
         </p>
       </div>
 
@@ -98,20 +104,28 @@ export function BillingPage({ api }: BillingPageProps) {
           </span>
           <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold text-zinc-100">
-              {isPro ? "Rangkai Pro (Aktif)" : "Rangkai Basic (Gratis)"}
+              {isAdmin
+                ? "Rangkai Owner / Admin"
+                : isPro
+                ? "Rangkai Pro (Aktif)"
+                : "Rangkai Basic (Gratis)"}
             </h2>
             <span
               className={`px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
-                isPro
+                isAdmin
+                  ? "bg-purple-500/10 text-purple-400 border border-purple-500/30"
+                  : isPro
                   ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
                   : "bg-zinc-800 text-zinc-400 border border-zinc-700"
               }`}
             >
-              {isPro ? "Pro Member" : "Basic Tier"}
+              {isAdmin ? "Admin Access" : isPro ? "Pro Member" : "Basic Tier"}
             </span>
           </div>
           <p className="text-xs text-zinc-400">
-            {isPro && activeEntitlement
+            {isAdmin
+              ? "Hak akses administrator aktif. Seluruh fitur Pro, riwayat revisi, diff, dan generator Build Pack terbuka penuh tanpa batasan kuota."
+              : isPro && activeEntitlement
               ? `Masa aktif Pro tersisa ${daysRemaining} hari (hingga ${new Date(
                   activeEntitlement.endsAt,
                 ).toLocaleDateString("id-ID", {
@@ -127,7 +141,7 @@ export function BillingPage({ api }: BillingPageProps) {
           <div className="px-4 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-center">
             <span className="text-[11px] text-zinc-500 uppercase font-semibold">Kuota Hosted Pack</span>
             <p className="text-lg font-mono font-bold text-emerald-400">
-              {activeEntitlement?.hostedPackLimit ?? 30} Pack
+              {isAdmin ? "Unlimited" : `${activeEntitlement?.hostedPackLimit ?? 30} Pack`}
             </p>
           </div>
         )}
@@ -171,13 +185,14 @@ export function BillingPage({ api }: BillingPageProps) {
         </section>
       )}
 
-      {/* Pricing Cards */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold text-zinc-100">
-          {isPro ? "Perpanjang Masa Aktif Pro" : "Pilihan Paket Upgrade"}
-        </h2>
+      {/* Pricing Cards (Only shown if NOT admin) */}
+      {!isAdmin && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-bold text-zinc-100">
+            {isPro ? "Perpanjang Masa Aktif Pro" : "Pilihan Paket Upgrade"}
+          </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Pro 30 Hari */}
           <div className="p-6 bg-zinc-900 border border-zinc-800 rounded-xl space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
@@ -258,6 +273,7 @@ export function BillingPage({ api }: BillingPageProps) {
           </div>
         </div>
       </section>
+      )}
 
       {/* Payment History */}
       <section className="p-6 bg-zinc-900 border border-zinc-800 rounded-xl space-y-4">

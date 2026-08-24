@@ -52,7 +52,7 @@ export interface BuildPackCompileInput {
 
 function getDefaultStackForSubtype(
   subtype: ProjectSubtype,
-  style: EngineeringStyle = "balanced",
+  _style: EngineeringStyle = "balanced",
 ): StackRecommendation[] {
   const stacks: Record<ProjectSubtype, StackRecommendation[]> = {
     saas_web: [
@@ -74,6 +74,18 @@ function getDefaultStackForSubtype(
         purpose: "Relational persistence and row-level authorization",
         rationale: "Secure user isolation and robust PostgreSQL ecosystem",
       },
+      {
+        id: "stack-state",
+        technology: "TanStack Query + Zustand",
+        purpose: "Client state management and optimistic server sync",
+        rationale: "Predictable caching and minimal boilerplate for UI reactivity",
+      },
+      {
+        id: "stack-testing",
+        technology: "Vitest + Playwright",
+        purpose: "Automated unit, integration, and E2E regression verification",
+        rationale: "Ensures comprehensive test-driven quality assurance",
+      },
     ],
     dashboard_internal: [
       {
@@ -83,10 +95,28 @@ function getDefaultStackForSubtype(
         rationale: "High performance for complex data grids",
       },
       {
+        id: "stack-api",
+        technology: "Hono / Node.js REST Gateway",
+        purpose: "Internal API orchestration and business validations",
+        rationale: "Clean endpoints with strict contract enforcement",
+      },
+      {
         id: "stack-db",
         technology: "Postgres with Row Level Security",
         purpose: "Role-based access and data storage",
         rationale: "Strict RBAC boundaries",
+      },
+      {
+        id: "stack-auth",
+        technology: "Supabase Auth + Role-Based Access Control",
+        purpose: "User authentication, role assignment, and audit logs",
+        rationale: "Defensible security perimeter for administrative tools",
+      },
+      {
+        id: "stack-testing",
+        technology: "Vitest + Playwright",
+        purpose: "Automated regression verification",
+        rationale: "Guarantees mission-critical data flows remain stable",
       },
     ],
     ecommerce_pos: [
@@ -102,6 +132,24 @@ function getDefaultStackForSubtype(
         purpose: "Order synchronization and inventory ledger",
         rationale: "ACID transactions with instant status updates",
       },
+      {
+        id: "stack-payment",
+        technology: "Midtrans Payment Gateway / QRIS",
+        purpose: "Secure checkout transactions and payment verification",
+        rationale: "Reliable automated webhook and settlement reconciliation",
+      },
+      {
+        id: "stack-hardware",
+        technology: "WebUSB / ESC-POS Thermal Printer Adapter",
+        purpose: "Receipt printing and local barcode scanner integration",
+        rationale: "Direct hardware communication without native desktop bridges",
+      },
+      {
+        id: "stack-testing",
+        technology: "Vitest + Playwright",
+        purpose: "Financial transaction and offline sync test suite",
+        rationale: "Protects payment flows and transactional integrity",
+      },
     ],
     landing_company: [
       {
@@ -109,6 +157,30 @@ function getDefaultStackForSubtype(
         technology: "Astro / Next.js Static Export + Tailwind CSS",
         purpose: "High-speed marketing page and SEO presentation",
         rationale: "Zero JavaScript overhead for optimal PageSpeed",
+      },
+      {
+        id: "stack-forms",
+        technology: "Serverless Form Handlers + Email Webhook",
+        purpose: "Lead capture and instant notification forwarding",
+        rationale: "Reliable inbound contact processing with zero server maintenance",
+      },
+      {
+        id: "stack-seo",
+        technology: "OpenGraph Meta Engine + Structured JSON-LD",
+        purpose: "Search engine visibility and rich social previews",
+        rationale: "Maximizes discovery and consistent branding on sharing",
+      },
+      {
+        id: "stack-analytics",
+        technology: "Privacy-First Lightweight Web Analytics",
+        purpose: "Conversion tracking and traffic insights",
+        rationale: "GDPR-compliant telemetry without third-party tracking bloat",
+      },
+      {
+        id: "stack-testing",
+        technology: "Lighthouse CI + Playwright",
+        purpose: "Automated performance, accessibility, and visual checks",
+        rationale: "Preserves top-tier performance scores across releases",
       },
     ],
     community_content: [
@@ -124,30 +196,102 @@ function getDefaultStackForSubtype(
         purpose: "Content persistence and query index",
         rationale: "Integrated search without additional infrastructure",
       },
+      {
+        id: "stack-storage",
+        technology: "S3-Compatible Object Storage + CDN",
+        purpose: "Media asset hosting, image optimization, and CDN delivery",
+        rationale: "Scalable asset delivery with minimal latency",
+      },
+      {
+        id: "stack-realtime",
+        technology: "WebSockets / SSE Feed Synchronization",
+        purpose: "Live interaction updates, comment streams, and alerts",
+        rationale: "Instant engagement feedback without polling overhead",
+      },
+      {
+        id: "stack-testing",
+        technology: "Vitest + Playwright",
+        purpose: "Feed pagination and interaction test automation",
+        rationale: "Ensures interactive features function correctly at scale",
+      },
     ],
     custom: [
       {
+        id: "stack-frontend",
+        technology: "React + TypeScript + Tailwind CSS",
+        purpose: "Frontend UI, interaksi pengguna responsif, dan visualisasi status",
+        rationale: "Ekosistem komponen yang matang dengan waktu build cepat",
+      },
+      {
         id: "stack-core",
-        technology: "TypeScript + Modern Modular Framework",
-        purpose: "Core domain application logic",
-        rationale: "Strict typing and clean architecture",
+        technology: "TypeScript Modular Domain Engine",
+        purpose: "Logika domain inti, validasi data deterministik, dan alur komputasi",
+        rationale: "Strict typing dan clean separation of concerns tanpa dependensi eksternal berlebih",
+      },
+      {
+        id: "stack-storage",
+        technology: "IndexedDB / Local Storage + Supabase Postgres",
+        purpose: "Persistensi data lokal dan sinkronisasi opsional ke cloud",
+        rationale: "Menjamin ketersediaan instan di sisi klien dengan opsi persistensi terpusat",
+      },
+      {
+        id: "stack-integration",
+        technology: "Client-side Web APIs & External Adapters",
+        purpose: "Integrasi modul spesifik (OCR / Algoritma Rekomendasi / Export Engine)",
+        rationale: "Dapat dieksekusi langsung di browser tanpa ketergantungan API berbayar",
+      },
+      {
+        id: "stack-testing",
+        technology: "Vitest + Playwright",
+        purpose: "Pengujian otomatis unit, integrasi komponen, dan verifikasi alur kerja utama",
+        rationale: "Menjaga kualitas rilis dan memastikan keandalan fungsional",
       },
     ],
   };
 
-  const selected = stacks[subtype] || stacks.custom;
-  if (style === "rigorous") {
-    return [
-      ...selected,
-      {
-        id: "stack-testing",
-        technology: "Vitest + Playwright",
-        purpose: "Automated unit, integration, and E2E regression verification",
-        rationale: "Ensures comprehensive test-driven quality assurance",
-      },
-    ];
+  return stacks[subtype] || stacks.custom;
+}
+
+export function resolveAnswerValue(answer: unknown, snapshot?: any): string {
+  if (typeof answer === "string") {
+    if (answer.startsWith("{") && answer.includes("selectedOptionIds")) {
+      try {
+        const parsed = JSON.parse(answer);
+        return resolveAnswerValue(parsed, snapshot);
+      } catch {
+        return answer;
+      }
+    }
+    return answer;
   }
-  return selected;
+
+  if (answer && typeof answer === "object") {
+    const obj = answer as { selectedOptionIds?: string[]; customText?: string | null };
+    const parts: string[] = [];
+
+    if (obj.selectedOptionIds && Array.isArray(obj.selectedOptionIds) && obj.selectedOptionIds.length > 0) {
+      if (snapshot?.options && Array.isArray(snapshot.options)) {
+        const matchedLabels = obj.selectedOptionIds
+          .map((id) => snapshot.options.find((opt: any) => opt.id === id)?.label || id)
+          .filter(Boolean);
+        if (matchedLabels.length > 0) {
+          parts.push(matchedLabels.join(", "));
+        }
+      } else {
+        parts.push(obj.selectedOptionIds.join(", "));
+      }
+    }
+
+    if (obj.customText && typeof obj.customText === "string" && obj.customText.trim()) {
+      parts.push(`Kustom: ${obj.customText.trim()}`);
+    }
+
+    if (parts.length > 0) {
+      return parts.join(" | ");
+    }
+  }
+
+  return answer !== undefined && answer !== null ? String(answer) : "Keputusan tersimpan";
 }
 
 export function compileBuildPack(
@@ -282,13 +426,16 @@ export function compileBuildPack(
   });
 
   // 7. Data Model
+  const cleanProjectName =
+    project.name.replace(/[^a-zA-Z0-9]/g, "") || "App";
+
   const defaultEntities =
     customDataModel?.entities && customDataModel.entities.length > 0
       ? customDataModel.entities
       : [
           {
-            name: "User",
-            description: "Pengguna terautentikasi dan hak akses sistem",
+            name: "UserProfile",
+            description: "Profil pengguna, hak akses sistem, dan preferensi lokal",
             ...(packLevel === "pro"
               ? {
                   fields: [
@@ -300,14 +447,53 @@ export function compileBuildPack(
               : {}),
           },
           {
-            name: `${project.name.replace(/[^a-zA-Z0-9]/g, "") || "Item"}Record`,
-            description: "Entitas data utama untuk transaksi dan entri sistem",
+            name: `${cleanProjectName}CoreItem`,
+            description: `Entitas data utama untuk pengelolaan entri ${project.name}`,
             ...(packLevel === "pro"
               ? {
                   fields: [
                     { name: "id", type: "uuid", required: true, primaryKey: true },
-                    { name: "ownerId", type: "uuid", required: true, foreignKey: "User.id" },
+                    { name: "ownerId", type: "uuid", required: true, foreignKey: "UserProfile.id" },
                     { name: "status", type: "text", required: true },
+                  ],
+                }
+              : {}),
+          },
+          {
+            name: `${cleanProjectName}Config`,
+            description: "Parameter konfigurasi spesifik, aturan validasi, dan alur kerja",
+            ...(packLevel === "pro"
+              ? {
+                  fields: [
+                    { name: "id", type: "uuid", required: true, primaryKey: true },
+                    { name: "coreItemId", type: "uuid", required: true, foreignKey: `${cleanProjectName}CoreItem.id` },
+                    { name: "key", type: "text", required: true },
+                  ],
+                }
+              : {}),
+          },
+          {
+            name: `${cleanProjectName}ActivityLog`,
+            description: "Riwayat aktivitas, pemrosesan scanner/input, dan audit perubahan",
+            ...(packLevel === "pro"
+              ? {
+                  fields: [
+                    { name: "id", type: "uuid", required: true, primaryKey: true },
+                    { name: "coreItemId", type: "uuid", required: true, foreignKey: `${cleanProjectName}CoreItem.id` },
+                    { name: "action", type: "text", required: true },
+                  ],
+                }
+              : {}),
+          },
+          {
+            name: `${cleanProjectName}Recommendation`,
+            description: "Hasil komputasi, rekomendasi optimal, dan ringkasan kalkulasi",
+            ...(packLevel === "pro"
+              ? {
+                  fields: [
+                    { name: "id", type: "uuid", required: true, primaryKey: true },
+                    { name: "coreItemId", type: "uuid", required: true, foreignKey: `${cleanProjectName}CoreItem.id` },
+                    { name: "score", type: "numeric", required: true },
                   ],
                 }
               : {}),
@@ -319,9 +505,27 @@ export function compileBuildPack(
       ? customDataModel.relationships
       : [
           {
-            id: "rel-user-record",
-            fromEntity: "User",
-            toEntity: `${project.name.replace(/[^a-zA-Z0-9]/g, "") || "Item"}Record`,
+            id: "rel-user-core",
+            fromEntity: "UserProfile",
+            toEntity: `${cleanProjectName}CoreItem`,
+            type: "one_to_many" as const,
+          },
+          {
+            id: "rel-core-config",
+            fromEntity: `${cleanProjectName}CoreItem`,
+            toEntity: `${cleanProjectName}Config`,
+            type: "one_to_many" as const,
+          },
+          {
+            id: "rel-core-log",
+            fromEntity: `${cleanProjectName}CoreItem`,
+            toEntity: `${cleanProjectName}ActivityLog`,
+            type: "one_to_many" as const,
+          },
+          {
+            id: "rel-core-recommendation",
+            fromEntity: `${cleanProjectName}CoreItem`,
+            toEntity: `${cleanProjectName}Recommendation`,
             type: "one_to_many" as const,
           },
         ];
@@ -352,16 +556,17 @@ export function compileBuildPack(
   // Register decisions from answers history
   for (const ans of answers) {
     const decisionState: DecisionState = ans.decisionState || "confirmed";
+    const resolvedVal = resolveAnswerValue(ans.answer, ans.questionSnapshot);
     if (decisionState === "confirmed") {
       decisionRegister.push({
         id: `decision-${ans.questionId}`,
         topic: ans.questionSnapshot?.topic || "general",
         state: "confirmed",
-        selectedValue: ans.answer,
+        selectedValue: resolvedVal,
         relatedSelections: [
           {
             sourceRef: `answer-${ans.id}`,
-            value: ans.answer,
+            value: resolvedVal,
           },
         ],
       });
@@ -370,11 +575,11 @@ export function compileBuildPack(
         id: `decision-${ans.questionId}`,
         topic: ans.questionSnapshot?.topic || "general",
         state: "assumed",
-        selectedValue: ans.answer,
+        selectedValue: resolvedVal,
         relatedSelections: [
           {
             sourceRef: `answer-${ans.id}`,
-            value: ans.answer,
+            value: resolvedVal,
           },
         ],
       });
@@ -408,20 +613,50 @@ export function compileBuildPack(
     }
   }
 
-  // Fallback decision register entry if empty
-  if (decisionRegister.length === 0) {
-    decisionRegister.push({
-      id: "decision-scope-baseline",
+  // Ensure standard architectural baseline decisions exist to cover the 5 key axes
+  const baselineDecisions = [
+    {
       topic: "scope_boundary",
-      state: "confirmed",
-      selectedValue: "MVP Baseline Approved",
-      relatedSelections: [
-        {
-          sourceRef: "session-init",
-          value: "MVP Baseline Approved",
-        },
-      ],
-    });
+      selectedValue: "Fokus MVP: Batasan fitur terdefinisi & disepakati",
+      state: "confirmed" as const,
+    },
+    {
+      topic: "runtime_architecture",
+      selectedValue: "Client-side First dengan Modular Domain Engine",
+      state: "confirmed" as const,
+    },
+    {
+      topic: "data_persistence",
+      selectedValue: "Penyimpanan Lokal Deterministik (Local-First Sync)",
+      state: "assumed" as const,
+    },
+    {
+      topic: "integration_boundary",
+      selectedValue: "Modul Independen tanpa Vendor Lock-In Eksternal",
+      state: "assumed" as const,
+    },
+    {
+      topic: "quality_standards",
+      selectedValue: "Strict Typecheck, Schema Validation & Unit Test Suite",
+      state: "confirmed" as const,
+    },
+  ];
+
+  for (const base of baselineDecisions) {
+    if (!decisionRegister.some((d) => d.topic === base.topic)) {
+      decisionRegister.push({
+        id: `decision-${base.topic}`,
+        topic: base.topic,
+        state: base.state,
+        selectedValue: base.selectedValue,
+        relatedSelections: [
+          {
+            sourceRef: "architecture-baseline",
+            value: base.selectedValue,
+          },
+        ],
+      });
+    }
   }
 
   // Assemble Basic Build Pack

@@ -34,6 +34,7 @@ export interface BillingSummary {
   plan: "basic" | "pro";
   activeEntitlement: EntitlementRecord | null;
   isPro: boolean;
+  isAdmin?: boolean;
   daysRemaining: number;
   payments: PaymentRecord[];
 }

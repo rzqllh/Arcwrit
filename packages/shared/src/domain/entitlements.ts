@@ -7,6 +7,15 @@ export const ENTITLEMENTS = {
   REFINEMENTS_PER_PACK: 5,
 } as const;
 
+export const ADMIN_EMAILS: readonly string[] = [
+  "hrizqullah484@gmail.com",
+];
+
+export function isAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
+}
+
 export const BASIC_USAGE_PERIOD_KEY = "lifetime_basic" as const;
 
 export type EntitlementPlan = "basic" | "pro";

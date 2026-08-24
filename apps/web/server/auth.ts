@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { isAdminEmail } from "@rangkai/shared";
 
 import { SupabaseBillingStore } from "./billing-store";
 import { SupabaseCredentialStore } from "./credential-store";
@@ -17,6 +18,18 @@ export interface ApiEnvironment {
   MIDTRANS_SERVER_KEY?: string;
   MIDTRANS_CLIENT_KEY?: string;
   MIDTRANS_IS_PRODUCTION?: string;
+}
+
+export interface AuthenticatedRequest {
+  userId: string;
+  userEmail?: string | null;
+  isAdmin?: boolean;
+  store: SupabaseProjectStore;
+  planningStore: SupabasePlanningSessionStore;
+  revisionStore: SupabaseRevisionStore;
+  usageStore: SupabaseUsageStore;
+  credentialStore: SupabaseCredentialStore;
+  billingStore: SupabaseBillingStore;
 }
 
 function createServerClient(environment: ApiEnvironment) {
@@ -70,6 +83,8 @@ export async function authenticateRequest(
 
   return {
     userId: data.user.id,
+    userEmail: data.user.email ?? null,
+    isAdmin: isAdminEmail(data.user.email),
     store: new SupabaseProjectStore(userClient, serverClient),
     planningStore: new SupabasePlanningSessionStore(userClient),
     revisionStore: new SupabaseRevisionStore(serverClient),

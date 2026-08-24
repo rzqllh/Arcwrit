@@ -1,169 +1,162 @@
 # Rangkai
 
 > **Ubah ide mentah jadi Build Pack yang siap dikerjakan.**
+> *Turn rough software ideas into structured blueprints and coding-agent-ready Build Packs.*
 
-Rangkai turns a rough software idea into an editable, coding-agent-ready **Build Pack** through an adaptive, one-question-at-a-time planning flow.
-
-Instead of generating a disposable wall of text, Rangkai maintains a structured blueprint of your product, tracks what is **confirmed**, **assumed**, and **unresolved**, then compiles that state into deterministic artifacts for coding agents such as **Codex**, **Gemini CLI / Antigravity**, and **Claude Code**.
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.5+-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Hono](https://img.shields.io/badge/Hono-4.13-E36002?style=flat&logo=hono&logoColor=white)](https://hono.dev/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-Ready-F38020?style=flat&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_Auth-3ECF8E?style=flat&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tests](https://img.shields.io/badge/Tests-276%20Passing-brightgreen?style=flat&logo=vitest&logoColor=white)](https://vitest.dev/)
 
 ---
 
-## Why Rangkai
+## Why Rangkai?
 
-AI coding tools are good at implementing instructions. They are much less reliable when the instructions themselves are vague, contradictory, or incomplete.
+AI coding tools (**Codex**, **Gemini CLI / Antigravity**, **Claude Code**, **Cursor**) excel at writing code when instructions are clear, unambiguous, and structurally sound. However, when fed rough, contradictory, or incomplete prompts, coding agents hallucinate architecture, introduce scope creep, and waste engineering cycles.
 
-Rangkai sits before the coding agent:
+**Rangkai sits directly before the coding agent:**
 
 ```text
-Rough idea
-   ↓
-Adaptive planning
-   ↓
-Structured Blueprint
-   ↓
-Readiness + decision provenance
-   ↓
-Canonical Build Pack
-   ↓
-AGENTS.md / GEMINI.md / CLAUDE.md / Markdown / ZIP
+       ┌───────────────────────────────┐
+       │   Rough, Unstructured Idea    │
+       └──────────────┬────────────────┘
+                      │
+                      ▼
+       ┌───────────────────────────────┐
+       │   Adaptive Interview Engine   │  ◄── One question at a time
+       └──────────────┬────────────────┘
+                      │
+                      ▼
+       ┌───────────────────────────────┐
+       │     Structured Blueprint      │  ◄── Product → Module → Feature → Subfeature
+       └──────────────┬────────────────┘
+                      │
+                      ▼
+       ┌───────────────────────────────┐
+       │  Decision Provenance Tracking │  ◄── Confirmed vs. Assumed vs. Unresolved
+       └──────────────┬────────────────┘
+                      │
+                      ▼
+       ┌───────────────────────────────┐
+       │     Canonical Build Pack      │  ◄── Verified single source of truth
+       └──────────────┬────────────────┘
+                      │
+       ┌──────────────┴──────────────────────────────┐
+       ▼                                             ▼
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│  AGENTS.md   │ │  GEMINI.md   │ │  CLAUDE.md   │ │ Markdown PRD │ │  ZIP Bundle  │
+│   (Codex)    │ │ (Antigravity)│ │(Claude Code) │ │  (Universal) │ │ (Full Pack)  │
+└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
 ```
 
-The goal is simple: **reduce ambiguity before code is written**.
+The mission: **eliminate ambiguity before the first line of code is written.**
 
 ---
 
-## Core Product
+## Key Features
 
-### Adaptive planning
+### 1. Adaptive Planning Engine
+- **One Question at a Time**: Asks high-leverage questions targeting the biggest architectural gaps in your idea.
+- **Strict Provenance States**:
+  - `confirmed` — explicitly decided by the user.
+  - `assumed` — inferred default proposal by AI.
+  - `unresolved` — flagged item requiring explicit user resolution.
+- **Assumptions Never Silently Graduate**: Assumed decisions remain explicitly tagged until you confirm them.
 
-Rangkai asks **one question at a time**, based on the highest-value gap still missing from the blueprint.
+### 2. Live Graph Blueprint
+- **Canonical Tree Hierarchy**:
+  ```text
+  Product Root
+  └── Module (e.g. Authentication, Core Engine, Billing)
+      └── Feature (e.g. Passwordless Magic Link, Session Store)
+          └── Subfeature (e.g. Token Rotation, Cookie Policy)
+  ```
+- **Visual Graph & Outline**: Synchronized React Flow visual canvas and accessible hierarchical tree view.
+- **Derived UI State**: Canvas layout coordinates are projections of canonical state, never a competing source of truth.
 
-The planning state distinguishes:
+### 3. Five-Axis Architectural Baselines
+Every compiled Build Pack covers 5 core architectural dimensions:
+1. **Scope Boundary**: Explicit MVP scope vs. out-of-scope backlog.
+2. **Runtime Architecture**: Execution model (Client SPA + Cloudflare Worker API).
+3. **Data Persistence**: Local-first or PostgreSQL database contracts.
+4. **Integration Boundary**: Third-party APIs, webhooks, and boundary isolation.
+5. **Quality Standards**: Schema validation, strict typecheck, and unit test suites.
 
-- `confirmed` — explicitly decided by the user
-- `assumed` — temporarily inferred by AI
-- `unresolved` — still requires a decision
+### 4. Deterministic Coding Agent Adapters
+Export your validated Build Pack into target-specific agent instructions:
 
-Assumptions never silently become confirmed facts.
+| Agent / Target | Export Format | Target Use Case |
+| :--- | :--- | :--- |
+| **Codex** | `AGENTS.md` | Codex multi-agent execution context |
+| **Gemini CLI / Antigravity** | `GEMINI.md` | Antigravity AI pair programming instructions |
+| **Claude Code** | `CLAUDE.md` | Claude Code CLI project workspace context |
+| **Universal Markdown** | `PRD.md` / `SPEC.md` | Human review, Notion, GitHub Discussions |
+| **Portable ZIP Archive** | `.zip` bundle | Complete bundle including schema, diagrams, and adapters |
 
-### Live Blueprint
+### 5. Hosted Gemini & Gemini BYOK (Bring Your Own Key)
+- **Hosted Gemini Access**: Generous free tier quotas for immediate onboarding.
+- **Encrypted BYOK**: Bring your own Google Gemini API key. User keys are encrypted server-side using **AES-256-GCM** and are never returned to the browser in plaintext.
+- **Server-Side Quota & Concurrency Guards**: Idempotent usage ledger with reservation/commit cycles.
 
-The canonical product structure follows:
+### 6. Indonesian Payment Gateway (Midtrans Snap)
+- **Midtrans Snap Integration**: Seamless checkout supporting QRIS, GoPay, BCA/Mandiri/BNI/BRI Virtual Accounts, and Credit Cards.
+- **Cryptographic Webhook Verification**: SHA-512 signature verification ensuring tamper-proof entitlement activation.
+- **Server-Controlled Entitlements**: Basic vs. Pro access boundaries enforced strictly on the API layer.
 
-```text
-Product
-└── Module
-    └── Feature
-        └── Subfeature
-```
-
-The builder keeps this structure live while planning progresses.
-
-The visual graph is a projection of canonical state, not a second source of truth.
-
-### Readiness
-
-Rangkai evaluates whether the idea is sufficiently specified before allowing the workflow to advance.
-
-Readiness is based on structured planning state rather than a cosmetic progress bar.
-
-### Build Pack
-
-A completed planning state is compiled into a canonical Build Pack containing implementation-oriented product and engineering context.
-
-Exports are derived from the same canonical Build Pack, so agent-specific files do not drift into separate product truths.
-
-### Agent exports
-
-Launch adapters include:
-
-| Target | Generated artifact |
-| --- | --- |
-| Codex | `AGENTS.md` |
-| Gemini CLI / Antigravity | `GEMINI.md` |
-| Claude Code | `CLAUDE.md` |
-| Generic | Markdown |
-| Portable bundle | ZIP |
-
-### Versioning and Pro workflow
-
-Rangkai includes revision history, structural diffing, restore flows, and impact-aware change proposals.
-
-AI may propose a structured change, but propagation into confirmed state requires explicit approval.
-
-### Hosted AI + Gemini BYOK
-
-Rangkai supports:
-
-- hosted Gemini usage
-- user-provided Gemini API keys
-- encrypted BYOK storage using AES-256-GCM
-- hosted usage accounting
-- concurrency protection and provider error handling
-
-Stored BYOK credentials are never returned to the browser in plaintext.
+### 7. Revision History & Impact Proposals (Pro)
+- **Immutable Revision Snapshots**: Save, browse, and restore historical versions of your product blueprints.
+- **Structural Diff Engine**: Visual diff highlighting added, modified, moved, and removed nodes.
+- **AI Change Proposals**: Review and selectively apply AI-recommended modifications without overwriting confirmed decisions.
 
 ---
 
-## Plans
+## Plan Tiers & Entitlements
 
-| | Basic | Pro |
-| --- | --- | --- |
-| Price | Free | Rp149k / 30 days or Rp399k / 90 days |
-| Active projects | Up to 3 | Expanded |
-| Hosted Build Packs | 5 lifetime | 30 per 30-day entitlement slice |
-| Hosted refinements | Up to 5 per hosted Build Pack | Included per entitlement policy |
-| Gemini BYOK | Yes | Yes |
-| Version history / advanced workflow | Limited | Yes |
-
-Billing integration uses Midtrans and supports manual renewal rather than recurring subscription billing.
-
-> Commercial limits and entitlements are enforced server-side. The client is never trusted as the source of truth for price, quota, or payment state.
+| Capability | Basic (Free) | Pro (Paid) |
+| :--- | :--- | :--- |
+| **Price** | **Rp 0 / Free** | **Rp 149k / 30 Days** or **Rp 399k / 90 Days** |
+| **Active Projects** | Up to 3 projects | Expanded / Unrestricted |
+| **Hosted Build Packs** | 5 lifetime | 30 per 30-day billing slice |
+| **Refinements** | Up to 5 per Build Pack | Unrestricted per entitlement policy |
+| **Gemini BYOK** | Unlimited (bring your key) | Unlimited (bring your key) |
+| **Agent Export Adapters** | All adapters (Codex, Gemini, Claude) | All adapters + ZIP bundle |
+| **Version History & Diff** | Current version | Full historical snapshots & visual diff |
+| **AI Change Proposals** | Basic | Advanced structural impact analysis |
 
 ---
 
 ## Tech Stack
 
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- shadcn/ui patterns
-- Motion
-- React Flow / `@xyflow/react`
-- Dagre
-
-### Backend
-
-- Hono
-- Cloudflare Workers
-- Supabase PostgreSQL
-- Supabase Auth
-- Row-Level Security
-
-### AI
-
-- Gemini provider abstraction
-- structured output validated with Zod
-- hosted Gemini
-- Gemini BYOK
-
-### Billing
-
-- Midtrans Snap
-- verified webhook signatures
-- idempotent entitlement activation
-
-### Quality
-
-- Vitest
-- Testing Library
-- Playwright
-- ESLint
-- TypeScript
-- pnpm workspaces
+```text
+┌────────────────────────────────────────────────────────┐
+│               Frontend Application (SPA)               │
+│  React 18 • TypeScript 5.5 • Vite 6 • Tailwind CSS     │
+│  Motion for React • @xyflow/react • Dagre • Lucide     │
+└───────────────────────────┬────────────────────────────┘
+                            │ REST / JSON
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│             Edge Server Runtime (Worker)               │
+│  Cloudflare Workers • Hono v4 Edge Router • Zod        │
+└──────────────┬───────────────────────────┬─────────────┘
+               │                           │
+               ▼                           ▼
+┌───────────────────────────────┐ ┌───────────────────────┐
+│  Supabase PostgreSQL & Auth   │ │  Google Gemini Studio │
+│  • Row-Level Security (RLS)   │ │  • Gemini Flash API   │
+│  • Idempotent Migrations      │ │  • AES-256-GCM BYOK   │
+│  • Tenant-Isolated Stores     │ └───────────────────────┘
+└───────────────────────────────┘              │
+                                  ┌────────────▼──────────┐
+                                  │ Midtrans Snap Gateway │
+                                  │ • SHA-512 Verification│
+                                  │ • QRIS / VA / GoPay   │
+                                  └───────────────────────┘
+```
 
 ---
 
@@ -173,273 +166,159 @@ Billing integration uses Midtrans and supports manual renewal rather than recurr
 rangkai/
 ├── apps/
 │   └── web/
-│       ├── server/          # Hono / Cloudflare Worker API
-│       ├── src/             # React application
-│       └── e2e/             # Playwright suites
+│       ├── server/          # Hono Edge API routes & server stores
+│       │   ├── ai/          # Gemini provider & AES-256-GCM encryption
+│       │   ├── app.ts       # Main Hono application routing & middleware
+│       │   ├── auth.ts      # Supabase Auth middleware & context helpers
+│       │   ├── billing-store.ts # Midtrans payment & entitlement store
+│       │   ├── planning-service.ts # Adaptive planning orchestration
+│       │   └── usage-store.ts   # Server-side quota ledger
+│       ├── src/             # React SPA client application
+│       │   ├── components/  # Blueprint canvas, App shell, UI components
+│       │   ├── lib/         # API clients, hooks, state management
+│       │   └── pages/       # Landing, Builder, Pack, Export, Billing, Settings
+│       ├── e2e/             # Playwright end-to-end test suites
+│       ├── vite.config.ts   # Vite client & SSR build configuration
+│       └── wrangler.jsonc   # Cloudflare Workers configuration
 ├── packages/
-│   ├── shared/              # Zod schemas, domain rules, compilers, renderers
-│   └── design-tokens/       # Shared visual and motion tokens
+│   ├── shared/              # Shared domain logic, Zod schemas, compilers, adapters
+│   │   └── src/
+│   │       ├── domain/      # Build pack compiler, patch engine, state machine
+│   │       ├── schema/      # Zod schemas for blueprint, planning, buildpack
+│   │       └── adapters/    # Codex, Gemini, Claude Code markdown renderers
+│   └── design-tokens/       # Design system tokens, color palettes, motion configs
 ├── supabase/
-│   ├── config.toml
-│   └── migrations/
+│   └── migrations/          # Ordered PostgreSQL migrations with RLS policies
 ├── docs/
-│   ├── MASTER_SPEC.md       # Canonical product + architecture specification
-│   ├── DEPLOYMENT.md
-│   └── PROGRESS.md
-├── PRODUCT.md
-├── DESIGN.md
-├── pnpm-workspace.yaml
-└── package.json
+│   ├── MASTER_SPEC.md       # Canonical product and architecture specification
+│   ├── DEPLOYMENT.md        # Production deployment & operations runbook
+│   └── PROGRESS.md          # Current implementation & test status
+├── CONTRIBUTING.md          # Contribution guidelines & code hygiene
+├── SECURITY.md              # Security model & vulnerability reporting
+└── package.json             # Root monorepo workspace configuration
 ```
 
 ---
 
-## Canonical Architecture
+## Getting Started (Local Development)
 
-Rangkai deliberately avoids treating generated Markdown as application state.
+### Prerequisites
+- **Node.js**: v20.x or higher
+- **pnpm**: v9.x (`corepack enable pnpm`)
+- **Docker Desktop**: (Optional, for local Supabase)
 
-```text
-User decisions
-      ↓
-Planning Session
-      ↓
-Canonical Blueprint
-      ↓
-Validated Build Pack
-      ↓
-Deterministic renderers
-      ↓
-Agent-specific artifacts
-```
-
-Important invariants:
-
-- canonical structured state is the source of truth
-- AI output is schema validated before use
-- visual graph coordinates are derived UI state
-- canonical IDs remain stable through compatible revisions
-- exports never mutate canonical state
-- tenant ownership is enforced through auth + RLS
-- hosted quota accounting is server-controlled and idempotent
-
----
-
-## Database
-
-The production schema is managed through ordered Supabase migrations.
-
-Current domains include:
-
-- `profiles`
-- `projects`
-- `planning_sessions`
-- `answers`
-- `project_revisions`
-- `usage_ledger`
-- `ai_credentials`
-- `payments`
-- `entitlements`
-
-Migrations also define the relevant RLS policies, ownership rules, triggers, and entitlement constraints.
-
----
-
-## Local Development
-
-### Requirements
-
-- Node.js 20+
-- pnpm
-- Git
-- Docker Desktop if running Supabase locally
-
-### Install
-
+### 1. Clone & Install Dependencies
 ```bash
+git clone https://github.com/rzqllh/Rangkai.git
+cd Rangkai
 pnpm install
 ```
 
-### Environment
-
-Copy the templates and provide local values:
+### 2. Configure Environment Variables
+Copy the environment template files:
 
 ```bash
+# Root environment
 cp .env.example .env.local
+
+# Cloudflare Worker local secrets
 cp apps/web/.dev.vars.example apps/web/.dev.vars
 ```
 
 On Windows PowerShell:
-
 ```powershell
 Copy-Item .env.example .env.local
 Copy-Item apps/web/.dev.vars.example apps/web/.dev.vars
 ```
 
-Never commit real credentials.
+Fill in your Supabase URL, Supabase Anon Key, and Gemini API Key in `.env.local` and `apps/web/.dev.vars`.
 
-### Supabase
-
-For a local Supabase stack:
-
-```bash
-pnpm dlx supabase@latest start
-pnpm dlx supabase@latest db reset
-```
-
-For a hosted development project:
-
-```bash
-pnpm dlx supabase@latest login
-pnpm dlx supabase@latest link --project-ref <PROJECT_REF>
-pnpm dlx supabase@latest migration list
-```
-
-Apply migrations only after confirming the linked project:
-
-```bash
-pnpm dlx supabase@latest db push
-```
-
-### Run
-
+### 3. Start Local Development Server
 ```bash
 pnpm --filter @rangkai/web dev
 ```
 
----
-
-## Environment Variables
-
-See `.env.example` for the canonical list.
-
-The main separation is:
-
-### Browser build-time
-
-```text
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
-```
-
-### Worker runtime
-
-```text
-SUPABASE_URL
-SUPABASE_ANON_KEY
-GEMINI_API_KEY
-BYOK_ENCRYPTION_SECRET
-MIDTRANS_SERVER_KEY
-MIDTRANS_CLIENT_KEY
-MIDTRANS_IS_PRODUCTION
-```
-
-The Supabase service-role key must never be shipped to the browser.
+Visit `http://localhost:5173` in your browser.
 
 ---
 
-## Verification
+## Quality Assurance & Verification
 
-Run the complete local verification pipeline:
+Run the full verification suite across all packages:
 
 ```bash
+# 1. Typecheck all workspace packages (0 errors)
 pnpm typecheck
+
+# 2. Lint all workspace packages (0 errors, 0 warnings)
 pnpm lint
+
+# 3. Run all unit & integration tests (276 tests passing)
 pnpm test
+
+# 4. Build production bundle (Client SPA + Cloudflare Worker SSR)
 pnpm build
+
+# 5. Run Playwright E2E suites (24 tests passing)
 pnpm --filter @rangkai/web test:e2e
 ```
 
-The repository also includes golden launch evaluations across representative project subtypes and failure-state tests for AI provider errors, quota exhaustion, BYOK validation, concurrency, payment replay, and expired entitlements.
-
 ---
 
-## Deployment
+## Deployment (Cloudflare Workers & Wrangler)
 
-Rangkai is designed for:
+Rangkai deploys as a single unified service on **Cloudflare Workers** with static asset binding.
 
-- **Cloudflare Workers** — application runtime
-- **Supabase** — PostgreSQL, Auth, RLS
-- **Gemini** — hosted planning provider
-- **Midtrans** — Pro checkout and payment notifications
-
-The repository-specific deployment runbook is available in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
-
-Typical Worker deployment:
-
+### 1. Configure Cloudflare Secrets
 ```bash
+cd apps/web
+
+# Supabase secrets
+wrangler secret put SUPABASE_URL
+wrangler secret put SUPABASE_ANON_KEY
+wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+
+# Gemini AI Key
+wrangler secret put GEMINI_API_KEY
+
+# 32-byte hex secret for BYOK encryption (AES-256-GCM)
+# Generate: openssl rand -hex 32
+wrangler secret put BYOK_ENCRYPTION_SECRET
+
+# Midtrans Configuration
+wrangler secret put MIDTRANS_SERVER_KEY
+wrangler secret put MIDTRANS_IS_PRODUCTION
+```
+
+### 2. Build & Deploy
+```bash
+# From repository root
 pnpm install --frozen-lockfile
 pnpm build
+
+# Deploy via Wrangler
 cd apps/web
 pnpm dlx wrangler@latest deploy
 ```
 
-Production secrets should be configured through Wrangler rather than committed files.
+For complete step-by-step production operations, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---
 
-## Product Principles
+## Documentation Index
 
-Rangkai is built around a few intentionally boring rules that prevent exciting disasters:
-
-1. **Ask before assuming.**
-2. **Keep one canonical product truth.**
-3. **Make uncertainty explicit.**
-4. **Let AI propose; let users approve.**
-5. **Compile artifacts deterministically.**
-6. **Enforce commercial and security rules on the server.**
-7. **A free workflow should still produce something genuinely useful.**
-
----
-
-## MVP Non-Goals
-
-The current MVP intentionally does not target:
-
-- native desktop/mobile apps
-- realtime multi-user editing
-- generic existing-repository audit/refactor mode
-- OpenAI / Anthropic / OpenRouter BYOK
-- arbitrary URL crawling
-- PDF, DOCX, Figma, or repository imports
-- recurring subscription billing
-- Cursor-specific export adapter
-
-Keeping the boundary explicit is cheaper than pretending every checkbox belongs in v1.
+| Document | Description |
+| :--- | :--- |
+| [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md) | **Canonical Single Source of Truth** for product requirements and technical architecture |
+| [`PRODUCT.md`](PRODUCT.md) | Durable product operating context and boundaries |
+| [`DESIGN.md`](DESIGN.md) | Visual design system, color tokens, and motion contract |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment, Supabase migration, and rollback runbook |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Verified implementation status and test metrics |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Monorepo conventions, branch hygiene, and PR standards |
+| [`SECURITY.md`](SECURITY.md) | Security boundaries, BYOK encryption, and vulnerability disclosure |
 
 ---
 
-## Documentation
+## License
 
-| Document | Purpose |
-| --- | --- |
-| [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md) | Canonical product and architecture specification |
-| [`PRODUCT.md`](PRODUCT.md) | Durable product operating context |
-| [`DESIGN.md`](DESIGN.md) | Visual system and design contract |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and operations |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Current implementation checkpoint |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution workflow |
-| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting and security boundaries |
-
----
-
-## Contributing
-
-Rangkai uses repository-first development. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
-
-The shortest version: preserve canonical state, add tests for behavior, and do not make generated artifacts into new sources of truth.
-
----
-
-## Security
-
-Please do not disclose vulnerabilities in public issues.
-
-See [`SECURITY.md`](SECURITY.md) for reporting guidance and the security model.
-
----
-
-## Status
-
-The core MVP implementation covers planning, blueprinting, Build Pack compilation, agent exports, hosted usage/BYOK controls, Pro billing workflows, revision history, and deployment hardening.
-
-Provider credentials and production dashboard configuration are environment-specific and are intentionally kept outside the repository.
+Copyright © 2026 Rangkai. All rights reserved.

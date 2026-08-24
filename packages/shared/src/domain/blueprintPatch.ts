@@ -3,7 +3,6 @@ import { validateBlueprint } from "../schema/blueprintValidation";
 import {
   BlueprintNode,
   blueprintDependencySchema,
-  blueprintNodeSchema,
 } from "../schema/buildPack";
 import { BlueprintPatchOp } from "../schema/planning";
 
@@ -18,72 +17,66 @@ export function applyBlueprintPatch(
   let nextNodes = [...nodes];
   let nextDeps = [...dependencies];
 
-  const rootProduct = nextNodes.find((n) => n.type === "product");
-  const rootProductId = rootProduct?.id ?? null;
-
   for (const op of operations) {
     if (op.op === "addNode") {
-      const existingIdx = nextNodes.findIndex((n) => n.id === op.node.id);
-      const safeNode = { ...op.node };
-      if (safeNode.type !== "product" && (!safeNode.parentId || !nextNodes.some((n) => n.id === safeNode.parentId))) {
-        safeNode.parentId = rootProductId;
+      if (nextNodes.some((n) => n.id === op.node.id)) {
+        throw new Error(`Duplicate node ID: ${op.node.id}`);
       }
-      if (existingIdx !== -1) {
-        nextNodes[existingIdx] = safeNode;
-      } else {
-        nextNodes.push(safeNode);
-      }
+      nextNodes.push(op.node);
     } else if (op.op === "updateNode") {
       const targetIndex = nextNodes.findIndex((n) => n.id === op.nodeId);
-      if (targetIndex !== -1) {
-        const existing = nextNodes[targetIndex];
-        nextNodes[targetIndex] = {
-          ...existing,
-          ...op.changes,
-          updatedAt: new Date().toISOString(),
-        };
+      if (targetIndex === -1) {
+        throw new Error(`Node not found: ${op.nodeId}`);
       }
+      const existing = nextNodes[targetIndex];
+      nextNodes[targetIndex] = {
+        ...existing,
+        ...op.changes,
+        updatedAt: new Date().toISOString(),
+      };
     } else if (op.op === "moveNode") {
       const targetIndex = nextNodes.findIndex((n) => n.id === op.nodeId);
-      if (targetIndex !== -1) {
-        const existing = nextNodes[targetIndex];
-        nextNodes[targetIndex] = {
-          ...existing,
-          parentId: op.newParentId,
-          updatedAt: new Date().toISOString(),
-        };
+      if (targetIndex === -1) {
+        throw new Error(`Node not found: ${op.nodeId}`);
       }
+      const existing = nextNodes[targetIndex];
+      nextNodes[targetIndex] = {
+        ...existing,
+        parentId: op.newParentId,
+        updatedAt: new Date().toISOString(),
+      };
     } else if (op.op === "removeNode") {
       const target = nextNodes.find((n) => n.id === op.nodeId);
-      if (target && target.type !== "product") {
-        // Collect target and all recursive descendants
-        const removedIds = new Set<string>([op.nodeId]);
-        let addedMore = true;
-        while (addedMore) {
-          addedMore = false;
-          for (const n of nextNodes) {
-            if (n.parentId && removedIds.has(n.parentId) && !removedIds.has(n.id)) {
-              removedIds.add(n.id);
-              addedMore = true;
-            }
+      if (!target) {
+        throw new Error(`Node not found: ${op.nodeId}`);
+      }
+      if (target.type === "product") {
+        throw new Error("Cannot remove product root node");
+      }
+
+      // Collect target and all recursive descendants
+      const removedIds = new Set<string>([op.nodeId]);
+      let addedMore = true;
+      while (addedMore) {
+        addedMore = false;
+        for (const n of nextNodes) {
+          if (n.parentId && removedIds.has(n.parentId) && !removedIds.has(n.id)) {
+            removedIds.add(n.id);
+            addedMore = true;
           }
         }
-
-        nextNodes = nextNodes.filter((n) => !removedIds.has(n.id));
-        nextDeps = nextDeps.filter(
-          (d) => !removedIds.has(d.fromId) && !removedIds.has(d.toId),
-        );
       }
+
+      nextNodes = nextNodes.filter((n) => !removedIds.has(n.id));
+      nextDeps = nextDeps.filter(
+        (d) => !removedIds.has(d.fromId) && !removedIds.has(d.toId),
+      );
     } else if (op.op === "addDependency") {
-      const validFrom = nextNodes.some((n) => n.id === op.dependency.fromId);
-      const validTo = nextNodes.some((n) => n.id === op.dependency.toId);
-      if (validFrom && validTo) {
-        const alreadyExists = nextDeps.some(
-          (d) => d.fromId === op.dependency.fromId && d.toId === op.dependency.toId,
-        );
-        if (!alreadyExists) {
-          nextDeps.push(op.dependency);
-        }
+      const alreadyExists = nextDeps.some(
+        (d) => d.fromId === op.dependency.fromId && d.toId === op.dependency.toId,
+      );
+      if (!alreadyExists) {
+        nextDeps.push(op.dependency);
       }
     } else if (op.op === "removeDependency") {
       nextDeps = nextDeps.filter(
@@ -100,8 +93,7 @@ export function applyBlueprintPatch(
   });
 
   if (!validation.valid) {
-    // If validation fails, return existing unmodified state safely
-    return { nodes: [...nodes], dependencies: [...dependencies] };
+    throw new Error(`Invalid blueprint patch: ${validation.errors.join("; ")}`);
   }
 
   return { nodes: nextNodes, dependencies: nextDeps };

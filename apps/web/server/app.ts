@@ -8,6 +8,7 @@ import {
   createZipArchive,
   generateZipFileStructure,
   getAdapter,
+  isAdminEmail,
   manualBlueprintPatchInputSchema,
   renderBuildPackToMarkdown,
   startPlanningSessionInputSchema,
@@ -71,6 +72,8 @@ interface AuthenticatedRequest {
   credentialStore?: CredentialStore;
   billingStore?: BillingStore;
   userId: string;
+  userEmail?: string | null;
+  isAdmin?: boolean;
 }
 
 export interface ApiDependencies {
@@ -99,6 +102,8 @@ interface ApiContext {
     credentialStore: CredentialStore;
     billingStore: BillingStore;
     userId: string;
+    userEmail?: string | null;
+    isAdmin?: boolean;
   };
 }
 
@@ -281,6 +286,8 @@ export function createApi(dependencies: ApiDependencies) {
         authenticated.billingStore ?? dependencies.billingStore ?? new MemoryBillingStore(),
       );
       context.set("userId", authenticated.userId);
+      context.set("userEmail", authenticated.userEmail ?? null);
+      context.set("isAdmin", authenticated.isAdmin || isAdminEmail(authenticated.userEmail));
       await next();
     } catch {
       return errorResponse(
@@ -338,10 +345,15 @@ export function createApi(dependencies: ApiDependencies) {
 
     const store = context.get("store");
     const userId = context.get("userId");
-    const allProjects = await store.list(userId);
+    const userEmail = context.get("userEmail");
+    const billingStore = context.get("billingStore");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    const userPlan = (isAdmin || !!activeEntitlement) ? "pro" : "basic";
 
+    const allProjects = await store.list(userId);
     const activeCount = allProjects.filter((p) => !p.archivedAt).length;
-    if (!canCreateProject(activeCount, "basic")) {
+    if (!canCreateProject(activeCount, userPlan)) {
       return errorResponse(
         context,
         409,
@@ -447,7 +459,13 @@ export function createApi(dependencies: ApiDependencies) {
       return context.json({ project: current });
     }
 
-    if (!canCreateProject(await store.countActive(userId), "basic")) {
+    const userEmail = context.get("userEmail");
+    const billingStore = context.get("billingStore");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
+    const activeEntitlement = await billingStore.getActiveEntitlement(userId);
+    const userPlan = (isAdmin || !!activeEntitlement) ? "pro" : "basic";
+
+    if (!canCreateProject(await store.countActive(userId), userPlan)) {
       return errorResponse(
         context,
         409,
@@ -642,8 +660,10 @@ export function createApi(dependencies: ApiDependencies) {
     const project = await store.get(userId, projectId);
     if (!project) return projectNotFound(context);
 
+    const userEmail = context.get("userEmail");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
     const activeEntitlement = await billingStore.getActiveEntitlement(userId);
-    const isPro = !!activeEntitlement;
+    const isPro = isAdmin || !!activeEntitlement;
 
     const allRevisions = await revisionStore.listRevisions(projectId);
     const revisions = allRevisions.map((r) => ({
@@ -664,6 +684,8 @@ export function createApi(dependencies: ApiDependencies) {
   // Pro: Revision Diff
   projects.get("/:projectId/revisions/:revisionId/diff", async (context) => {
     const userId = context.get("userId");
+    const userEmail = context.get("userEmail");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
     const store = context.get("store");
     const revisionStore = context.get("revisionStore");
     const billingStore = context.get("billingStore");
@@ -674,7 +696,7 @@ export function createApi(dependencies: ApiDependencies) {
     if (!project) return projectNotFound(context);
 
     const activeEntitlement = await billingStore.getActiveEntitlement(userId);
-    if (!activeEntitlement) {
+    if (!isAdmin && !activeEntitlement) {
       return errorResponse(
         context,
         403,
@@ -697,6 +719,8 @@ export function createApi(dependencies: ApiDependencies) {
   // Pro: Revision Restore
   projects.post("/:projectId/revisions/:revisionId/restore", async (context) => {
     const userId = context.get("userId");
+    const userEmail = context.get("userEmail");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
     const store = context.get("store");
     const revisionStore = context.get("revisionStore");
     const billingStore = context.get("billingStore");
@@ -707,7 +731,7 @@ export function createApi(dependencies: ApiDependencies) {
     if (!project) return projectNotFound(context);
 
     const activeEntitlement = await billingStore.getActiveEntitlement(userId);
-    if (!activeEntitlement) {
+    if (!isAdmin && !activeEntitlement) {
       return errorResponse(
         context,
         403,
@@ -1052,8 +1076,23 @@ export function createApi(dependencies: ApiDependencies) {
 
   settings.get("/usage", async (context) => {
     const userId = context.get("userId");
+    const userEmail = context.get("userEmail");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
     const usageStore = context.get("usageStore");
     const summary = await usageStore.getUsageSummary(userId);
+
+    if (isAdmin) {
+      return context.json({
+        summary: {
+          ...summary,
+          plan: "pro",
+          hostedPackLimit: 999999,
+          lifetimeBasicPacksRemaining: 999999,
+          canGeneratePack: true,
+        },
+      });
+    }
+
     return context.json({ summary });
   });
 
@@ -1132,8 +1171,35 @@ export function createApi(dependencies: ApiDependencies) {
 
   billing.get("/status", async (context) => {
     const userId = context.get("userId");
+    const userEmail = context.get("userEmail");
+    const isAdmin = context.get("isAdmin") || isAdminEmail(userEmail);
     const billingStore = context.get("billingStore");
     const summary = await billingStore.getBillingSummary(userId);
+
+    if (isAdmin) {
+      return context.json({
+        summary: {
+          ...summary,
+          plan: "pro",
+          isPro: true,
+          isAdmin: true,
+          daysRemaining: 99999,
+          activeEntitlement: {
+            id: "admin-unlimited-entitlement",
+            userId,
+            plan: "pro",
+            status: "active",
+            startsAt: new Date().toISOString(),
+            endsAt: "2099-12-31T23:59:59.999Z",
+            hostedPackLimit: 999999,
+            sourcePaymentId: null,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      });
+    }
+
     return context.json({ summary });
   });
 

@@ -1,5 +1,6 @@
-import { CreditCard, FolderKanban, LogOut, Plus, Settings } from "lucide-react";
+import { CreditCard, FolderKanban, LogOut, Plus, Settings, ShieldCheck } from "lucide-react";
 import type { PropsWithChildren } from "react";
+import { isAdminEmail } from "@rangkai/shared";
 
 import { navigate } from "../lib/navigation";
 
@@ -13,6 +14,8 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
     await onSignOut();
     navigate("/", true);
   }
+
+  const isAdmin = isAdminEmail(email);
 
   return (
     <div className="app-shell" data-theme="builder">
@@ -34,12 +37,17 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
         </nav>
         <div className="sidebar-bottom">
           <div className="account-plan">
-            <span>Basic</span>
+            <span className={isAdmin ? "text-emerald-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1" : ""}>
+              {isAdmin && <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />}
+              {isAdmin ? "Admin / Owner" : "Basic"}
+            </span>
             <small>{email ?? "Akun Rangkai"}</small>
           </div>
-          <a href="/app/billing" className="sidebar-action">
-            <CreditCard aria-hidden="true" /> Paket & Langganan Pro
-          </a>
+          {!isAdmin && (
+            <a href="/app/billing" className="sidebar-action">
+              <CreditCard aria-hidden="true" /> Paket & Langganan Pro
+            </a>
+          )}
           <a href="/app/settings/ai" className="sidebar-action">
             <Settings aria-hidden="true" /> Pengaturan AI & Kuota
           </a>

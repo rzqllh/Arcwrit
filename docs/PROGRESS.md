@@ -16,6 +16,6 @@
   - Resilience & Failure States: 10 critical failure states PASS
   - Playwright E2E: 24/24 PASS (Desktop + Mobile Chrome/Safari viewports)
   - Typecheck: 0 errors (`tsc --noEmit` across 3 workspace projects)
-  - ESLint: 0 errors, 0 warnings
+  - ESLint: 0 errors, 0 warnings across all workspace projects
   - Production Build: PASS (Client SPA + Cloudflare Worker SSR bundle)
-  - Deployment Documentation: Complete (`docs/DEPLOYMENT.md`, `.env.example`)
+  - Deployment Documentation: Complete (`README.md`, `docs/DEPLOYMENT.md`, `.env.example`, `apps/web/.dev.vars.example`)
