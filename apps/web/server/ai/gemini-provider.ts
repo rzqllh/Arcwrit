@@ -31,6 +31,40 @@ const MODEL_ROUTING: Record<
   deep: { model: "gemini-2.5-pro", maxOutputTokens: 8192, temperature: 0.15 },
 };
 
+/**
+ * Performs a real, intentionally tiny Gemini request so BYOK validation proves
+ * the key can actually authenticate and reach the configured model.
+ */
+export async function validateGeminiApiKey(apiKey: string): Promise<void> {
+  const cleanKey = apiKey.trim();
+  if (cleanKey.length < 8) {
+    throw new PlanningProviderError(
+      "PROVIDER_UNAVAILABLE",
+      "Kunci API Gemini tidak valid atau terlalu pendek.",
+    );
+  }
+
+  const client = new GoogleGenerativeAI(cleanKey);
+  const model = client.getGenerativeModel({
+    model: MODEL_ROUTING.fast.model,
+    generationConfig: {
+      maxOutputTokens: 8,
+      temperature: 0,
+    },
+  });
+
+  try {
+    await model.generateContent("Reply with OK only.");
+  } catch (err) {
+    throw new PlanningProviderError(
+      "PROVIDER_UNAVAILABLE",
+      `Gemini API key tidak dapat digunakan: ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // GeminiPlanningProvider
 // ---------------------------------------------------------------------------
@@ -80,7 +114,6 @@ export class GeminiPlanningProvider implements PlanningProvider {
       const repairResponse = await model.generateContent(repairPrompt);
       repairText = repairResponse.response.text();
     } catch {
-      // Repair call failed — fall through to deterministic fallback error
       throw new PlanningProviderError(
         "REPAIR_FAILED",
         `Gemini repair call failed. Original error: ${firstParsed.error}`,
@@ -90,7 +123,6 @@ export class GeminiPlanningProvider implements PlanningProvider {
     const repairParsed = tryParseAndValidate(repairText, input.responseSchema);
     if (repairParsed.ok) return repairParsed.data;
 
-    // Both attempts failed — surface as MALFORMED_RESPONSE
     throw new PlanningProviderError(
       "MALFORMED_RESPONSE",
       `Model output failed schema validation after repair. Errors: ${repairParsed.error}`,
