@@ -163,7 +163,7 @@ export class SupabaseProjectStore implements ProjectStore {
   async update(
     ownerId: string,
     projectId: string,
-    input: UpdateProjectInput,
+    input: UpdateProjectRecord,
   ): Promise<Project | null> {
     const row = {
       ...(input.name === undefined ? {} : { name: input.name }),
@@ -177,6 +177,10 @@ export class SupabaseProjectStore implements ProjectStore {
       ...(input.outputLanguage === undefined
         ? {}
         : { output_language: input.outputLanguage }),
+      ...(input.status === undefined ? {} : { status: input.status }),
+      ...(input.currentRevisionId === undefined
+        ? {}
+        : { current_revision_id: input.currentRevisionId }),
     };
     const { data, error } = await this.client
       .from("projects")

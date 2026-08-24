@@ -59,7 +59,14 @@ export const rawBlueprintNodeSchema = z
 
 export const blueprintNodeSchema = z.preprocess((val: unknown) => {
   if (!val || typeof val !== "object") return val;
-  const copy = { ...(val as Record<string, unknown>) };
+  const raw = val as Record<string, unknown>;
+  const copy: Record<string, unknown> = { ...raw };
+
+  // status -> decisionState mapping
+  if (!copy.decisionState && copy.status) {
+    copy.decisionState = copy.status;
+  }
+  delete copy.status;
 
   // priority coercion
   if (copy.priority === "high" || copy.priority === "critical") copy.priority = "must";
@@ -77,7 +84,9 @@ export const blueprintNodeSchema = z.preprocess((val: unknown) => {
   }
 
   // decisionState coercion
-  if (!copy.decisionState || !["confirmed", "assumed", "unresolved"].includes(copy.decisionState as string)) {
+  if (copy.decisionState === "done" || copy.decisionState === "active") copy.decisionState = "confirmed";
+  else if (copy.decisionState === "rejected" || copy.decisionState === "draft" || copy.decisionState === "pending") copy.decisionState = "unresolved";
+  else if (!copy.decisionState || !["confirmed", "assumed", "unresolved"].includes(copy.decisionState as string)) {
     copy.decisionState = "assumed";
   }
 
@@ -104,14 +113,42 @@ export const blueprintNodeSchema = z.preprocess((val: unknown) => {
     copy.parentId = null;
   }
 
+  // title & description fallbacks
+  if (typeof copy.title !== "string" || !copy.title.trim()) copy.title = "Fitur Baru";
+  if (typeof copy.description !== "string" || !copy.description.trim()) {
+    copy.description = copy.title;
+  }
+
   // dates & arrays
-  if (!copy.createdAt) copy.createdAt = new Date().toISOString();
-  if (!copy.updatedAt) copy.updatedAt = new Date().toISOString();
-  if (!copy.deliveryPhase) copy.deliveryPhase = "mvp";
+  if (!copy.createdAt || typeof copy.createdAt !== "string") copy.createdAt = new Date().toISOString();
+  if (!copy.updatedAt || typeof copy.updatedAt !== "string") copy.updatedAt = new Date().toISOString();
+  if (!copy.deliveryPhase || typeof copy.deliveryPhase !== "string") copy.deliveryPhase = "mvp";
   if (!Array.isArray(copy.dependencyIds)) copy.dependencyIds = [];
   if (!Array.isArray(copy.sourceAnswerIds)) copy.sourceAnswerIds = [];
 
-  return copy;
+  // Strip all non-schema keys to satisfy .strict()
+  const allowedKeys = new Set([
+    "id",
+    "title",
+    "description",
+    "type",
+    "decisionState",
+    "priority",
+    "deliveryPhase",
+    "parentId",
+    "dependencyIds",
+    "sourceAnswerIds",
+    "visibility",
+    "createdAt",
+    "updatedAt",
+  ]);
+
+  const cleanNode: Record<string, unknown> = {};
+  for (const key of allowedKeys) {
+    cleanNode[key] = copy[key];
+  }
+
+  return cleanNode;
 }, rawBlueprintNodeSchema);
 
 export const basicBlueprintNodeSchema = rawBlueprintNodeSchema.extend({

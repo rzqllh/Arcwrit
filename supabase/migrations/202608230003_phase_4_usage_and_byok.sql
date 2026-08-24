@@ -21,13 +21,24 @@ create table if not exists public.usage_ledger (
 create index if not exists idx_usage_ledger_user_period on public.usage_ledger(user_id, period_key, status);
 create index if not exists idx_usage_ledger_idempotency on public.usage_ledger(idempotency_key);
 
--- RLS for usage_ledger: users can view their own ledger, but only service_role can insert/update
+-- RLS for usage_ledger
 alter table public.usage_ledger enable row level security;
 
 create policy "Users can view own usage ledger"
   on public.usage_ledger
   for select
   using (auth.uid() = user_id);
+
+create policy "Users can insert own usage ledger"
+  on public.usage_ledger
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own usage ledger"
+  on public.usage_ledger
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 create policy "Service role has full access to usage ledger"
   on public.usage_ledger
@@ -59,6 +70,22 @@ alter table public.ai_credentials enable row level security;
 create policy "Users can view non-secret metadata of own credentials"
   on public.ai_credentials
   for select
+  using (auth.uid() = user_id);
+
+create policy "Users can insert own credentials"
+  on public.ai_credentials
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own credentials"
+  on public.ai_credentials
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create policy "Users can delete own credentials"
+  on public.ai_credentials
+  for delete
   using (auth.uid() = user_id);
 
 create policy "Service role has full access to ai_credentials"

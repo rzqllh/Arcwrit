@@ -233,6 +233,7 @@ export function BuilderPage({
   // Review Modal State
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [isFinalizing, setIsFinalizing] = useState(false);
   const [reviewData, setReviewData] = useState<{
     readiness: ReadinessScore;
     unresolved: UnresolvedDecision[];
@@ -573,8 +574,8 @@ export function BuilderPage({
             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
             <div className="space-y-1 min-w-0">
               <p className="font-semibold text-rose-100">
-                {error.includes("schema validation")
-                  ? "Format respon AI sedang disesuaikan otomatis dengan skema blueprint."
+                {error.includes("schema validation") || error.includes("Errors:")
+                  ? "Kami sedang merapikan dan menyelaraskan perubahan struktur blueprint dari AI. Jawaban Anda tetap tersimpan aman."
                   : error}
               </p>
               {error.includes("Errors:") ? (
@@ -861,28 +862,39 @@ export function BuilderPage({
             <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
               <button
                 type="button"
+                disabled={isFinalizing}
                 onClick={() => setIsReviewModalOpen(false)}
-                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-lg transition-colors"
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 text-zinc-200 text-xs font-bold rounded-lg transition-colors"
               >
                 Tutup & Lanjutkan Edit
               </button>
               <button
                 type="button"
+                disabled={isFinalizing}
                 onClick={async () => {
-                  if (!planningApi || !session) return;
+                  if (!planningApi || !session || isFinalizing) return;
+                  setIsFinalizing(true);
                   try {
                     await planningApi.finalizePlanningSession(session.id);
                     navigate(`/app/project/${projectId}/pack`);
                   } catch (err: unknown) {
+                    setIsFinalizing(false);
                     setError(
                       (err as { message?: string })?.message ||
                         "Gagal memfinalisasi Build Pack.",
                     );
                   }
                 }}
-                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold rounded-lg transition-colors shadow-sm"
+                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 text-xs font-bold rounded-lg transition-colors shadow-sm flex items-center gap-2"
               >
-                Generate Build Pack & Ekspor →
+                {isFinalizing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Menyusun Build Pack...</span>
+                  </>
+                ) : (
+                  <span>Generate Build Pack & Ekspor →</span>
+                )}
               </button>
             </div>
           </div>

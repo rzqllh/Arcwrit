@@ -8,12 +8,14 @@ import {
   BackgroundVariant,
   Controls,
   ReactFlow,
+  useNodesState,
+  useEdgesState,
   type Edge,
   type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import dagre from "dagre";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 
 import { blueprintNodeTypes, type BlueprintNodeData } from "./custom-nodes";
 
@@ -149,14 +151,22 @@ export function BlueprintCanvas({
   const nodes = blueprint ? blueprint.nodes : (rawNodesProp ?? []);
   const dependencies = blueprint ? blueprint.dependencies : (rawDepsProp ?? []);
 
-  const { flowNodes, flowEdges } = useMemo(() => {
+  const { layoutNodes, layoutEdges } = useMemo(() => {
     const { nodes: rawNodes, edges } = layoutBlueprint(nodes, dependencies);
     const nodesWithSelection = rawNodes.map((n) => ({
       ...n,
       selected: n.id === selectedNodeId,
     }));
-    return { flowNodes: nodesWithSelection, flowEdges: edges };
+    return { layoutNodes: nodesWithSelection, layoutEdges: edges };
   }, [nodes, dependencies, selectedNodeId]);
+
+  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState(layoutNodes);
+  const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState(layoutEdges);
+
+  useEffect(() => {
+    setFlowNodes(layoutNodes);
+    setFlowEdges(layoutEdges);
+  }, [layoutNodes, layoutEdges, setFlowNodes, setFlowEdges]);
 
   if (nodes.length === 0) {
     return (
@@ -172,12 +182,19 @@ export function BlueprintCanvas({
   }
 
   return (
-    <div className="w-full h-full min-h-[500px] border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden relative">
+    <div className="w-full h-full min-h-[500px] border border-zinc-800 rounded-lg bg-zinc-950 overflow-hidden relative group">
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={blueprintNodeTypes}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         onNodeClick={(_, node) => onSelectNode(node.id)}
+        nodesDraggable={true}
+        nodesConnectable={false}
+        elementsSelectable={true}
+        panOnDrag={true}
+        zoomOnScroll={true}
         fitView
         fitViewOptions={{ padding: 0.2 }}
         minZoom={0.2}
@@ -195,6 +212,18 @@ export function BlueprintCanvas({
           className="!bg-zinc-900 !border-zinc-800 !shadow-lg [&>button]:!bg-zinc-900 [&>button]:!border-zinc-800 [&>button]:!fill-zinc-300 hover:[&>button]:!bg-zinc-800"
         />
       </ReactFlow>
+
+      {/* Floating Canvas Quick Guide */}
+      <div className="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-2 px-2.5 py-1 text-[11px] font-medium text-zinc-400 bg-zinc-900/80 backdrop-blur border border-zinc-800/80 rounded-md pointer-events-none select-none shadow-sm">
+        <span className="flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Drag node untuk reposisi
+        </span>
+        <span className="text-zinc-600">•</span>
+        <span>Scroll untuk zoom</span>
+        <span className="text-zinc-600">•</span>
+        <span>Drag kanvas untuk pan</span>
+      </div>
     </div>
   );
 }

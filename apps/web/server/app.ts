@@ -175,18 +175,10 @@ export function createApi(dependencies: ApiDependencies) {
   api.onError((err, context) => {
     console.error("[API ERROR]", err);
     if (err instanceof PlanningProviderError) {
-      const statusMap: Record<string, ErrorStatus> = {
-        PROVIDER_UNAVAILABLE: 502,
-        RATE_LIMITED: 429,
-        MALFORMED_RESPONSE: 502,
-        REPAIR_FAILED: 502,
-        CONTEXT_OVERFLOW: 400,
-        INVALID_PROMPT: 400,
-      };
       return errorResponse(
         context,
-        statusMap[err.code] ?? 502,
-        err.code,
+        502,
+        "AI_PROVIDER_ERROR",
         err.message,
       );
     }
@@ -941,13 +933,17 @@ export function createApi(dependencies: ApiDependencies) {
     const projectStore = context.get("store");
     const revisionStore = context.get("revisionStore");
 
+    console.log(`[FINALIZE] Starting finalize for session ${sessionId}, user ${userId}`);
+
     const session = await planningStore.getSession(sessionId, userId);
     if (!session) {
+      console.error(`[FINALIZE] Session not found: ${sessionId}`);
       return sessionNotFound(context);
     }
 
     const project = await projectStore.get(userId, session.projectId);
     if (!project) {
+      console.error(`[FINALIZE] Project not found: ${session.projectId}`);
       return projectNotFound(context);
     }
 
@@ -963,7 +959,7 @@ export function createApi(dependencies: ApiDependencies) {
     const idempotencyKey = `finalize:${sessionId}`;
 
     try {
-      // 1. Transactionally reserve usage in ledger
+      console.log(`[FINALIZE] Step 1: Reserving usage in ledger...`);
       await usageStore.reserveUsage({
         userId,
         projectId: project.id,
@@ -974,6 +970,7 @@ export function createApi(dependencies: ApiDependencies) {
       });
 
       try {
+        console.log(`[FINALIZE] Step 2: Compiling canonical build pack...`);
         const answers = await planningStore.getAnswers(sessionId, userId);
 
         // Compile canonical Build Pack
@@ -992,7 +989,7 @@ export function createApi(dependencies: ApiDependencies) {
           packLevel: "basic",
         });
 
-        // Create revision in store
+        console.log(`[FINALIZE] Step 3: Creating revision in store...`);
         const revision = await revisionStore.createRevision({
           projectId: project.id,
           canonicalPack: pack,
@@ -1000,36 +997,45 @@ export function createApi(dependencies: ApiDependencies) {
           createdBy: userId,
         });
 
-        // Update project status to ready and set current_revision_id
+        console.log(`[FINALIZE] Step 4: Updating project status and current revision...`);
         await projectStore.update(userId, project.id, {
           status: "ready",
           currentRevisionId: revision.id,
         });
 
-        // Mark planning session completed (ready -> finalizing -> completed)
-        if (session.status !== "ready" && session.status !== "finalizing" && session.status !== "completed") {
+        console.log(`[FINALIZE] Step 5: Updating session status to completed...`);
+        let currentStatus = session.status;
+        if (currentStatus === "active") {
           await planningStore.updateSessionStatus(sessionId, userId, "ready");
+          currentStatus = "ready";
         }
-        if (session.status !== "finalizing" && session.status !== "completed") {
+        if (currentStatus === "ready") {
           await planningStore.updateSessionStatus(sessionId, userId, "finalizing");
+          currentStatus = "finalizing";
         }
-        if (session.status !== "completed") {
+        if (currentStatus === "finalizing") {
           await planningStore.updateSessionStatus(sessionId, userId, "completed");
+          currentStatus = "completed";
         }
 
-        // Commit reserved usage
+        console.log(`[FINALIZE] Step 6: Committing reserved usage...`);
         await usageStore.commitUsage(idempotencyKey);
 
+        console.log(`[FINALIZE] Success! Returning build pack & revision ${revision.revisionNumber}`);
         return context.json({
           pack,
           revisionNumber: revision.revisionNumber,
           revisionId: revision.id,
         });
       } catch (genError) {
+        console.error(`[FINALIZE] Error during finalize execution:`, genError);
         // Release reservation on failure before return
         await usageStore.releaseUsage(idempotencyKey);
         throw genError;
       }
+    } catch (outerError) {
+      console.error(`[FINALIZE] Outer error during reservation:`, outerError);
+      throw outerError;
     } finally {
       releaseLock();
     }
@@ -1253,143 +1259,6 @@ export function createApi(dependencies: ApiDependencies) {
   });
 
   api.route("/api/v1/webhooks", webhooks);
-
-  // ---------------------------------------------------------------------------
-  // Error Boundary
-  // ---------------------------------------------------------------------------
-
-  api.onError((error, context) => {
-    if (
-      error instanceof ProjectStoreError &&
-      (error.code === "P0001" || error.message === "PROJECT_LIMIT_REACHED")
-    ) {
-      return errorResponse(
-        context,
-        409,
-        "PROJECT_LIMIT_REACHED",
-        "Akun Basic dapat menyimpan maksimal 3 project aktif.",
-      );
-    }
-
-    if (error instanceof PlanningSessionStoreError) {
-      if (error.code === "INVALID_TRANSITION") {
-        return errorResponse(
-          context,
-          409,
-          "INVALID_TRANSITION",
-          error.message,
-        );
-      }
-      if (error.code === "SESSION_NOT_FOUND") {
-        return errorResponse(
-          context,
-          404,
-          "SESSION_NOT_FOUND",
-          error.message,
-        );
-      }
-    }
-
-    if (error instanceof PlanningServiceError) {
-      if (error.code === "SESSION_NOT_FOUND") {
-        return errorResponse(
-          context,
-          404,
-          "SESSION_NOT_FOUND",
-          error.message,
-        );
-      }
-      if (error.code === "SESSION_NOT_ACTIVE") {
-        return errorResponse(
-          context,
-          409,
-          "SESSION_NOT_ACTIVE",
-          error.message,
-        );
-      }
-      if (error.code === "VALIDATION_ERROR") {
-        return errorResponse(
-          context,
-          400,
-          "VALIDATION_ERROR",
-          error.message,
-        );
-      }
-    }
-
-    if (error instanceof UsageStoreError) {
-      if (error.code === "INSUFFICIENT_CREDITS") {
-        return errorResponse(
-          context,
-          403,
-          "INSUFFICIENT_CREDITS",
-          error.message,
-        );
-      }
-      if (error.code === "IDEMPOTENCY_CONFLICT") {
-        return errorResponse(
-          context,
-          409,
-          "IDEMPOTENCY_CONFLICT",
-          error.message,
-        );
-      }
-    }
-
-    if (error instanceof AbuseControlError) {
-      if (error.code === "CONCURRENCY_LIMIT_EXCEEDED") {
-        return errorResponse(
-          context,
-          429,
-          "CONCURRENCY_LIMIT_EXCEEDED",
-          error.message,
-        );
-      }
-      if (error.code === "CIRCUIT_BREAKER_ACTIVE") {
-        return errorResponse(
-          context,
-          503,
-          "SERVICE_UNAVAILABLE",
-          error.message,
-        );
-      }
-    }
-
-    if (error instanceof CredentialStoreError) {
-      return errorResponse(
-        context,
-        400,
-        "CREDENTIAL_ERROR",
-        error.message,
-      );
-    }
-
-    if (error instanceof BillingStoreError) {
-      return errorResponse(
-        context,
-        400,
-        error.code,
-        error.message,
-      );
-    }
-
-    if (error instanceof PlanningProviderError) {
-      return errorResponse(
-        context,
-        502,
-        "AI_PROVIDER_ERROR",
-        error.message,
-      );
-    }
-
-    console.error("[API ERROR]", error);
-    return errorResponse(
-      context,
-      500,
-      "INTERNAL_ERROR",
-      "Terjadi gangguan. Coba lagi.",
-    );
-  });
 
   return api;
 }

@@ -379,7 +379,6 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
   async createSession(
     input: CreatePlanningSessionInput,
   ): Promise<PlanningSessionRecord> {
-    const now = new Date().toISOString();
     const id = crypto.randomUUID();
     const readiness = input.initialReadiness ?? DEFAULT_INITIAL_READINESS;
     const unresolvedDecisions = input.initialUnresolvedDecisions ?? [];
@@ -400,8 +399,6 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
         question_budget: input.questionBudget ?? 15,
         questions_asked: 0,
         funding_source: input.fundingSource ?? "hosted",
-        created_at: now,
-        updated_at: now,
       })
       .select(SESSION_COLUMNS)
       .single();
@@ -454,7 +451,6 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
       );
     }
 
-    const now = new Date().toISOString();
     const id = crypto.randomUUID();
 
     const { data, error } = await this.client
@@ -467,8 +463,6 @@ export class SupabasePlanningSessionStore implements PlanningSessionStore {
         question_snapshot: input.questionSnapshot,
         answer: input.answer,
         decision_state: input.decisionState,
-        created_at: now,
-        updated_at: now,
       })
       .select(ANSWER_COLUMNS)
       .single();

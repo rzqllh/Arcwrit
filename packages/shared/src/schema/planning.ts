@@ -137,7 +137,7 @@ export const unresolvedDecisionSchema = z
   .strict();
 export type UnresolvedDecision = z.infer<typeof unresolvedDecisionSchema>;
 
-export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
+export const rawBlueprintPatchOpSchema = z.discriminatedUnion("op", [
   z
     .object({
       op: z.literal("addNode"),
@@ -178,7 +178,61 @@ export const blueprintPatchOpSchema = z.discriminatedUnion("op", [
     })
     .strict(),
 ]);
-export type BlueprintPatchOp = z.infer<typeof blueprintPatchOpSchema>;
+
+export const blueprintPatchOpSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  let op = copy.op ?? copy.operation ?? copy.action;
+  if (op === "add" || op === "create" || op === "add_node") op = "addNode";
+  if (op === "update" || op === "edit" || op === "update_node" || op === "modify") op = "updateNode";
+  if (op === "remove" || op === "delete" || op === "remove_node") op = "removeNode";
+  if (op === "move" || op === "move_node") op = "moveNode";
+  if (op === "add_dependency" || op === "addDep") op = "addDependency";
+  if (op === "remove_dependency" || op === "removeDep") op = "removeDependency";
+
+  copy.op = op;
+  delete copy.operation;
+  delete copy.action;
+
+  if (op === "addNode") {
+    const rawNode = (copy.node ?? copy) as Record<string, unknown>;
+    const cleanNode = { ...rawNode };
+    if (!cleanNode.decisionState && cleanNode.status) {
+      cleanNode.decisionState = cleanNode.status;
+    }
+    delete cleanNode.status;
+    copy.node = cleanNode;
+  }
+
+  if (op === "updateNode") {
+    if (!copy.nodeId && copy.id) copy.nodeId = copy.id;
+    if (!copy.nodeId && copy.node && typeof (copy.node as Record<string, unknown>).id === "string") {
+      copy.nodeId = (copy.node as Record<string, unknown>).id;
+    }
+    const rawChanges = (copy.changes ?? copy.patch ?? copy.node ?? {}) as Record<string, unknown>;
+    const cleanChanges: Record<string, unknown> = { ...rawChanges };
+    if (!cleanChanges.decisionState && cleanChanges.status) {
+      cleanChanges.decisionState = cleanChanges.status;
+    }
+    delete cleanChanges.status;
+    delete cleanChanges.id;
+    copy.changes = cleanChanges;
+    delete copy.patch;
+    delete copy.node;
+  }
+
+  if (op === "removeNode") {
+    if (!copy.nodeId && copy.id) copy.nodeId = copy.id;
+    if (!copy.nodeId && copy.node && typeof (copy.node as Record<string, unknown>).id === "string") {
+      copy.nodeId = (copy.node as Record<string, unknown>).id;
+    }
+  }
+
+  return copy;
+}, rawBlueprintPatchOpSchema);
+
+export type BlueprintPatchOp = z.infer<typeof rawBlueprintPatchOpSchema>;
 export type BlueprintPatchOperation = BlueprintPatchOp;
 
 const rawIdeaNormalizationOutputSchema = z
@@ -260,7 +314,7 @@ export type IdeaNormalizationOutput = z.infer<
   typeof rawIdeaNormalizationOutputSchema
 >;
 
-export const questionSelectionOutputSchema = z
+const rawQuestionSelectionOutputSchema = z
   .object({
     readiness: readinessScoreSchema,
     criticalGaps: z.array(z.string()),
@@ -270,8 +324,33 @@ export const questionSelectionOutputSchema = z
     unresolvedAdditions: z.array(unresolvedDecisionSchema).default([]),
   })
   .strict();
+
+export const questionSelectionOutputSchema = z.preprocess((val: unknown) => {
+  if (!val || typeof val !== "object") return val;
+  const copy = { ...(val as Record<string, unknown>) };
+
+  if (Array.isArray(copy.blueprintPatch)) {
+    const validPatches: unknown[] = [];
+    for (const item of copy.blueprintPatch) {
+      const parsed = blueprintPatchOpSchema.safeParse(item);
+      if (parsed.success) {
+        validPatches.push(parsed.data);
+      }
+    }
+    copy.blueprintPatch = validPatches;
+  } else {
+    copy.blueprintPatch = [];
+  }
+
+  if (!Array.isArray(copy.criticalGaps)) copy.criticalGaps = [];
+  if (!Array.isArray(copy.contradictions)) copy.contradictions = [];
+  if (!Array.isArray(copy.unresolvedAdditions)) copy.unresolvedAdditions = [];
+
+  return copy;
+}, rawQuestionSelectionOutputSchema);
+
 export type QuestionSelectionOutput = z.infer<
-  typeof questionSelectionOutputSchema
+  typeof rawQuestionSelectionOutputSchema
 >;
 
 export const answerInputSchema = z

@@ -328,10 +328,24 @@ export function QuestionCard({
       {error ? (
         <div
           role="alert"
-          className="p-3 bg-rose-950/50 border border-rose-800 rounded-lg flex items-center gap-2 text-xs text-rose-300"
+          className="p-3.5 bg-rose-950/40 border border-rose-800/80 rounded-xl space-y-1.5 text-xs text-rose-200"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" aria-hidden="true" />
-          <span>{error}</span>
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" aria-hidden="true" />
+            <span className="font-medium">
+              {error.includes("schema validation") || error.includes("Errors:")
+                ? "Format pembaruan struktur sedang diselaraskan. Jawaban Anda tetap tersimpan."
+                : error}
+            </span>
+          </div>
+          {error.includes("Errors:") ? (
+            <details className="text-[11px] text-rose-300/70 ml-6 cursor-pointer">
+              <summary className="hover:text-rose-200">Lihat rincian teknis</summary>
+              <pre className="mt-1 p-2 bg-black/40 rounded border border-rose-900/40 text-[10px] font-mono whitespace-pre-wrap max-h-24 overflow-y-auto text-rose-300/90">
+                {error}
+              </pre>
+            </details>
+          ) : null}
         </div>
       ) : null}
 

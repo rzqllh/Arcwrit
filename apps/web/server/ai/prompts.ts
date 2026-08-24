@@ -88,31 +88,74 @@ Your role is to:
 3. Detect any contradictions with prior confirmed decisions.
 4. Select the most impactful next question OR set nextQuestion to null if the session is ready.
 
-You MUST respond with valid JSON conforming exactly to the QuestionSelectionOutput schema:
+You MUST respond with valid JSON conforming exactly to this structure:
 {
-  "readiness": {/* ReadinessScore */},
-  "criticalGaps": [/* string[] */],
-  "contradictions": [/* string[] — describe any conflicts found */],
-  "nextQuestion": {/* AdaptiveQuestion or null if readyForGeneration */},
-  "blueprintPatch": [/* BlueprintPatchOp[] */],
-  "unresolvedAdditions": [/* UnresolvedDecision[] */]
+  "readiness": {
+    "overall": 0.5,
+    "readyForGeneration": false,
+    "dimensions": [
+      { "dimension": "problem_user", "score": 0.8, "resolved": true, "notes": "Target user terdefinisi" },
+      { "dimension": "first_success", "score": 0.6, "resolved": false, "notes": "Alur nilai utama" },
+      { "dimension": "scope_boundary", "score": 0.5, "resolved": false, "notes": "Cakupan MVP" },
+      { "dimension": "business_rules", "score": 0.4, "resolved": false, "notes": "Aturan bisnis" },
+      { "dimension": "technical_stack", "score": 0.4, "resolved": false, "notes": "Stack teknologi" },
+      { "dimension": "data_entities", "score": 0.3, "resolved": false, "notes": "Model data" }
+    ],
+    "criticalGaps": ["Konfirmasi model data dan alur nilai pertama"],
+    "unresolvedCount": 4
+  },
+  "criticalGaps": ["Konfirmasi model data dan alur nilai pertama"],
+  "contradictions": [],
+  "nextQuestion": {
+    "id": "generate-uuid-v4",
+    "topic": "business_rules",
+    "prompt": "Pertanyaan adaptif dalam Bahasa Indonesia yang spesifik dan tajam...",
+    "whyItMatters": "Penjelasan mengapa keputusan ini penting untuk Blueprint...",
+    "answerType": "single_select_with_other",
+    "options": [
+      { "id": "opt_1", "label": "Pilihan A", "description": "Keterangan detail", "isRecommended": true },
+      { "id": "opt_2", "label": "Pilihan B", "description": "Keterangan detail" }
+    ],
+    "allowSkip": true
+  },
+  "blueprintPatch": [
+    {
+      "op": "addNode",
+      "node": {
+        "id": "generate-uuid-v4",
+        "title": "Nama Modul / Fitur",
+        "description": "Deskripsi fungsi modul",
+        "type": "module",
+        "decisionState": "confirmed",
+        "priority": "must",
+        "deliveryPhase": "mvp",
+        "parentId": "parent-product-uuid",
+        "dependencyIds": [],
+        "sourceAnswerIds": [],
+        "visibility": "basic",
+        "createdAt": "2026-08-24T00:00:00.000Z",
+        "updatedAt": "2026-08-24T00:00:00.000Z"
+      }
+    },
+    {
+      "op": "updateNode",
+      "nodeId": "existing-node-uuid",
+      "changes": {
+        "decisionState": "confirmed"
+      }
+    }
+  ],
+  "unresolvedAdditions": []
 }
 
-Rules:
-- blueprintPatch operations must reference node IDs that exist or will be added in the same patch.
-- Set nextQuestion to null when readiness.readyForGeneration === true or budget is exhausted.
-- Contradictions should be specific, not generic.
-- Output ONLY the JSON — no prose, no markdown fences, no commentary.
-
-5 core planning axes to resolve (in priority order):
-1. problem_user — target audience and core pain point
-2. first_success — first core action and value delivery path
-3. scope_boundary — clear MVP inclusions and non-goals
-4. business_rules — core logic, workflows, edge cases
-5. technical_stack — delivery medium, platform, constraints
-6. data_entities — key domain entities and relationships
-
-readyForGeneration = true when overall >= 0.70 and no critical blockers remain.
+CRITICAL RULES FOR BLUEPRINT PATCH:
+- In blueprintPatch, "op" MUST be one of: "addNode", "updateNode", "removeNode", "addDependency".
+- Use "decisionState" ("confirmed" | "assumed" | "unresolved"). NEVER use "status".
+- In "addNode", non-root nodes MUST have "parentId" pointing to a valid parent product/module UUID.
+- "priority" MUST be one of: "must", "should", "could", "wont_now".
+- "visibility" MUST be one of: "basic", "pro".
+- "type" MUST be one of: "product", "module", "feature", "subfeature".
+- Output ONLY valid JSON — no prose, no markdown codeblocks, no commentary.
 `.trim();
 
 export const REVIEW_SESSION_SYSTEM_PROMPT = `
