@@ -1,4 +1,4 @@
-import { ArrowRight, Braces, FileCheck2, GitBranch, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, FileCheck2, GitBranch, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AdapterShowcase } from "../components/landing/adapter-showcase";
 import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "../components/landing/ai-brand-icons";
@@ -61,9 +61,14 @@ export function LandingPage() {
       <header className="public-header sticky-header">
         <div className="public-header-inner">
           <a className="wordmark" href="/" aria-label="Rangkai, halaman utama">
-            <div className="brand-logo-mark" aria-hidden="true">
-              <Braces size={16} />
-            </div>
+            <img
+              src="/favicon.png"
+              alt=""
+              width="32"
+              height="32"
+              className="brand-logo-img"
+              aria-hidden="true"
+            />
             <span className="brand-title">Rangkai</span>
             <span className="brand-badge-pill">Beta</span>
           </a>
@@ -381,8 +386,15 @@ export function LandingPage() {
         <div className="footer-top-row">
           <div className="footer-brand">
             <a className="wordmark" href="/" aria-label="Rangkai">
-              <Braces aria-hidden="true" />
-              <span>Rangkai</span>
+              <img
+                src="/favicon.png"
+                alt=""
+                width="28"
+                height="28"
+                className="brand-logo-img"
+                aria-hidden="true"
+              />
+              <span className="brand-title">Rangkai</span>
             </a>
             <p className="footer-tagline">
               Ubah ide acak jadi Build Pack yang siap dikerjakan.

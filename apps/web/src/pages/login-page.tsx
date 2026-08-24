@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Braces, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { safeAppPath } from "../lib/navigation";
@@ -42,13 +42,20 @@ export function LoginPage({ auth }: LoginPageProps) {
     new URLSearchParams(window.location.search).get("returnTo"),
     "/app",
   );
-  const callbackUrl = `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
 
   if (!authClient) {
     return (
       <main id="main-content" className="auth-page">
         <a className="wordmark auth-wordmark" href="/">
-          <Braces aria-hidden="true" /> Rangkai
+          <img
+            src="/favicon.png"
+            alt=""
+            width="28"
+            height="28"
+            className="brand-logo-img"
+            aria-hidden="true"
+          />
+          <span className="brand-title">Rangkai</span>
         </a>
         <section className="auth-panel" aria-labelledby="login-title">
           <h1 id="login-title">Login belum tersedia.</h1>
@@ -59,6 +66,7 @@ export function LoginPage({ auth }: LoginPageProps) {
     );
   }
   const resolvedAuthClient = authClient;
+  const callbackUrl = `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
 
   async function continueWithGoogle() {
     setBusy("google");
@@ -97,7 +105,15 @@ export function LoginPage({ auth }: LoginPageProps) {
   return (
     <main id="main-content" className="auth-page">
       <a className="wordmark auth-wordmark" href="/">
-        <Braces aria-hidden="true" /> Rangkai
+        <img
+          src="/favicon.png"
+          alt=""
+          width="28"
+          height="28"
+          className="brand-logo-img"
+          aria-hidden="true"
+        />
+        <span className="brand-title">Rangkai</span>
       </a>
 
       <section className="auth-panel" aria-labelledby="login-title">

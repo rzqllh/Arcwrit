@@ -1,4 +1,4 @@
-import { Braces, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { navigate, safeAppPath } from "../lib/navigation";
@@ -43,7 +43,15 @@ export function AuthCallbackPage({ auth }: AuthCallbackPageProps) {
   return (
     <main id="main-content" className="auth-page callback-page">
       <a className="wordmark auth-wordmark" href="/">
-        <Braces aria-hidden="true" /> Rangkai
+        <img
+          src="/favicon.png"
+          alt=""
+          width="28"
+          height="28"
+          className="brand-logo-img"
+          aria-hidden="true"
+        />
+        <span className="brand-title">Rangkai</span>
       </a>
       <section className="auth-panel" aria-labelledby="callback-title">
         {error ? (

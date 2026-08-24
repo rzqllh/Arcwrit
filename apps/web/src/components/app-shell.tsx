@@ -1,4 +1,4 @@
-import { Braces, CreditCard, FolderKanban, LogOut, Plus, Settings } from "lucide-react";
+import { CreditCard, FolderKanban, LogOut, Plus, Settings } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
 import { navigate } from "../lib/navigation";
@@ -18,7 +18,15 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
     <div className="app-shell" data-theme="builder">
       <aside className="app-sidebar">
         <a className="wordmark app-wordmark" href="/app">
-          <Braces aria-hidden="true" /> Rangkai
+          <img
+            src="/favicon.png"
+            alt=""
+            width="28"
+            height="28"
+            className="brand-logo-img"
+            aria-hidden="true"
+          />
+          <span className="brand-title">Rangkai</span>
         </a>
         <nav aria-label="Navigasi workspace">
           <a href="/app"><FolderKanban aria-hidden="true" /> Projects</a>
@@ -41,7 +49,17 @@ export function AppShell({ children, email, onSignOut }: AppShellProps) {
         </div>
       </aside>
       <header className="mobile-app-header">
-        <a className="wordmark app-wordmark" href="/app"><Braces aria-hidden="true" /> Rangkai</a>
+        <a className="wordmark app-wordmark" href="/app">
+          <img
+            src="/favicon.png"
+            alt=""
+            width="28"
+            height="28"
+            className="brand-logo-img"
+            aria-hidden="true"
+          />
+          <span className="brand-title">Rangkai</span>
+        </a>
         <a className="icon-button" href="/app/new" aria-label="Buat project baru"><Plus aria-hidden="true" /></a>
       </header>
       <main id="main-content" className="app-main">{children}</main>
