@@ -90,7 +90,13 @@ export function createProjectApi(
   request: typeof fetch = fetch,
 ): ProjectApi {
   async function call(path: string, init?: RequestInit): Promise<unknown> {
-    const response = await request(`/api/v1/projects${path}`, {
+    const normalizedPath =
+      path === "/" || path === ""
+        ? ""
+        : path.startsWith("/")
+          ? path
+          : `/${path}`;
+    const response = await request(`/api/v1/projects${normalizedPath}`, {
       ...init,
       headers: {
         authorization: `Bearer ${accessToken}`,

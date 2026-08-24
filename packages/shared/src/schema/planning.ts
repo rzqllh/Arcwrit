@@ -230,7 +230,7 @@ export type PlanningSessionDetailResponse = z.infer<
 
 // Used by POST /planning-sessions route
 export const startPlanningSessionInputSchema = z
-  .object({ idea: z.string().min(1).max(2000) })
+  .object({ idea: z.string().min(1).max(20000) })
   .strict();
 export type StartPlanningSessionInput = z.infer<
   typeof startPlanningSessionInputSchema
