@@ -70,32 +70,17 @@ export function LandingPage() {
 
       <main id="main-content">
         {/* ================================================================= */}
-        {/* HERO SECTION: Split-Screen Interactive Showcase                  */}
+        {/* HERO SECTION: Developer/Builder Engineering Canvas                */}
         {/* ================================================================= */}
         <section className="landing-hero-split" aria-labelledby="hero-title">
-          {/* Ambient Background Glow and Blueprint Grid */}
-          <div className="hero-mesh-background" aria-hidden="true" />
-          <div className="hero-blueprint-grid" aria-hidden="true" />
-
           <div className="hero-left-column">
-            <div className="hero-eyebrow">
-              <span className="eyebrow-pulsing-dot" aria-hidden="true" />
-              <Sparkles size={13} aria-hidden="true" />
-              <span>Arsitektur AI Coding Anti-Halusinasi</span>
-            </div>
-
             <h1 id="hero-title" className="hero-editorial-title">
               Ide mentah masuk. <br />
-              <span className="serif-highlight">Blueprint siap bangun</span> keluar.
+              <strong className="headline-accent">Build Pack</strong> siap eksekusi.
             </h1>
 
             <p className="hero-summary-copy">
-              Coding agent sering ngelantur bukan karena mereka bodoh—tapi karena prompt kamu masih menyimpan ratusan asumsi yang belum diputuskan.{" "}
-              <span className="brand-pill-inline">
-                <Braces size={12} className="inline-brace-icon" aria-hidden="true" />
-                <strong>Rangkai</strong>
-              </span>{" "}
-              mengurai idemu lewat wawancara adaptif dan menguncinya jadi file instruksi yang siap dieksekusi.
+              Ceritain aja mau bikin apa. Rangkai nanya bagian yang masih belum jelas, lalu nyusun idenya jadi instruksi yang siap dikasih ke coding agent.
             </p>
 
             {/* Quick Idea Composer Form */}
@@ -124,7 +109,7 @@ export function LandingPage() {
                   <Lock size={12} aria-hidden="true" /> Langsung coba gratis. AI baru dipanggil setelah kamu klik.
                 </p>
                 <button className="primary-button hero-submit-btn" type="submit">
-                  Urai Ide Sekarang <ArrowRight size={16} aria-hidden="true" />
+                  Urai Ide Sekarang <span className="btn-arrow" aria-hidden="true">→</span>
                 </button>
               </div>
 
@@ -135,24 +120,24 @@ export function LandingPage() {
               )}
             </form>
 
-            {/* Supported Agent Ecosystem Strip with Authentic Logos */}
+            {/* Supported Agent Ecosystem Strip */}
             <div className="hero-agent-strip">
-              <span className="agent-strip-label">Format native untuk:</span>
+              <span className="agent-strip-label">format output cocok langsung buat:</span>
               <div className="agent-pill-row">
                 <span className="agent-badge-pill pill-claude">
-                  <ClaudeIcon size={14} /> Claude Code
+                  <ClaudeIcon size={13} /> Claude Code
                 </span>
                 <span className="agent-badge-pill pill-gemini">
-                  <GeminiIcon size={14} /> Gemini Antigravity
+                  <GeminiIcon size={13} /> Gemini Antigravity
                 </span>
                 <span className="agent-badge-pill pill-codex">
-                  <OpenAIIcon size={14} /> OpenAI Codex
+                  <OpenAIIcon size={13} /> OpenAI Codex
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Live Rangkai Workspace Workbench */}
+          {/* Right Column: Terminal Artifact Generation Stream */}
           <div className="hero-right-column">
             <LandingHeroShowcase onSelectPreset={(val) => setIdea(val)} />
           </div>
