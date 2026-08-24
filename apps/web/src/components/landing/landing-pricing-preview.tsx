@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 export function LandingPricingPreview() {
@@ -64,9 +64,7 @@ export function LandingPricingPreview() {
 
           {/* Pro Plan */}
           <div className="pricing-card pro-card">
-            <div className="pro-highlight-badge">
-              <Sparkles size={13} aria-hidden="true" /> Rekomendasi untuk Builder Aktif
-            </div>
+            <span className="pro-label-text">Untuk builder aktif</span>
 
             <div className="card-top">
               <span className="plan-name pro-name">Pro</span>

@@ -8,7 +8,6 @@ import {
   FileCode2,
   GitBranch,
   Layers,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import { gsap } from "gsap";
@@ -36,7 +35,7 @@ const STEPS: StepData[] = [
     title: "1. Tulis Ide Mentah",
     headline: "Ide awal hampir selalu bercampur antara bisnis, antarmuka, dan asumsi teknis.",
     explanation:
-      "Kalau langsung dimasukkan ke agent, hasilnya tebak-tebakan. Bukan karena agent-nya kurang pintar, tapi karena kamu sendiri belum memutuskan banyak hal.",
+      "Kalau langsung dimasukkan ke agent, hasilnya tebak-tebakan: agent-nya sudah cukup pintar, tapi kamu sendiri belum memutuskan banyak hal.",
     visualKind: "idea",
   },
   {
@@ -46,7 +45,7 @@ const STEPS: StepData[] = [
     title: "2. Urai dengan Pertanyaan Adaptif",
     headline: "Rangkai menanyakan satu keputusan paling krusial yang masih belum terjawab.",
     explanation:
-      "Bukan kuesioner panjang 20 pertanyaan. Setiap jawaban langsung memperbarui skor kesiapan dan menentukan pertanyaan berikutnya.",
+      "Satu pertanyaan pada satu waktu, bukan kuesioner panjang 20 pertanyaan sekaligus: tiap jawaban langsung memperbarui skor kesiapan dan menentukan pertanyaan berikutnya.",
     visualKind: "question",
   },
   {
@@ -64,7 +63,7 @@ const STEPS: StepData[] = [
     badge: "Agent-Ready Output",
     badgeType: "accent",
     title: "4. Build Pack Siap Bangun",
-    headline: "Bukan PRD statis, tapi file instruksi yang agent langsung bisa eksekusi.",
+    headline: "Hasilnya file instruksi yang agent langsung bisa eksekusi, bukan PRD statis yang masih perlu ditafsirkan ulang.",
     explanation:
       "Diekspor ke AGENTS.md, GEMINI.md, atau CLAUDE.md dengan urutan task, batas scope, dan kriteria penerimaan yang sudah dikunci.",
     visualKind: "pack",

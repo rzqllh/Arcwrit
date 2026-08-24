@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, Cpu, FileCode, Shield, Sparkles } from "lucide-react";
+import { Check, Copy, Cpu, FileCode, Shield } from "lucide-react";
 import { useState } from "react";
 import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "./ai-brand-icons";
 

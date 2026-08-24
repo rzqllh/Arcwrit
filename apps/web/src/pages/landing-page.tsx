@@ -1,5 +1,7 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, FileCheck2, GitBranch, Lock, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdapterShowcase } from "../components/landing/adapter-showcase";
 import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "../components/landing/ai-brand-icons";
 import { ArtifactInspectorGsap } from "../components/landing/artifact-inspector-gsap";
@@ -8,10 +10,14 @@ import { LandingPricingPreview } from "../components/landing/landing-pricing-pre
 import { navigate } from "../lib/navigation";
 import { readPendingIdea, savePendingIdea } from "../lib/pending-idea";
 
+gsap.registerPlugin(ScrollTrigger);
+
+
 export function LandingPage() {
   const [idea, setIdea] = useState(() => readPendingIdea() ?? "");
   const [error, setError] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState<string>("cara-kerja");
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
@@ -38,6 +44,78 @@ export function LandingPage() {
     return () => observer.disconnect();
   }, []);
 
+  // GSAP scroll-triggered section entrance animations
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    // Respect prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      // Section entrance reveals
+      const sections = rootRef.current?.querySelectorAll(
+        ".problem-breakdown-section, .adapter-showcase-section, .engine-principles-section, .pricing-preview-section, .final-circular-cta-section"
+      );
+
+      sections?.forEach((section) => {
+        gsap.from(section, {
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 85%",
+            once: true,
+          },
+        });
+      });
+
+      // Staggered problem log entries
+      const logEntries = rootRef.current?.querySelectorAll(
+        ".problem-log-entry"
+      );
+      if (logEntries && logEntries.length > 0) {
+        gsap.from(logEntries, {
+          y: 16,
+          opacity: 0,
+          duration: 0.4,
+          stagger: 0.12,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: logEntries[0],
+            start: "top 80%",
+            once: true,
+          },
+        });
+      }
+
+      // Staggered principles grid items
+      const principleItems = rootRef.current?.querySelectorAll(
+        ".principle-item"
+      );
+      if (principleItems && principleItems.length > 0) {
+        gsap.from(principleItems, {
+          y: 20,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: principleItems[0],
+            start: "top 80%",
+            once: true,
+          },
+        });
+      }
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const clean = idea.trim();
@@ -51,7 +129,7 @@ export function LandingPage() {
   }
 
   return (
-    <div className="landing-page craft-editorial-root">
+    <div className="landing-page craft-editorial-root" ref={rootRef}>
       {/* Skip Navigation Link for Accessibility */}
       <a href="#main-content" className="skip-link">
         Loncat ke konten utama
@@ -118,7 +196,7 @@ export function LandingPage() {
           <div className="hero-left-column">
             <h1 id="hero-title" className="hero-editorial-title">
               Idemu masih ngambang. <br />
-              <strong className="headline-accent">Rangkai bikin dia jadi solid</strong>
+              <strong className="headline-accent">Rangkai</strong> bikin itu jadi solid
             </h1>
 
             <p className="hero-summary-copy">
@@ -195,7 +273,7 @@ export function LandingPage() {
                 Kenapa prompt panjang masih menghasilkan kode yang berantakan?
               </h2>
               <p className="section-subtext">
-                Bukan salah agent-nya. Masalahnya ada di idenya sendiri: penuh asumsi tersembunyi yang belum pernah kamu putuskan.
+                Masalahnya jarang ada di agent-nya. Biasanya ada di ide itu sendiri: penuh asumsi tersembunyi yang belum pernah kamu putuskan.
               </p>
             </div>
 
@@ -288,7 +366,7 @@ export function LandingPage() {
           <div className="principles-container">
             <div className="section-head-center">
               <h2 id="principles-title" className="section-headline">
-                Bukan sekadar chatbot. Ini sistem perencanaan dengan struktur nyata.
+                Ini sistem perencanaan dengan struktur nyata: setiap keputusan tercatat, bukan sekadar dijawab lewat chat.
               </h2>
               <p className="section-subtext">
                 Setiap keputusan dicatat, divalidasi, dan bisa dilacak ke baris tugas di Build Pack akhir.
@@ -296,6 +374,7 @@ export function LandingPage() {
             </div>
 
             <div className="principles-grid">
+              {/* Large item 1 (left column, row 1) */}
               <div className="principle-item">
                 <div className="principle-icon-box">
                   <GitBranch size={20} aria-hidden="true" />
@@ -306,16 +385,18 @@ export function LandingPage() {
                 </p>
               </div>
 
+              {/* Small item 1 (right column, row 1) */}
               <div className="principle-item">
                 <div className="principle-icon-box">
                   <FileCheck2 size={20} aria-hidden="true" />
                 </div>
-                <h4>Output tervalidasi, bukan teks bebas</h4>
+                <h4>Output tervalidasi dengan Zod</h4>
                 <p>
-                  Setiap Build Pack dikompilasi dari state terstruktur dan divalidasi dengan Zod. Format rusak tidak akan sampai ke agent-mu.
+                  Setiap Build Pack divalidasi dengan Zod sebelum sampai ke agent-mu: format rusak tidak akan lolos.
                 </p>
               </div>
 
+              {/* Large item 2 (left column, row 2) */}
               <div className="principle-item">
                 <div className="principle-icon-box">
                   <ShieldCheck size={20} aria-hidden="true" />
@@ -326,6 +407,7 @@ export function LandingPage() {
                 </p>
               </div>
 
+              {/* Small item 2 (right column, row 2) */}
               <div className="principle-item">
                 <div className="principle-icon-box">
                   <Lock size={20} aria-hidden="true" />
@@ -397,7 +479,7 @@ export function LandingPage() {
               <span className="brand-title">Rangkai</span>
             </a>
             <p className="footer-tagline">
-              Ubah ide acak jadi Build Pack yang siap dikerjakan.
+              Rangkai: dari ide mentah ke instruksi yang siap dieksekusi agent.
             </p>
           </div>
 
