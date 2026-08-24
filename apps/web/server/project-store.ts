@@ -107,7 +107,10 @@ function throwStoreError(error: { code?: string; message: string }): never {
 }
 
 export class SupabaseProjectStore implements ProjectStore {
-  constructor(private readonly client: SupabaseClient) {}
+  constructor(
+    private readonly client: SupabaseClient,
+    private readonly serverClient: SupabaseClient = client,
+  ) {}
 
   async list(ownerId: string): Promise<Project[]> {
     const { data, error } = await this.client
@@ -177,12 +180,18 @@ export class SupabaseProjectStore implements ProjectStore {
       ...(input.outputLanguage === undefined
         ? {}
         : { output_language: input.outputLanguage }),
+      ...(input.slug === undefined ? {} : { slug: input.slug }),
       ...(input.status === undefined ? {} : { status: input.status }),
       ...(input.currentRevisionId === undefined
         ? {}
         : { current_revision_id: input.currentRevisionId }),
     };
-    const { data, error } = await this.client
+
+    const needsPrivilegedWrite =
+      input.status !== undefined || input.currentRevisionId !== undefined;
+    const writeClient = needsPrivilegedWrite ? this.serverClient : this.client;
+
+    const { data, error } = await writeClient
       .from("projects")
       .update(row)
       .eq("owner_id", ownerId)
