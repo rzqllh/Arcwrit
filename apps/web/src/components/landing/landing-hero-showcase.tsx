@@ -100,7 +100,7 @@ export function LandingHeroShowcase({ onSelectPreset }: LandingHeroShowcaseProps
           <span className="term-dot term-dot-max" />
         </div>
         <div className="terminal-title-bar">
-          <span className="terminal-title">~/project-init — rangkai</span>
+          <span className="terminal-title">~/project-init - rangkai</span>
         </div>
         <div className="terminal-meta">
           <span className="terminal-tag">generator</span>

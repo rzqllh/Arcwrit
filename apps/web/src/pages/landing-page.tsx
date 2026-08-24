@@ -1,17 +1,7 @@
-import {
-  ArrowRight,
-  Braces,
-  FileCheck2,
-  GitBranch,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-} from "lucide-react";
-import { useState, type FormEvent } from "react";
-
-import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "../components/landing/ai-brand-icons";
+import { ArrowRight, Braces, FileCheck2, GitBranch, Lock, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AdapterShowcase } from "../components/landing/adapter-showcase";
+import { ClaudeIcon, GeminiIcon, OpenAIIcon } from "../components/landing/ai-brand-icons";
 import { ArtifactInspectorGsap } from "../components/landing/artifact-inspector-gsap";
 import { LandingHeroShowcase } from "../components/landing/landing-hero-showcase";
 import { LandingPricingPreview } from "../components/landing/landing-pricing-preview";
@@ -21,11 +11,38 @@ import { readPendingIdea, savePendingIdea } from "../lib/pending-idea";
 export function LandingPage() {
   const [idea, setIdea] = useState(() => readPendingIdea() ?? "");
   const [error, setError] = useState<string | null>(null);
+  const [activeNav, setActiveNav] = useState<string>("cara-kerja");
 
-  function submit(event: FormEvent) {
+  useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    const sectionIds = ["cara-kerja", "signature-artifact", "adapters", "pricing"];
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0.1 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!idea.trim()) {
-      setError("Tulis ide software yang ingin kamu rapikan.");
+    const clean = idea.trim();
+    if (!clean) {
+      setError("Ceritain dulu ide software kamu biar bisa kita urai.");
       return;
     }
 
@@ -51,10 +68,30 @@ export function LandingPage() {
             <span className="brand-badge-pill">Beta</span>
           </a>
           <nav aria-label="Navigasi utama" className="public-nav">
-            <a href="#cara-kerja" className="nav-item-link">Cara kerja</a>
-            <a href="#signature-artifact" className="nav-item-link">Mekanisme</a>
-            <a href="#adapters" className="nav-item-link">Adapters</a>
-            <a href="#pricing" className="nav-item-link">Harga</a>
+            <a
+              href="#cara-kerja"
+              className={`nav-item-link ${activeNav === "cara-kerja" ? "is-active" : ""}`}
+            >
+              Cara kerja
+            </a>
+            <a
+              href="#signature-artifact"
+              className={`nav-item-link ${activeNav === "signature-artifact" ? "is-active" : ""}`}
+            >
+              Mekanisme
+            </a>
+            <a
+              href="#adapters"
+              className={`nav-item-link ${activeNav === "adapters" ? "is-active" : ""}`}
+            >
+              Adapters
+            </a>
+            <a
+              href="#pricing"
+              className={`nav-item-link ${activeNav === "pricing" ? "is-active" : ""}`}
+            >
+              Harga
+            </a>
           </nav>
           <div className="header-actions">
             <a className="login-link" href="/login">
@@ -75,12 +112,12 @@ export function LandingPage() {
         <section className="landing-hero-split" aria-labelledby="hero-title">
           <div className="hero-left-column">
             <h1 id="hero-title" className="hero-editorial-title">
-              Ide mentah masuk. <br />
-              <strong className="headline-accent">Build Pack</strong> siap eksekusi.
+              Idemu masih ngambang. <br />
+              <strong className="headline-accent">Rangkai bikin dia jadi solid</strong>
             </h1>
 
             <p className="hero-summary-copy">
-              Ceritain aja mau bikin apa. Rangkai nanya bagian yang masih belum jelas, lalu nyusun idenya jadi instruksi yang siap dikasih ke coding agent.
+              Biar agent bisa langsung eksekusi, Rangkai memastikan setiap detail penting terekam: mulai dari alur utama, struktur fitur, data yang dibutuhkan, hingga format output yang agent butuhkan
             </p>
 
             {/* Quick Idea Composer Form */}
@@ -125,13 +162,13 @@ export function LandingPage() {
               <span className="agent-strip-label">format output cocok langsung buat:</span>
               <div className="agent-pill-row">
                 <span className="agent-badge-pill pill-claude">
-                  <ClaudeIcon size={13} /> Claude Code
+                  <ClaudeIcon size={14} /> Claude Code
                 </span>
                 <span className="agent-badge-pill pill-gemini">
-                  <GeminiIcon size={13} /> Gemini Antigravity
+                  <GeminiIcon size={14} /> Gemini Antigravity
                 </span>
                 <span className="agent-badge-pill pill-codex">
-                  <OpenAIIcon size={13} /> OpenAI Codex
+                  <OpenAIIcon size={14} /> OpenAI Codex
                 </span>
               </div>
             </div>
@@ -144,57 +181,83 @@ export function LandingPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* SECTION 1: THE PROBLEM (Ambiguity & Context Collapse)             */}
+        {/* SECTION 1: PROBLEM DIAGNOSIS (STACKED TERMINAL LOGS)              */}
         {/* ================================================================= */}
         <section id="cara-kerja" className="problem-breakdown-section" aria-labelledby="problem-title">
           <div className="problem-container">
             <div className="section-head-center">
-              <div className="section-eyebrow">
-                <Zap size={13} aria-hidden="true" />
-                <span>Masalah yang Sering Terjadi</span>
-              </div>
               <h2 id="problem-title" className="section-headline">
                 Kenapa prompt panjang masih menghasilkan kode yang berantakan?
               </h2>
               <p className="section-subtext">
-                Bukan salah agent-nya. Masalahnya ada di idenya sendiri—penuh asumsi tersembunyi yang belum pernah kamu putuskan.
+                Bukan salah agent-nya. Masalahnya ada di idenya sendiri: penuh asumsi tersembunyi yang belum pernah kamu putuskan.
               </p>
             </div>
 
-            <div className="problem-cards-grid">
-              <div className="problem-card">
-                <div className="problem-card-num">01</div>
-                <h3>Satu prompt, seribu asumsi liar</h3>
-                <p>
+            <div className="problem-terminal-logs" aria-label="Daftar masalah pada prompt tanpa Rangkai">
+              <div className="problem-log-entry">
+                <div className="log-header">
+                  <span className="log-tag-warn">[warn]</span>
+                  <h3 className="log-title">Satu prompt, seribu asumsi liar</h3>
+                </div>
+                <p className="log-desc">
                   Kebutuhan bisnis, skema database, dan gaya UI semuanya tercampur jadi satu. Agent menebak arsitektur yang tidak pernah kamu tentukan.
                 </p>
-                <div className="problem-contrast">
-                  <span className="contrast-bad">Tanpa Rangkai: Agent menebak sesuka hati</span>
-                  <span className="contrast-good">Dengan Rangkai: Entitas dikunci sebelum coding</span>
+                <div className="log-contrast">
+                  <div className="contrast-line contrast-bad">
+                    <span className="contrast-label">tanpa Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">agent menebak sesuka hati</span>
+                  </div>
+                  <div className="contrast-line contrast-good">
+                    <span className="contrast-label">dengan Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">entitas dikunci sebelum coding</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="problem-card">
-                <div className="problem-card-num">02</div>
-                <h3>Keputusan yang saling bertentangan</h3>
-                <p>
+              <div className="problem-log-entry">
+                <div className="log-header">
+                  <span className="log-tag-warn">[warn]</span>
+                  <h3 className="log-title">Keputusan yang saling bertentangan</h3>
+                </div>
+                <p className="log-desc">
                   Di awal minta MVP tanpa login, di tengah prompt minta multi-tenant workspace. Agent bingung, hasilnya arsitektur tambal-sulam.
                 </p>
-                <div className="problem-contrast">
-                  <span className="contrast-bad">Tanpa Rangkai: Kontradiksi tersembunyi</span>
-                  <span className="contrast-good">Dengan Rangkai: Konflik terdeteksi lebih awal</span>
+                <div className="log-contrast">
+                  <div className="contrast-line contrast-bad">
+                    <span className="contrast-label">tanpa Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">kontradiksi tersembunyi</span>
+                  </div>
+                  <div className="contrast-line contrast-good">
+                    <span className="contrast-label">dengan Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">konflik terdeteksi lebih awal</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="problem-card">
-                <div className="problem-card-num">03</div>
-                <h3>Fitur sampingan duluan, inti belakangan</h3>
-                <p>
+              <div className="problem-log-entry">
+                <div className="log-header">
+                  <span className="log-tag-warn">[warn]</span>
+                  <h3 className="log-title">Fitur sampingan duluan, inti belakangan</h3>
+                </div>
+                <p className="log-desc">
                   Yang seharusnya jadi MVP berubah jadi proyek 3 bulan. Agent menghabiskan ribuan token untuk hal yang tidak penting.
                 </p>
-                <div className="problem-contrast">
-                  <span className="contrast-bad">Tanpa Rangkai: Batas MVP kabur</span>
-                  <span className="contrast-good">Dengan Rangkai: Must / Should / Could jelas</span>
+                <div className="log-contrast">
+                  <div className="contrast-line contrast-bad">
+                    <span className="contrast-label">tanpa Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">batas MVP kabur</span>
+                  </div>
+                  <div className="contrast-line contrast-good">
+                    <span className="contrast-label">dengan Rangkai</span>
+                    <span className="contrast-arrow">→</span>
+                    <span className="contrast-detail">must / should / could jelas</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -219,10 +282,6 @@ export function LandingPage() {
         <section className="engine-principles-section" aria-labelledby="principles-title">
           <div className="principles-container">
             <div className="section-head-center">
-              <div className="section-eyebrow">
-                <ShieldCheck size={13} aria-hidden="true" />
-                <span>Di Balik Rangkai</span>
-              </div>
               <h2 id="principles-title" className="section-headline">
                 Bukan sekadar chatbot. Ini sistem perencanaan dengan struktur nyata.
               </h2>
@@ -254,7 +313,7 @@ export function LandingPage() {
 
               <div className="principle-item">
                 <div className="principle-icon-box">
-                  <Sparkles size={20} aria-hidden="true" />
+                  <ShieldCheck size={20} aria-hidden="true" />
                 </div>
                 <h4>AI mengusulkan, kamu yang memutuskan</h4>
                 <p>
@@ -287,10 +346,6 @@ export function LandingPage() {
           <div className="cta-container">
             <div className="cta-card">
               <div className="cta-content">
-                <div className="section-eyebrow">
-                  <Sparkles size={13} aria-hidden="true" />
-                  <span>Siap Mulai?</span>
-                </div>
                 <h2 id="cta-title" className="cta-headline">
                   Ubah ide acak jadi Build Pack yang siap dikerjakan.
                 </h2>

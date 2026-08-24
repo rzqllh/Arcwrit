@@ -36,7 +36,7 @@ const STEPS: StepData[] = [
     title: "1. Tulis Ide Mentah",
     headline: "Ide awal hampir selalu bercampur antara bisnis, antarmuka, dan asumsi teknis.",
     explanation:
-      "Kalau langsung dimasukkan ke agent, hasilnya tebak-tebakan. Bukan karena agent-nya kurang pintar—tapi karena kamu sendiri belum memutuskan banyak hal.",
+      "Kalau langsung dimasukkan ke agent, hasilnya tebak-tebakan. Bukan karena agent-nya kurang pintar, tapi karena kamu sendiri belum memutuskan banyak hal.",
     visualKind: "idea",
   },
   {
@@ -64,7 +64,7 @@ const STEPS: StepData[] = [
     badge: "Agent-Ready Output",
     badgeType: "accent",
     title: "4. Build Pack Siap Bangun",
-    headline: "Bukan PRD statis—tapi file instruksi yang agent langsung bisa eksekusi.",
+    headline: "Bukan PRD statis, tapi file instruksi yang agent langsung bisa eksekusi.",
     explanation:
       "Diekspor ke AGENTS.md, GEMINI.md, atau CLAUDE.md dengan urutan task, batas scope, dan kriteria penerimaan yang sudah dikunci.",
     visualKind: "pack",
@@ -124,15 +124,11 @@ export function ArtifactInspectorGsap() {
       <div ref={triggerRef} className="inspector-pinned-container">
         {/* Section Header */}
         <div className="inspector-header">
-          <div className="section-eyebrow">
-            <Sparkles size={13} aria-hidden="true" />
-            <span>Mekanisme Transformasi Rangkai</span>
-          </div>
           <h2 id="inspector-section-title" className="section-headline">
             Dari satu kalimat samar ke artefak siap bangun.
           </h2>
           <p className="section-subtext">
-            Lihat langkah konkret yang Rangkai lakukan—dari ambiguitas sampai Build Pack yang bisa langsung dijalankan agent.
+            Lihat langkah konkret yang Rangkai lakukan: dari ambiguitas sampai Build Pack yang bisa langsung dijalankan agent.
           </p>
         </div>
 

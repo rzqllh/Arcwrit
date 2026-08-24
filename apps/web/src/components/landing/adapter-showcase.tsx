@@ -22,7 +22,7 @@ const ADAPTERS: AdapterItem[] = [
     icon: ClaudeIcon,
     description:
       "Instruksi ringkas yang langsung ke poin: batas arsitektur, urutan task, dan test command. Claude tidak perlu menebak konteks proyek.",
-    codeSnippet: `# CLAUDE.md — Rangkai Generated Build Pack
+    codeSnippet: `# CLAUDE.md - Rangkai Generated Build Pack
 ## Project: Kasir Kedai Warung (MVP)
 
 ### Build & Verification Commands
@@ -46,8 +46,8 @@ const ADAPTERS: AdapterItem[] = [
     filename: "GEMINI.md",
     icon: GeminiIcon,
     description:
-      "Memory dan aturan eksplisit—source of truth, batas confirmed vs assumed, dan verifikasi berbasis bukti objektif, bukan inferensi bebas.",
-    codeSnippet: `# GEMINI.md — Project Memory & Agent Rules
+      "Memory dan aturan eksplisit: source of truth, batas confirmed vs assumed, dan verifikasi berbasis bukti objektif, bukan inferensi bebas.",
+    codeSnippet: `# GEMINI.md - Project Memory & Agent Rules
 # Source of truth: docs/MASTER_SPEC.md
 
 ## Core Directive
@@ -67,8 +67,8 @@ const ADAPTERS: AdapterItem[] = [
     filename: "AGENTS.md",
     icon: OpenAIIcon,
     description:
-      "Dokumen referensi yang mendefinisikan aturan repo, convention, dan dependency graph—supaya Codex tahu apa yang perlu dikerjakan duluan.",
-    codeSnippet: `# AGENTS.md — Coding Agent Configuration
+      "Dokumen referensi yang mendefinisikan aturan repo, convention, dan dependency graph: supaya Codex tahu apa yang perlu dikerjakan duluan.",
+    codeSnippet: `# AGENTS.md - Coding Agent Configuration
 
 ## Repository Conventions
 - Framework: React 19 + Hono on Cloudflare Workers
@@ -99,10 +99,6 @@ export function AdapterShowcase() {
       <div className="adapter-container">
         {/* Section Heading */}
         <div className="section-head-center">
-          <div className="section-eyebrow">
-            <Sparkles size={13} aria-hidden="true" />
-            <span>Multi-Agent Compatibility</span>
-          </div>
           <h2 id="adapter-section-title" className="section-headline">
             Satu blueprint, tiga file instruksi siap pakai.
           </h2>

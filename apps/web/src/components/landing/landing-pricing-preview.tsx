@@ -9,10 +9,6 @@ export function LandingPricingPreview() {
       <div className="pricing-container">
         {/* Header */}
         <div className="section-head-center">
-          <div className="section-eyebrow">
-            <Sparkles size={13} aria-hidden="true" />
-            <span>Biaya Transparan & Adil</span>
-          </div>
           <h2 id="pricing-title" className="section-headline">
             Mulai gratis. Upgrade kalau mau lebih dalam.
           </h2>
@@ -32,7 +28,7 @@ export function LandingPricingPreview() {
                 <span className="price-period">Gratis selamanya</span>
               </div>
               <p className="plan-desc">
-                Untuk kamu yang mau coba serius—bukan cuma lihat-lihat. Lima Build Pack gratis sudah cukup untuk validasi ide pertama.
+                Untuk kamu yang mau coba serius, bukan cuma lihat-lihat. Lima Build Pack gratis sudah cukup untuk validasi ide pertama.
               </p>
             </div>
 
