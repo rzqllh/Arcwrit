@@ -15,3 +15,27 @@ Arcwrit is the new product name, not a second workflow toolkit. The package rema
 | BMAD, OpenSpec, Anti-Slop vendor content | Byte-identical; no changes to source, credit, or upstream runtime |
 
 For an existing project/global installation, use `arcwrit update` for the same scope and agent selection. The ownership manifest records the new package version in its original schema. Status and uninstall keep working with the original IDs and marker. Existing conflicts, edited files, shared-root checks and rollback protections are unchanged. Removing a skills installation never removes user decisions or unrelated skills.
+
+## Installed skill IDs
+
+Arcwrit is the product and command name. The following exact identifiers remain unchanged so installed skills, saved prompts, user preferences, and existing project state continue to work. Ask your assistant for Arcwrit naturally; if it requires an explicit skill selection, use the corresponding ID below. These are technical compatibility identifiers, not product names.
+
+| Workflow | Installed ID |
+| --- | --- |
+| Start or resume | `rangkai` |
+| Discovery | `rangkai-discovery` |
+| Research | `rangkai-research` |
+| Facilitation | `rangkai-facilitate` |
+| Documents | `rangkai-documents` |
+| Change management | `rangkai-change` |
+| Architecture | `rangkai-architecture` |
+| Design | `rangkai-design` |
+| Tasks | `rangkai-tasks` |
+| Development | `rangkai-dev` |
+| Review | `rangkai-review` |
+| Pixel comparison | `rangkai-pixel` |
+| Archive | `rangkai-archive` |
+| Project context | `rangkai-context` |
+| Founder | `rangkai-founder` |
+| Creative | `rangkai-creative` |
+| Toolsmith | `rangkai-toolsmith` |

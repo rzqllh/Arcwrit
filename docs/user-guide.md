@@ -4,13 +4,13 @@ Arcwrit installs reusable skills for your AI assistant. The installer is not the
 
 ## Choose your starting point
 
-For a new project, invoke `rangkai` and say:
+For a new project, ask your assistant to use Arcwrit:
 
-> Start a new mobile reading app. Help clarify the first version and recommend only the documents needed to build it.
+> Use Arcwrit to start a new mobile reading app. Help clarify the first version and recommend only the documents needed to build it.
 
 For an existing project:
 
-> Continue this repository. Inspect the current implementation and documents first. Recommend a change proposal and implementation tasks for adding offline reading. Do not replace working documents.
+> Use Arcwrit to continue this repository. Inspect the current implementation and documents first. Recommend a change proposal and implementation tasks for adding offline reading. Do not replace working documents.
 
 For either request, the assistant can recommend artifacts and explain why. Confirm Generate or Skip separately. For example, you might choose a product brief and PRD now, skip a pitch deck, and revisit architecture once the scope is clear. Generated documents are drafts until reviewed. Existing files and unsolved decisions are not silently overwritten or marked confirmed.
 
@@ -33,31 +33,31 @@ The installed catalog contains templates and workflow references with source pro
 
 You do not have to remember these IDs. Describe the artifact you need and the assistant can list the relevant options. For the complete catalog, see [lib/catalog.json](../lib/catalog.json) and the [capability matrix](capability-matrix.md).
 
-You can invoke one skill directly instead of starting the whole workflow:
+You can ask Arcwrit to use a specific workflow instead of starting the whole process. If your assistant asks for an exact skill identifier, consult the [installed skill ID reference](rebranding.md#installed-skill-ids).
 
-| Stable skill ID | Use it to |
+| Workflow | Use it to |
 | --- | --- |
-| `rangkai` | Choose a workflow, onboard, resume or check progress |
-| `rangkai-discovery` | Clarify goals, scope and product needs |
-| `rangkai-research` | Gather evidence and technical/domain research |
-| `rangkai-facilitate` | Interview, clarify and discuss decisions |
-| `rangkai-documents` | Select, generate, compare or audit documents |
-| `rangkai-change` | Propose, update, apply or track changes |
-| `rangkai-architecture` | Define interfaces and architecture |
-| `rangkai-design` | Design UX/UI and improve design quality |
-| `rangkai-tasks` | Break work into implementable tasks |
-| `rangkai-dev` | Implement and prevent regressions |
-| `rangkai-review` | Review and validate with actual evidence |
-| `rangkai-pixel` | Optional visual comparison and pixel workflows |
-| `rangkai-archive` | Synchronize and archive specifications |
-| `rangkai-context` | Maintain state, context and decision history |
-| `rangkai-founder` | Optional business and founder workflows |
-| `rangkai-creative` | Optional creative workshops |
-| `rangkai-toolsmith` | Optional skill and workflow authoring |
+| Start or resume | Choose a workflow, onboard, resume or check progress |
+| Discovery | Clarify goals, scope and product needs |
+| Research | Gather evidence and technical/domain research |
+| Facilitation | Interview, clarify and discuss decisions |
+| Documents | Select, generate, compare or audit documents |
+| Change management | Propose, update, apply or track changes |
+| Architecture | Define interfaces and architecture |
+| Design | Design UX/UI and improve design quality |
+| Tasks | Break work into implementable tasks |
+| Development | Implement and prevent regressions |
+| Review | Review and validate with actual evidence |
+| Pixel comparison | Optional visual comparison and pixel workflows |
+| Archive | Synchronize and archive specifications |
+| Project context | Maintain state, context and decision history |
+| Founder | Optional business and founder workflows |
+| Creative | Optional creative workshops |
+| Toolsmith | Optional skill and workflow authoring |
 
 For example:
 
-> Use rangkai-documents to review the existing PRD. Ask only questions needed to clarify the release scope. Keep open issues pending and propose a revision rather than replacing it.
+> Use Arcwrit’s document workflow to review the existing PRD. Ask only questions needed to clarify the release scope. Keep open issues pending and propose a revision rather than replacing it.
 
 If you decide differently later, ask the assistant to compare the previous decision and new requirement. Make it a standing revision or a scoped exception, with history preserved. It can recommend a third option. Existing exceptions stay effective until explicitly revised or withdrawn in that scope.
 
@@ -116,7 +116,7 @@ npx --yes --package=github:rzqllh/Arcwrit#master arcwrit uninstall --scope proje
 
 The installer protects unrelated and locally edited files; conflicts are reported rather than silently overwritten. Uninstall removes managed skill and resource files, not your project's decision history or generated documents. Update installs the version of the package you request, not an additional updater.
 
-For reproducible installations, replace `#master` with a verified commit SHA. Older pre-rebrand revisions use their original `rangkai` command. You can also use an actual local package built with `npm pack`:
+For reproducible installations, replace `#master` with a verified commit SHA. For older pinned revisions, see the [compatibility reference](rebranding.md). You can also use an actual local package built with `npm pack`:
 
 ```sh
 npx --offline --yes --package=/absolute/path/to/arcwrit-0.1.1.tgz arcwrit install --scope project --agents codex

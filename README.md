@@ -22,9 +22,9 @@ Prefer an explicit command? For example, install for Codex and Gemini CLI:
 npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope project --agents codex,gemini
 ```
 
-**2. Open your AI assistant.** Reload the skills if needed, then invoke the installed `rangkai` skill. Arcwrit is the product name; `rangkai` remains the skill identifier for compatibility. Tell the assistant what you want in everyday language:
+**2. Open your AI assistant.** Reload the skills if needed, then ask your assistant to use Arcwrit. If your assistant requires the exact installed skill identifier, see the [skill ID reference](docs/rebranding.md#installed-skill-ids). Tell it what you want in everyday language:
 
-> Use the rangkai skill to help me plan a booking app. Start fresh. Recommend the documents I need, ask before generating each one, and keep the first release small.
+> Use Arcwrit to help me plan a booking app. Start fresh. Recommend the documents I need, ask before generating each one, and keep the first release small.
 
 **3. Choose what to generate.** The skill asks whether to start fresh or continue existing work, then recommends relevant artifacts. Choose Generate or Skip individually. Review drafts and resolve questions when they matter; an undecided item does not become a rule.
 
@@ -39,7 +39,7 @@ npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope project
 | Improve an existing app | Inspect current code and documents, propose a targeted change, preserve existing work |
 | Verify and finish | Code review, tests, UX checks, evidence and specification archive |
 
-Optional workflows cover founder research, creative work, pixel comparisons and skill authoring. Use only the ones you need. See the [user guide](docs/user-guide.md) for actual skill IDs and supported document examples.
+Optional workflows cover founder research, creative work, pixel comparisons and skill authoring. Use only the ones you need. See the [user guide](docs/user-guide.md) for workflow examples and supported documents.
 
 ## How it works
 
@@ -55,13 +55,13 @@ Arcwrit provides installation targets for Codex, Gemini CLI, Antigravity, OpenCo
 
 Use the CLI only to install, update, check status or uninstall skills. Normal development happens inside your assistant. The package is private to prevent accidental npm publication, but installable directly from this public GitHub repository. No separate npm registry release is required.
 
-**Already using Rangkai?** Use the same scope and agent selection with the new command:
+**Updating an existing installation?** Use the same scope and agent selection:
 
 ```sh
 npx --yes --package=github:rzqllh/Arcwrit#master arcwrit update --scope project --agents codex,gemini
 ```
 
-The old `rangkai` command, 17 skill IDs and existing project decisions remain compatible. Installations are not duplicated, and the former GitHub repository URL redirects here. See the [compatibility contract](docs/rebranding.md).
+Existing skill installations and project decisions remain compatible. See the [migration and compatibility reference](docs/rebranding.md).
 
 ## Upstream credits
 
