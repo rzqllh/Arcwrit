@@ -1,0 +1,2 @@
+# Rangkai packages the audited compiled engine; dependencies travel in the checked archive.
+node_modules/

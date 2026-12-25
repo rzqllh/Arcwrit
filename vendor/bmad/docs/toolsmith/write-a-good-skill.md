@@ -1,0 +1,114 @@
+---
+title: 'Write a Good Skill'
+description: 'The standard Smithy writes to and reviews against: outcomes over steps, what to cut, the description as the trigger, loading only what a run needs, and when to use a script.'
+sidebar:
+  order: 6
+---
+
+A skill is paid for on every run, in tokens and in the model's attention. A good skill holds what the model cannot work out for itself and little else. This page explains the standard Smithy writes to and reviews against, for when you write or judge a skill yourself.
+
+## Write the Outcome, Not the Steps
+
+Authors tend to script the path: phases, question banks, mandatory sections. A script is one imagined good session. Real sessions differ, and a model holding a rigid script spends its effort on following the script instead of solving the user's problem.
+
+State where the work must end, and let the model find the way. An outcome-led skill holds five things:
+
+| Part | What it says |
+| --- | --- |
+| Stance | Who the model is to the user |
+| Outcome | What must exist at the end |
+| Consumer | Who acts on it without having been in the conversation |
+| Bar | What must be true of it for them |
+| Non-inferables | Persona, conventions, wiring between systems, rules with consequences |
+
+The consumer is the most useful line, because completeness, rigor, and tone all follow from it. A PRD that a team must act on without having heard the conversation has to state its scope and name its open questions; you do not need a step that says so.
+
+## Decide What Earns Its Place
+
+Ask what you would build today for the same user. Keep the facts, decisions and boundaries that make the result useful. Question existing steps, files, examples and settings just as you would new ones. Check who relies on them before removing anything.
+
+A shift lead wants the decision, owner and supporting line from one note. The agent can read it directly. If a nightly import also consumes a script’s JSON inventory of thousands of notes, keep that interface for the import. The shift lead can skip it.
+
+For a release reviewer, try the same migration a minute before a freeze and exactly at the boundary. Then change an irrelevant detail. Good guidance changes the decision only when the evidence changes. A short example can teach that distinction better than a general instruction to be careful.
+
+## Keep the Reason
+
+Explain a surprising constraint once. Knowing why a rule matters helps the model handle a case you haven’t seen yet.
+
+## Make Instructions Easy to Follow
+
+- Describe the result and how the consumer can verify it. Let the model adapt to what it finds.
+- Number steps only when order matters. Put each exception next to the decision it changes.
+- Use the team’s domain language. Name the actor and condition when a vague instruction could cause a mistake.
+- Keep a small example when it teaches judgment, taste or a tricky boundary. A different solution that meets the need can be better than the example.
+
+| Freedom | Use it when | Write |
+| --- | --- | --- |
+| High | Several approaches are valid | A goal in prose |
+| Medium | A preferred pattern exists | A template or format |
+| Low | The operation is fragile or must be consistent | An exact command or script |
+
+## Make the Description the Trigger
+
+The description is all the model sees when deciding whether to load a skill, and every installed description is paid for on every session. Write two parts: one concise third-person sentence summarizing what the skill does, then `Use when the user says` with the quoted phrases people type.
+
+```yaml
+description: 'Writes customer release notes from merged pull requests. Use when the user says ''write the release notes'' or ''what shipped since the last tag''.'
+```
+
+- Give each phrase its own situation; two wordings of one situation add length and no reach.
+- Describe the user's problem rather than a tool's symptom.
+- Add `Not for ...`, naming the sibling skill, only when a skill is stealing a neighbor's requests.
+- Keep the procedure out, because a description that explains the steps lets the model skip loading the body.
+- For a skill only ever called by name, write one line and set `disable-model-invocation: true` where your tool supports it.
+
+An agent is the exception on length: its `Use when` starts with asking for it by name and then lists the phrases of every capability inside it. The validator enforces a ceiling of 1024 characters.
+
+When a description fails, adjust its situations and boundaries rather than pasting the failed query into it. See [Eval Runner](bmad-eval.md#trigger-evals).
+
+## Load Only What a Run Needs
+
+`SKILL.md` is read on every run, while a reference file is read only when its branch is reached, so the metric that matters is how much a single run loads rather than total folder size. Move content that only some routes need into a reference file, and keep an entry whole when every run needs all of it. A complex workflow stays fast at any total size when each branch lives in its own file.
+
+- Split by relevance rather than arbitrary line count, placing branch-only rules in references.
+- Keep references one level deep so one reference never chains into another.
+- Name a reference only at the branch where it is needed, not ahead of time.
+- Make clear which instructions must be read in full and which examples are optional.
+- Make each file stand alone, because the entry prompt can scroll out of context in long chats.
+- Hold every file a model reads to the same leanness standard, templates included.
+
+## Choose Between Prose, Shell Commands, and Scripts
+
+Check what the supported environment already provides. A model exploring a new input may use a temporary helper without needing a permanent one.
+
+| Rung | Use it when | Write |
+| --- | --- | --- |
+| 1. Goal-only prose | Routine file reads, code searches, or running repo tests where the host's native tools or shell work out of the box | State the goal and consumer; do not dictate which tool to call |
+| 2. Inline shell command | Exact flags or output shape prevent drift or wasted turns (`git diff --stat`, `gh pr view --json`, `rg`, `jq`) | Put the exact one-line shell command directly in prose, with zero script maintenance |
+| 3. Bundled Python script | A reproducible transform, safe state change, CI contract or recurring operation at scale that existing tools cannot reliably handle | A standalone PEP 723 script under `scripts/` paired with deterministic tests |
+
+Never bundle thin wrappers around standard CLIs or mechanical regex parsers for work that needs judgment. When a script earns its place, keep judgment in `SKILL.md` and follow these rules:
+
+- Python with a PEP 723 header, so `uv run` provides dependencies and the user installs nothing manually.
+- Invoked as `uv run "{skill-root}/scripts/<name>.py"`, never `python`, `pip`, or a bare `scripts/x.py`.
+- Supports `--help`, prints JSON on stdout when an agent reads the result, and exits non-zero with a clear reason on failure.
+- Uses the Python standard library first, with no network calls unless the docstring explains why.
+- Includes a `unittest` test outside the skill under `tests/` at the repository root (mirroring the skill's path under `skills/`) asserting deterministic script outputs.
+- Hardcodes no model IDs, because users run skills across different models.
+
+## Patterns Worth Using
+
+Use what the user has already provided. Ask about gaps that change the result. A correction matters more than following a planned interview. Before adding a default or step after a retry, check whether the user lost time or the result suffered. Sometimes dropping a constraint fixes the problem.
+
+## Test It Against the Smallest Version
+
+When the benefit is unclear, compare the natural request, a minimal version and the current skill on the same input. Give them the same authoritative facts and permissions.
+
+| What you see | What it means |
+| --- | --- |
+| The small one wins | The extra structure got in the way, so cut it |
+| They tie | Check what saves repeated effort or protects a real dependency. Prefer the simpler version when those benefits survive |
+| The small one is rougher but recovers in a turn or two | Decide whether saving those corrections is worth the extra guidance |
+| The small one stays materially worse | The structure earned its place, for now |
+
+Before retiring a skill, compare saved explanations, predictable handoffs and rare failure handling. Use a baseline or variant run in [Eval Runner](bmad-eval.md) and keep the same policy facts available to both versions.
