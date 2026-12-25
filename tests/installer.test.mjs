@@ -140,7 +140,7 @@ test('symlink targets and upstream symlinks rejected fail-closed', (t) => {
   assert.throws(() => f.run(), /Symlink not supported/);
 });
 
-test('non-interactive CLI refuses implicit selection and supports explicit status', () => {
+test('non-interactive CLI refuses implicit selection and supports explicit status', t => {
   const cli = path.join(ROOT,'bin/rangkai.mjs');
   const fail = spawnSync(process.execPath,[cli],{encoding:'utf8'});
   assert.equal(fail.status,1);
@@ -149,6 +149,14 @@ test('non-interactive CLI refuses implicit selection and supports explicit statu
   const version = spawnSync(process.execPath,[cli,'--help'],{encoding:'utf8'});
   assert.equal(version.status,0);
   assert.match(version.stdout,/Rangkai skills installer/);
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rangkai-cli-status-'));
+  t.after(() => fs.rmSync(cwd, { recursive:true, force:true }));
+  for (const args of [[], ['--dry-run']]) {
+    const status = spawnSync(process.execPath, [cli, 'status', '--scope', 'project', '--agents', 'codex', ...args], { cwd, encoding:'utf8' });
+    assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stdout, /codex: not-installed/);
+    assert.deepEqual(fs.readdirSync(cwd), []);
+  }
 });
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');

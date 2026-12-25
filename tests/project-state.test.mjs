@@ -21,7 +21,10 @@ test('unsettled proposals stay open; explicit confirmation and scoped changes pr
     assert.equal(decisionContext(data,'db','bench-1').effective.value,'Postgres');
     assert.equal(decisionContext(data,'db','bench-2').effective.value,'SQLite');
     data = recordDecision(root,{key:'db',action:'revise',value:'Firestore',reason:'owner change',confirmed:true,expectedRevision:4});
-    assert.equal(decisionContext(data,'db','bench-1').effective.value,'Firestore');
+    assert.equal(decisionContext(data,'db','bench-1').effective.value,'Postgres');
+    assert.equal(decisionContext(data,'db','bench-1').exceptionNeedsReview,true);
+    assert.equal(decisionContext(data,'db','bench-2').effective.value,'Firestore');
+    assert.equal(decisionContext(data,'db','bench-2').exceptionNeedsReview,false);
     assert.equal(data.decisions.length,4);
     assert.throws(() => recordDecision(root,{key:'db',action:'withdraw',reason:'no longer needed',confirmed:true,expectedRevision:4}),/changed/);
     data = recordDecision(root,{key:'db',action:'withdraw',reason:'no longer needed',confirmed:true,expectedRevision:5});
@@ -31,6 +34,35 @@ test('unsettled proposals stay open; explicit confirmation and scoped changes pr
     assert.equal(data.mode,'fresh');
     assert.equal(data.modeHistory.length,2);
     assert.equal(data.decisions.length,5);
+  } finally { rmSync(root,{recursive:true,force:true}); }
+});
+
+test('explicit scoped revision and withdrawal affect only the selected scope, preserving history', () => {
+  const root = mkdtempSync(join(tmpdir(),'rangkai-state-'));
+  try {
+    chooseProjectMode(root,{mode:'existing',confirmed:true,expectedRevision:0});
+    const record = (action, value, scope, expectedRevision, confirmed=true) =>
+      recordDecision(root,{key:'db',action,value,reason:'reviewed decision',scope,expectedRevision,confirmed});
+    record('confirm','SQLite',undefined,1);
+    record('exception','Postgres','bench-1',2);
+    record('exception','MySQL','bench-2',3);
+    const before = readProjectState(root);
+    record('revise','Firestore',undefined,4);
+    assert.throws(() => record('revise','DuckDB','bench-1',4),/changed/);
+    assert.throws(() => record('revise','DuckDB','bench-1',5,false),/confirmation/);
+    assert.throws(() => record('withdraw',undefined,'bench-3',5),/scoped exception/);
+    let data = record('revise','DuckDB','bench-1',5);
+    assert.equal(standingDecision(data,'db').value,'Firestore');
+    assert.equal(decisionContext(data,'db','bench-1').effective.value,'DuckDB');
+    assert.equal(decisionContext(data,'db','bench-1').exceptionNeedsReview,false);
+    assert.equal(decisionContext(data,'db','bench-2').effective.value,'MySQL');
+    assert.equal(decisionContext(data,'db','bench-2').exceptionNeedsReview,true);
+    data = record('withdraw',undefined,'bench-1',6);
+    assert.equal(decisionContext(data,'db','bench-1').exception,null);
+    assert.equal(decisionContext(data,'db','bench-1').effective.value,'Firestore');
+    assert.equal(decisionContext(data,'db','bench-2').effective.value,'MySQL');
+    assert.equal(data.revision,7);
+    assert.deepEqual(data.decisions.slice(0,before.decisions.length),before.decisions);
   } finally { rmSync(root,{recursive:true,force:true}); }
 });
 

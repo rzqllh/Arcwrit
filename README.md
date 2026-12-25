@@ -50,8 +50,10 @@ invoke a specific skill directly:
 The catalog enumerates specific artifacts and originating upstream capabilities.
 A skipped document is not silently required. Confirmed decisions are different
 from proposals; a later contradiction can lead to a standing revision or a
-scoped exception, with history preserved. It is never necessary to pre-decide
-every future scenario.
+scoped exception, with history preserved. A standing revision leaves existing
+scope exceptions effective and flags them for review; each remains until
+explicitly revised or withdrawn in that scope. It is never necessary to
+pre-decide every future scenario.
 
 Repository and document edits are only performed within authorized project scope.
 Optional Python helpers may require Python and specifically documented dependencies;

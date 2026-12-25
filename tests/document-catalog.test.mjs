@@ -113,3 +113,17 @@ test('workflow-only outputs and evidence gates never fabricate reports or struct
   assert.doesNotMatch(text, /Non-Negotiable Rules & Hygiene/);
   await assert.rejects(generateDocument({ ...request, id: 'dev/ticket-breakdown', outputPath: 'tickets.toml', content: 'sample' }), /Only Markdown/);
 });
+
+test('facilitated drafts keep unresolved sections open and cannot claim final status', async t => {
+  const projectRoot = await tempProject(t);
+  const request = { id: 'creative/character', action: 'generate', mode: 'fresh', confirmed: true, projectRoot };
+  const result = await generateDocument({ ...request, outputPath: 'character.md' });
+  const draft = await readFile(result.path, 'utf8');
+  assert.equal((draft.match(/<!-- open -->/g) ?? []).length, 9);
+  assert.doesNotMatch(draft, /## Table of Contents\r?\n<!-- open -->/);
+  await assert.rejects(generateDocument({ ...request, outputPath: 'final.md', content: '---\nstatus: final\n---\n# Character\n## Concept\nSome text\n' }), /draft/i);
+  const supplied = await generateDocument({ ...request, outputPath: 'supplied.md', content: '# Character\n## Concept\nText\n```md\n## Example\n```\n' });
+  const body = await readFile(supplied.path, 'utf8');
+  assert.match(body, /## Concept\n<!-- open -->/);
+  assert.doesNotMatch(body, /## Example\n<!-- open -->/);
+});

@@ -38,4 +38,8 @@ The local reference root is `../../rangkai-resources` relative to this SKILL.md'
 
 ## Local decision record
 
-Use `../../rangkai-resources/lib/project-state.mjs` (relative to the installed skill directory) for explicit durable decisions when useful. Read `readProjectState(projectRoot)` before recording; call `chooseProjectMode(projectRoot, { mode, confirmed, expectedRevision, reason })` and `recordDecision(projectRoot, { key, action, value, reason, scope, confirmed, expectedRevision })` only after the relevant choice. `decisionContext(state, key, scope)` exposes standing decisions, scoped exceptions and proposals. Proposals never become binding automatically. Use revise for a new standing decision, exception only for a concrete scope, and withdraw to retire a decision; do not delete history or write global rules.
+Use `../../rangkai-resources/lib/project-state.mjs` (relative to the installed skill directory) for durable decisions when useful. Read `readProjectState(projectRoot)` before recording; call `chooseProjectMode(projectRoot, { mode, confirmed, expectedRevision, reason })` and `recordDecision(projectRoot, { key, action, value, reason, scope, confirmed, expectedRevision })` only after the relevant choice. Proposals never bind automatically.
+
+- `decisionContext(state, key, scope)` exposes the standing decision, scope exception, effective value, proposals, and `exceptionNeedsReview`.
+- `revise` without a scope changes the standing decision only. Existing exceptions remain effective; `exceptionNeedsReview` means their standing baseline changed, not that the exception expired. Surface that difference when relevant.
+- Use `exception` to confirm a concrete scope; use `revise` with that scope and value to explicitly update or reaffirm it. Use `withdraw` with that scope to clear only that exception; omit scope to withdraw the standing decision. Preserve all history and use the latest revision for each confirmed write.
