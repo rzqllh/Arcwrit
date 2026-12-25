@@ -1,10 +1,10 @@
 ---
 name: rangkai-design
-description: "Design or improve user journeys, UI appearance, responsive interfaces, accessibility and brand; capture requirements for layout, tokens, interactions, copy and states."
+description: "Arcwrit: Design or improve user journeys, UI appearance, responsive interfaces, accessibility and brand; capture requirements for layout, tokens, interactions, copy and states."
 license: MIT
 ---
 
-# rangkai design
+# Arcwrit: design
 
 Start from real user goals and observed product state, not a collection of controls. Map journeys, IA, primary action, interaction/error/empty/loading/offline states, content hierarchy, responsive breakpoints and accessible behavior. Build a consistent system of tokens, layout, typography, components, motion and brand, including realistic content. Use progressive disclosure and evidence-driven visual choices. For design briefs or UX specs offer rangkai-documents selectable templates. Consider Figma or Stitch bridge only if the user wants it and an authorized integration exists; default to local artifacts. Apply full relevant Anti-Slop checks through rangkai-review; for faithful reproduction use rangkai-pixel rather than generic polish. Test real interactions, contrast, focus, keyboard, zoom and narrow viewports; don't trade functionality for visual effects.
 

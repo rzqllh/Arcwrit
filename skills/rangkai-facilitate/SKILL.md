@@ -1,10 +1,10 @@
 ---
 name: rangkai-facilitate
-description: "Run structured collaborative sessions, interviews, custom document workflows, group deliberation, party mode, resume or finalize a facilitated process."
+description: "Arcwrit: Run structured collaborative sessions, interviews, custom document workflows, group deliberation, party mode, resume or finalize a facilitated process."
 license: MIT
 ---
 
-# rangkai facilitate
+# Arcwrit: facilitate
 
 Agree the desired outcome, facilitation style and available participants. Use freeform, step-by-step, fast or headless workflow when appropriate. For a workflow or document: create, update, validate, resume and finalize against current progress and decisions; save open questions separately from settled decisions. Don't lock future questions before they matter. Route ideation/elicitation to rangkai-discovery. For party mode choose named roles and perspectives, run sequentially if no genuine parallel tools exist, or use native subagents only when authorized and useful; identify which advice comes from which role and reconcile disagreements with evidence. Use optional local session memory without importing unrelated private data. Never pretend a role is an external model or person; never share data externally without approval. Offer decision alternatives beyond binary choices.
 

@@ -1,10 +1,10 @@
 ---
 name: rangkai-architecture
-description: "Design system architecture, integration contracts, domain models, technology tradeoffs, security, data and migration strategy or ADRs; work within existing architecture."
+description: "Arcwrit: Design system architecture, integration contracts, domain models, technology tradeoffs, security, data and migration strategy or ADRs; work within existing architecture."
 license: MIT
 ---
 
-# rangkai architecture
+# Arcwrit: architecture
 
 Inventory actual boundaries, dependencies, data ownership, API contracts, deployment constraints, security and failure modes before proposing changes. Use existing capabilities when viable; compare concrete alternatives only for meaningful decisions. Produce contracts, invariants, architecture diagrams, ADRs and API/security/migration plans only when selected using rangkai-documents. Record reasoning, rejected alternatives, assumptions, operational costs and recovery paths. Cross-check requirements and acceptance scenarios with rangkai-change and task coverage with rangkai-tasks. Preserve actual project conventions and use explicit user approval for major scope or irreversible infrastructure changes.
 

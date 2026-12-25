@@ -1,10 +1,10 @@
 ---
 name: rangkai-tasks
-description: "Slice specifications into actionable tickets and tasks, plan dependencies and priorities, refine boards, validate traceability, replan work or sync explicitly approved trackers."
+description: "Arcwrit: Slice specifications into actionable tickets and tasks, plan dependencies and priorities, refine boards, validate traceability, replan work or sync explicitly approved trackers."
 license: MIT
 ---
 
-# rangkai tasks
+# Arcwrit: tasks
 
 Read the current initiative, accepted change/spec and target outcomes. Split value into independently verifiable vertical slices, each with stable ID, requirement/scenario references, acceptance checks, dependencies, priority and status. Preserve hierarchical epic/story/task structure where useful; do not force it onto a tiny change. Detect cycles, duplicate ownership, missing acceptance, invalid transitions and coverage gaps. Facilitate prioritization, refinement, sequencing, blocked/unblocked state and replanning transparently. Keep one local task board as source of truth; prevent consuming work not authorized or losing evidence when reprioritizing. The optional deterministic tickets helper reads, validates, queries and updates DAG/traceability state; inspect its CLI interface before use. External tracker sync requires explicit approval, scope, target and conflict handling; local mode is default. Offer project plans and tickets via rangkai-documents.
 

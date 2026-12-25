@@ -1,12 +1,12 @@
 ---
 name: rangkai-creative
-description: "Optional creative direction for voice, narrative, canon, story development, writing/editing, visual concept, package, critique, rehearsal and studio sessions."
+description: "Arcwrit: Optional creative direction for voice, narrative, canon, story development, writing/editing, visual concept, package, critique, rehearsal and studio sessions."
 license: MIT
 ---
 
-# rangkai creative
+# Arcwrit: creative
 
-Activate only when requested or relevant. Establish audience, intent, medium, voice and existing canon. Support CREATE, UPDATE, VALIDATE, BRAINDUMP, WEAVE, VOICE, DESLOP, PACKAGE, CRITIQUE, VISUAL, REHEARSE, RETRO, INTAKE, STUDIO, BRAINSTORM, FORGE, RESEARCH and REVIEW. Preserve local voice bible, character/context canon, narrative continuity, source and permission boundaries. Use entire native creative methods tables when selecting techniques; do not flatten to one generic writing process. Use optional creative lint helper after inspection and preflight. Route shared research/brainstorm/party/review/document selection to their respective Rangkai owners. Work from user-owned or authorized inputs, preserve revisions, critique with concrete evidence, and never assert visual/creative outputs were made if tools unavailable.
+Activate only when requested or relevant. Establish audience, intent, medium, voice and existing canon. Support CREATE, UPDATE, VALIDATE, BRAINDUMP, WEAVE, VOICE, DESLOP, PACKAGE, CRITIQUE, VISUAL, REHEARSE, RETRO, INTAKE, STUDIO, BRAINSTORM, FORGE, RESEARCH and REVIEW. Preserve local voice bible, character/context canon, narrative continuity, source and permission boundaries. Use entire native creative methods tables when selecting techniques; do not flatten to one generic writing process. Use optional creative lint helper after inspection and preflight. Route shared research/brainstorm/party/review/document selection to their corresponding Arcwrit skill IDs. Work from user-owned or authorized inputs, preserve revisions, critique with concrete evidence, and never assert visual/creative outputs were made if tools unavailable.
 
 ## Shared operating contract
 

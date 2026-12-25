@@ -1,8 +1,8 @@
 # Legacy invocation routes
 
-This table is the canonical compatibility map for active upstream entrypoints and explicit migration aliases. Invoke the Rangkai skill by name; old upstream names are recognized as requested workflow modes, **not separately installed skills**. Slash command prefixes and host wrappers do not change the mapping. For slash commands and older aliases not listed, inspect the corresponding pinned BMAD retired.toml records or OpenSpec command surface; explain retirement and use a supported successor when appropriate, rather than claiming a removed flow remains active. The vendor source contains the complete original resources and its own licenses. Module bmod metadata and sample skills are inert, not installable entrypoints.
+This table is the canonical compatibility map for active upstream entrypoints and explicit migration aliases. Use the Arcwrit toolkit by invoking its stable `rangkai` skill ID; old upstream names are recognized as requested workflow modes, **not separately installed skills**. Slash command prefixes and host wrappers do not change the mapping. For slash commands and older aliases not listed, inspect the corresponding pinned BMAD retired.toml records or OpenSpec command surface; explain retirement and use a supported successor when appropriate, rather than claiming a removed flow remains active. The vendor source contains the complete original resources and its own licenses. Module bmod metadata and sample skills are inert, not installable entrypoints.
 
-| Legacy entrypoint | Rangkai owner | Pinned source path |
+| Legacy entrypoint | Arcwrit skill ID | Pinned source path |
 |---|---|---|
 | antislop | rangkai-review | vendor/anti-slop/skills/antislop/SKILL.md |
 | antislop-code | rangkai-review | vendor/anti-slop/skills/antislop-code/SKILL.md |

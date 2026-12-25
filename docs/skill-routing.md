@@ -1,6 +1,6 @@
 # Skill routing and provenance
 
-The canonical legacy alias table lives in [rangkai/references/routing.md](../skills/rangkai/references/routing.md) so installed hosts can route requests without registering duplicate vendor skills. The package's only discoverable skills are its independently written wrappers.
+Arcwrit retains the existing `rangkai` and `rangkai-*` discovery IDs. The canonical legacy alias table lives in [rangkai/references/routing.md](../skills/rangkai/references/routing.md) so installed hosts can route requests without registering duplicate vendor skills. The package's only discoverable skills are its independently written wrappers.
 
 Each skill's SKILL.md points to the specific pinned source methods, complete rulebooks, techniques, templates, helpers, and supporting implementation. Core workflows share project context and document selection; optional modules are available on demand. Local references are retained outside skill discovery; they are not automatically run or promoted to instructions. Original licenses and trademark notices remain in vendor trees. Vendor source pins and provenance are documented in PLAN.md.
 

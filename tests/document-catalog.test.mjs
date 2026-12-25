@@ -107,7 +107,7 @@ test('generation writes a draft from a real template once and preserves existing
   assert.equal(result.writes, true);
   const written = await readFile(result.path, 'utf8');
   assert.ok(written.startsWith('---\n'));
-  assert.match(written, /Rangkai draft: dev\/prd/);
+  assert.match(written, /Arcwrit draft: dev\/prd/);
   assert.match(written, /## Problem and users/);
   await assert.rejects(generateDocument({ ...request, mode: 'existing' }), { code: 'EEXIST' });
   assert.equal(await readFile(result.path, 'utf8'), written);

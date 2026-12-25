@@ -1,10 +1,10 @@
 ---
 name: rangkai-change
-description: "Create, propose, continue, fast-forward or update a behavior change; reconcile PRD, specification, proposal, requirements and acceptance criteria before implementation."
+description: "Arcwrit: Create, propose, continue, fast-forward or update a behavior change; reconcile PRD, specification, proposal, requirements and acceptance criteria before implementation."
 license: MIT
 ---
 
-# rangkai change
+# Arcwrit: change
 
 Inspect canonical specifications, existing changes, relevant code and user goals. Create or select a named change with stable identity; ask only when selection is ambiguous. Offer artifact selections through rangkai-documents; respect explicit Skip, but explain missing evidence required for safe implementation. Use the selected schema and its dependency DAG: proposal clarifies why and scope, behavior specification states observable requirements and testable scenarios, design documents the approach, tasks map to acceptance criteria. Support proposal-only, stepwise continuation, fast-forward all ready artifacts, and revision of existing changes; never pretend file existence proves readiness. Encode requirements using ADDED, MODIFIED, REMOVED and RENAMED deltas against current canonical behavior, preserving scenario details and rejecting ambiguous identifiers/collisions. Record explicit omissions including skip_specs, artifact dependency status, blockers, x-* metadata and approved scope changes. Validate schema/template definitions, bounded outputs and dependencies; honor project config and custom schemas. For PRD, prototype or launch planning offer selectable artifact templates. Don't apply implementation until scope is authorized; hand design to rangkai-architecture/design, task slicing to rangkai-tasks, implementation to rangkai-dev and verification to rangkai-review.
 

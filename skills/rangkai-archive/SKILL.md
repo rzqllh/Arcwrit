@@ -1,10 +1,10 @@
 ---
 name: rangkai-archive
-description: "Synchronize accepted behavior deltas into canonical specifications, archive verified or intentionally abandoned changes, or bulk archive with conflict and rollback safeguards."
+description: "Arcwrit: Synchronize accepted behavior deltas into canonical specifications, archive verified or intentionally abandoned changes, or bulk archive with conflict and rollback safeguards."
 license: MIT
 ---
 
-# rangkai archive
+# Arcwrit: archive
 
 Resolve change IDs and planning roots; preview pending deltas and verify target canonical requirements. Sync can run independently from archive and must preserve all scenarios, headers and unchanged requirements. Detect ambiguous IDs, rename collisions, incompatible simultaneous changes, scenario loss and unsafe paths. Use deterministic checks and transaction/rollback on failure. For bulk archive, inspect every change, compute conflicts and order dependencies; obtain direction on ambiguity rather than picking silently. Before archive require task/verification status and disclosure of missing evidence; archive intentional incomplete/abandoned work only with explicit status and reason, never as delivered. Honor skip_specs only as an explicit recorded decision. Use dated archive paths, preserve artifacts/metadata, verify post-state and avoid overwriting existing archives. Run only approved lifecycle hooks, in appropriate named order before/after operations, inspect custom actions rather than executing arbitrary commands.
 

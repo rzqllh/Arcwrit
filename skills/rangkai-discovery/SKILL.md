@@ -1,10 +1,10 @@
 ---
 name: rangkai-discovery
-description: "Clarify goals and discover requirements, explore a codebase or idea, facilitated brainstorming, challenge assumptions, pressure-test ideas, and narrow options without prematurely implementing."
+description: "Arcwrit: Clarify goals and discover requirements, explore a codebase or idea, facilitated brainstorming, challenge assumptions, pressure-test ideas, and narrow options without prematurely implementing."
 license: MIT
 ---
 
-# rangkai discovery
+# Arcwrit: discovery
 
 Separate exploration from implementation. Map concrete problems, audiences, outcomes, constraints, evidence and uncertainties. Inspect existing files before asking what can be learned directly; present material branches and one user decision at a time, with a recommendation and trade-offs. Use brainstorming in facilitator, partner or autonomous mode as requested; choose techniques from the entire upstream catalog, save ideas and resumable state, cluster and select next steps without losing the unselected branches. Use targeted elicitation or a full adversarial review; choose direct challenge or simulated scenes as useful. Forge ideas through branching tests, identify the weakest assumption and record hardened, killed or clarified outcomes. Explore technical possibilities and diagrams without changing code. Hand research to rangkai-research and selectable briefs/context documents to rangkai-documents. Record explicit decisions with rangkai-context.
 

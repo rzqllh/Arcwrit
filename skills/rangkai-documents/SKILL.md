@@ -1,9 +1,9 @@
 ---
 name: rangkai-documents
-description: Generate, compare, select, skip, resume or audit project documents, product requirements, architecture, UX/design, specifications, task breakdowns, business/creative deliverables or skill templates. Choose only artifacts needed after discussing alternatives and trade-offs; support fresh or existing projects without assuming decisions or overwriting files.
+description: "Arcwrit: Generate, compare, select, skip, resume or audit project documents, product requirements, architecture, UX/design, specifications, task breakdowns, business/creative deliverables or skill templates. Choose only artifacts needed after discussing alternatives and trade-offs; support fresh or existing projects without assuming decisions or overwriting files."
 ---
 
-# Project documents and evidence
+# Arcwrit: Project documents and evidence
 
 Locate the installed `rangkai-resources` beside the skills directory (or the verified configured resource path). In a source checkout use the package directory. Read `lib/catalog.json` there, and use `lib/document-catalog.mjs` for deterministic listing, source lookup, selection, draft generation and structural auditing. The catalog is authoritative for artifact IDs, aliases, actual upstream resources, module categories, runtime hints and provenance. Do not activate nested vendor SKILL files independently; they are references, not additional registered skills.
 

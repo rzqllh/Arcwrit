@@ -1,10 +1,10 @@
 ---
 name: rangkai-context
-description: "Establish, adopt, refresh or audit project context and rules, record or revise decisions, customize workflows/schema/presets, manage multiple planning stores and worksets, and split large documentation without loss."
+description: "Arcwrit: Establish, adopt, refresh or audit project context and rules, record or revise decisions, customize workflows/schema/presets, manage multiple planning stores and worksets, and split large documentation without loss."
 license: MIT
 ---
 
-# rangkai context
+# Arcwrit: context
 
 Inspect real project context, conventions, structure, existing guidance and initiative/store associations. Support setup/adopt/refresh/record/audit of local agent instructions and context, preserving owner content. Record confirmed decisions only when explicitly agreed; list assumptions with a check and unresolved choices separately, leaving future questions open until concrete cases. If a later instruction materially conflicts with a standing decision, present the previous choice, new choice, impact, other viable alternatives and recommendation; ask whether to revise standing policy (possibly only in part) or make a one-time exception. Track decision history/scope, do not silently overwrite.
 Configure optional project/global profiles, custom schemas/templates, artifact DAGs, pinned local/Git presets and explicit update; use layered team/personal/cross-skill/template overrides with deterministic precedence and validation. Manage multiple planning stores: repo-local, external-only or optional; select an explicit/default root without ambiguous fallback, register/unregister/bind/unbind, distinguish shared vs dedicated checkout, preserve read-only cross-store references and worksets, inspect health/doctor/context/workspace export. Never modify unrelated repositories or account-level settings. Define ordered named lifecycle checkpoints and review custom actions before execution; no arbitrary external command by default. Provide state/list/show/status/diagnosis where appropriate. For large docs use source-preserving split (>50KB when appropriate), index/reference links and validate complete reconstructability against original.

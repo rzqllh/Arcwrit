@@ -1,10 +1,10 @@
 ---
 name: rangkai-founder
-description: "Optional founder advisory workflows for company planning, market validation, numbers, pipeline, customer conversations, outreach drafts, terms, data room, check-ins, panels and rehearsal."
+description: "Arcwrit: Optional founder advisory workflows for company planning, market validation, numbers, pipeline, customer conversations, outreach drafts, terms, data room, check-ins, panels and rehearsal."
 license: MIT
 ---
 
-# rangkai founder
+# Arcwrit: founder
 
 Activate only when requested or clearly relevant. Inspect existing company context and preserve evidence, decisions, customer/pipeline state and sensitive information. Support CREATE, UPDATE, VALIDATE, DECIDE, NUMBERS, CUSTOMERS, PIPELINE, MEETING, OUTREACH, TERMS, DATAROOM, CHECKIN, INTAKE, REHEARSE, PANEL, FORGE, RESEARCH and BRAINSTORM. For numeric models distinguish assumptions, units and actual financial results; optional founder_numbers helper for deterministic formulas after local preflight. Use rangkai-discovery, research, facilitate, documents and review for shared capabilities; do not instantiate a second workflow engine. Draft external outreach or terms and request approval before sending, sharing or commitments. Never transact funds or claim financial/legal validation solely from a template.
 

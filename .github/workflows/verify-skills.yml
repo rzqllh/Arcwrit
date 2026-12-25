@@ -1,4 +1,4 @@
-name: Verify Rangkai
+name: Verify Arcwrit
 
 'on':
   pull_request:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rangkai-verify-${{ github.ref }}
+  group: arcwrit-verify-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,9 +29,9 @@ jobs:
       - name: Install test prerequisites
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          python3 -m venv "$RUNNER_TEMP/rangkai-venv"
-          "$RUNNER_TEMP/rangkai-venv/bin/python" -m pip install --only-binary=:all: PyYAML==6.0.3 numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 playwright==1.62.0
-          echo "$RUNNER_TEMP/rangkai-venv/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/arcwrit-venv"
+          "$RUNNER_TEMP/arcwrit-venv/bin/python" -m pip install --only-binary=:all: PyYAML==6.0.3 numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 playwright==1.62.0
+          echo "$RUNNER_TEMP/arcwrit-venv/bin" >> "$GITHUB_PATH"
       - name: Verify actual upstream runtimes and installer
         shell: bash
         run: |
@@ -40,7 +40,7 @@ jobs:
       - name: Verify native Anti-Slop browser capture
         run: |
           python -m playwright install --with-deps chromium
-          printf '%s' '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;box-sizing:border-box}h1{font-size:1.5rem}</style><h1>Rangkai fixture</h1><p>Local responsive sample</p>' > "$RUNNER_TEMP/fixture.html"
+          printf '%s' '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;box-sizing:border-box}h1{font-size:1.5rem}</style><h1>Arcwrit fixture</h1><p>Local responsive sample</p>' > "$RUNNER_TEMP/fixture.html"
           python vendor/anti-slop/skills/antislop-pixel/scripts/render.py "$RUNNER_TEMP/fixture.html" "$RUNNER_TEMP/fixture.png" --width 390 --height 844 --strict
       - name: Check installable package content
         run: |
@@ -49,8 +49,22 @@ jobs:
             import fs from "node:fs";
             const [{files}]=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/package.json"));
             const paths=new Set(files.map(f=>f.path));
-            for (const required of ["bin/rangkai.mjs","lib/catalog.json","skills/rangkai/SKILL.md","vendor/openspec/runtime-dependencies.tar.gz","vendor/openspec/runtime-dependencies.sha256.json","THIRD_PARTY_NOTICES.md"]) {
+            for (const required of ["bin/arcwrit.mjs","bin/rangkai.mjs","lib/catalog.json","skills/rangkai/SKILL.md","vendor/openspec/runtime-dependencies.tar.gz","vendor/openspec/runtime-dependencies.sha256.json","THIRD_PARTY_NOTICES.md"]) {
               if (!paths.has(required)) throw new Error("Missing packaged file: "+required);
             }
             if (!files.some(f=>f.path.startsWith("vendor/openspec/dist/cli/"))) throw new Error("Missing OpenSpec CLI runtime");
           '
+
+      - name: Verify packaged canonical and compatibility commands
+        shell: bash
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/pack.json"
+          package="$RUNNER_TEMP/$(node -p 'require(process.env.RUNNER_TEMP + "/pack.json")[0].filename')"
+          mkdir -p "$RUNNER_TEMP/arcwrit-install-fixture"
+          cd "$RUNNER_TEMP/arcwrit-install-fixture"
+          npx --offline --yes --package="$package" arcwrit install --scope project --agents codex
+          test -f .agents/skills/rangkai/SKILL.md
+          test ! -e .agents/skills/arcwrit
+          npx --offline --yes --package="$package" rangkai status --scope project --agents codex | grep -F 'installed (v0.1.1)'
+          npx --offline --yes --package="$package" rangkai remove --scope project --agents codex
+          test ! -e .agents/rangkai-resources

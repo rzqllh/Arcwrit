@@ -1,11 +1,12 @@
 {
-  "name": "rangkai-skills",
-  "version": "0.1.0",
+  "name": "arcwrit",
+  "version": "0.1.1",
   "private": true,
-  "description": "Independent installable development skills with selectable documentation workflows.",
+  "description": "Arcwrit: independent development skills with selectable documentation workflows.",
   "type": "module",
   "bin": {
-    "rangkai": "./bin/rangkai.mjs"
+    "arcwrit": "./bin/arcwrit.mjs",
+    "rangkai": "./bin/arcwrit.mjs"
   },
   "engines": {
     "node": ">=22.20.0"
