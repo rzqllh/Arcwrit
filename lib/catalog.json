@@ -1,0 +1,4801 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "dev",
+      "title": "Product, engineering, design and delivery",
+      "optional": false
+    },
+    {
+      "id": "founder",
+      "title": "Founder and business planning",
+      "optional": true
+    },
+    {
+      "id": "creative",
+      "title": "Creative and communication",
+      "optional": true
+    },
+    {
+      "id": "toolsmith",
+      "title": "Skill and workflow authoring",
+      "optional": true
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "creative/character",
+      "category": "creative",
+      "title": "Character",
+      "aliases": [
+        "character"
+      ],
+      "description": "A fictional character for a story, game or campaign, with a one-page sheet.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-character.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-character.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/design-thinking",
+      "category": "creative",
+      "title": "Design Thinking",
+      "aliases": [
+        "design-thinking"
+      ],
+      "description": "Human-centered 1:1 design exploration for services, physical products, workshops, rituals, and experiences.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-design-thinking.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-design-thinking.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/innovation-play",
+      "category": "creative",
+      "title": "Innovation Play",
+      "aliases": [
+        "innovation-play"
+      ],
+      "description": "Non-startup strategic reframing across Blue Ocean value curves, unbundling, ecosystems, and multi-horizon plays.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-innovation-play.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-innovation-play.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/presentation",
+      "category": "creative",
+      "title": "Presentation",
+      "aliases": [
+        "presentation"
+      ],
+      "description": "A narrative and visual slide deck given by a speaker, built around clarity and visual escalation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-presentation.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-presentation.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/problem-solve",
+      "category": "creative",
+      "title": "Problem Solve",
+      "aliases": [
+        "problem-solve"
+      ],
+      "description": "Root-cause diagnosis and contradiction-breaking solutions for hard non-code or cross-domain problems.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-problem-solve.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-problem-solve.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/story",
+      "category": "creative",
+      "title": "Story",
+      "aliases": [
+        "story"
+      ],
+      "description": "A narrative, brand origin, documentary arc, case study, or transformation story.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-story.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-story.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/talk-script",
+      "category": "creative",
+      "title": "Talk Script",
+      "aliases": [
+        "talk-script"
+      ],
+      "description": "A spoken script for a keynote, conference talk, podcast, or video explainer calibrated to real voice and timing.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-talk-script.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-talk-script.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "creative/world",
+      "category": "creative",
+      "title": "World",
+      "aliases": [
+        "world"
+      ],
+      "description": "A setting, magic or tech ruleset, factions, tensions, and aesthetic canon for fiction, games, or brand worlds.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/template-world.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-creative-agent-director"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/guidance-creative.md",
+      "rubric": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/rubric-world.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/accelerator-application",
+      "category": "founder",
+      "title": "Accelerator Application",
+      "aliases": [
+        "accelerator-application"
+      ],
+      "description": "An application to an accelerator such as YC, Techstars or Antler, in its own questions.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-accelerator-application.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-accelerator-application.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/board-pack",
+      "category": "founder",
+      "title": "Board Pack",
+      "aliases": [
+        "board-pack"
+      ],
+      "description": "The pre-read sent before a board meeting: decisions needed, metrics, plan, risks, cash.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-board-pack.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-investor-update.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/cofounder-agreement",
+      "category": "founder",
+      "title": "Cofounder Agreement",
+      "aliases": [
+        "cofounder-agreement"
+      ],
+      "description": "Co-founders agree roles, decisions, equity and leaving before a lawyer drafts.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-cofounder-agreement.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-cofounder-agreement.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/customer-interview-script",
+      "category": "founder",
+      "title": "Customer Interview Script",
+      "aliases": [
+        "customer-interview-script"
+      ],
+      "description": "A customer interview guide built on past behaviour, not opinions about the future.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-customer-interview-script.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-customer-interview-script.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/first-hire",
+      "category": "founder",
+      "title": "First Hire",
+      "aliases": [
+        "first-hire"
+      ],
+      "description": "Deciding whether to hire now, and the scorecard, cost and test for the role.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-first-hire.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/fundraising-plan",
+      "category": "founder",
+      "title": "Fundraising Plan",
+      "aliases": [
+        "fundraising-plan"
+      ],
+      "description": "Planning a raise: amount, milestones, instrument, investors, timeline, stop date.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-fundraising-plan.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/ideal-customer",
+      "category": "founder",
+      "title": "Ideal Customer",
+      "aliases": [
+        "ideal-customer"
+      ],
+      "description": "The first narrow group of customers to win, why them, and how to reach them.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-ideal-customer.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/investor-update",
+      "category": "founder",
+      "title": "Investor Update",
+      "aliases": [
+        "investor-update"
+      ],
+      "description": "The monthly or quarterly update to investors and advisors: numbers, news, asks.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-investor-update.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-investor-update.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/launch-plan",
+      "category": "founder",
+      "title": "Launch Plan",
+      "aliases": [
+        "launch-plan"
+      ],
+      "description": "Taking a product to market: customer, message, channels, launch weeks and target.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-launch-plan.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/lean-canvas",
+      "category": "founder",
+      "title": "Lean Canvas",
+      "aliases": [
+        "lean-canvas"
+      ],
+      "description": "The whole business model on one page, with its riskiest assumption named.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-lean-canvas.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/ninety-day-plan",
+      "category": "founder",
+      "title": "Ninety Day Plan",
+      "aliases": [
+        "ninety-day-plan"
+      ],
+      "description": "The next ninety days: two or three goals, a metric each, owners and check-in dates.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-ninety-day-plan.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/pitch-deck",
+      "category": "founder",
+      "title": "Pitch Deck",
+      "aliases": [
+        "pitch-deck"
+      ],
+      "description": "A talk or pitch with a story and slides, given by a presenter.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-pitch-deck.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/positioning",
+      "category": "founder",
+      "title": "Positioning",
+      "aliases": [
+        "positioning"
+      ],
+      "description": "Positioning and the one-liner: alternatives, unique value, best-fit customer, category.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-positioning.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-positioning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/pricing",
+      "category": "founder",
+      "title": "Pricing",
+      "aliases": [
+        "pricing"
+      ],
+      "description": "How the product is priced: value metric, packages, evidence and how it is tested.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-pricing.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/proposal",
+      "category": "founder",
+      "title": "Proposal",
+      "aliases": [
+        "proposal"
+      ],
+      "description": "Asking someone for money, time or approval, such as a grant or bid.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-proposal.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-proposal.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/startup-diagnostic",
+      "category": "founder",
+      "title": "Startup Diagnostic",
+      "aliases": [
+        "startup-diagnostic"
+      ],
+      "description": "Hard questions on whether an idea has real demand, ending in one dated assignment.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-startup-diagnostic.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-startup-diagnostic.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "founder/validation-experiment",
+      "category": "founder",
+      "title": "Validation Experiment",
+      "aliases": [
+        "validation-experiment"
+      ],
+      "description": "A founder's test of whether people will pay or act, with the pass mark set first.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/template-validation-experiment.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-founder-agent-advisor"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/guidance-planning.md",
+      "rubric": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/agent-readiness",
+      "category": "dev",
+      "title": "Agent Readiness",
+      "aliases": [
+        "agent-readiness"
+      ],
+      "description": "Diagnose a codebase for agentic delivery friction, doc/comment noise, and pattern drift.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-agent-readiness.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-agent-readiness.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/api-design",
+      "category": "dev",
+      "title": "Api Design",
+      "aliases": [
+        "api-design"
+      ],
+      "description": "Public API, webhook, or partner integration contract with versioning and error rules.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-api-design.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/arch-enterprise",
+      "category": "dev",
+      "title": "Enterprise Architecture Spine",
+      "aliases": [
+        "arch-enterprise"
+      ],
+      "description": "Enterprise architecture spine: shared platform, cross-initiative seams and sovereignty.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-arch-enterprise.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/arch-epic",
+      "category": "dev",
+      "title": "Epic Technical Design",
+      "aliases": [
+        "arch-epic"
+      ],
+      "description": "Epic tech design against live code: story contracts, schemas, migrations and state flows.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-arch-epic.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/arch-spine",
+      "category": "dev",
+      "title": "Architecture Spine",
+      "aliases": [
+        "arch-spine"
+      ],
+      "description": "Initiative architecture spine: stack, service seams, AD-n invariants and contract index.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-arch-spine.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/brand-identity",
+      "category": "dev",
+      "title": "Brand Identity",
+      "aliases": [
+        "brand-identity"
+      ],
+      "description": "Reusable corporate branding package: logos, DESIGN.md tokens, BRAND.md rules, and interactive brand book.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-brand-identity.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "DESIGN.md",
+        "BRAND.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/brd",
+      "category": "dev",
+      "title": "Business Requirements Document (BRD)",
+      "aliases": [
+        "brd"
+      ],
+      "description": "What the business requires and signs for across a program or initiative a separate party builds.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-brd.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/brief",
+      "category": "dev",
+      "title": "Product Brief",
+      "aliases": [
+        "brief"
+      ],
+      "description": "Concise 1–2 page product brief — a leaner alternative to a full PRD.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-brief.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/business-case",
+      "category": "dev",
+      "title": "Business Case",
+      "aliases": [
+        "business-case"
+      ],
+      "description": "Funding approval for an initiative: cost, expected return, go or no-go.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-business-case.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/charter",
+      "category": "dev",
+      "title": "Charter",
+      "aliases": [
+        "charter"
+      ],
+      "description": "A program's mandate, benefits, scope and governance across its initiatives.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-charter.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst",
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/decision-record",
+      "category": "dev",
+      "title": "Decision Record",
+      "aliases": [
+        "decision-record"
+      ],
+      "description": "Recording any decision: context, options, choice and consequences.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-decision-record.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/design-direction",
+      "category": "dev",
+      "title": "Design Direction",
+      "aliases": [
+        "design-direction"
+      ],
+      "description": "Visual direction workshop: dissect comps and screenshots, set taste dials, explore themes, or bridge Stitch/Claude Design/Figma.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-design-direction.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "DESIGN.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/experiment",
+      "category": "dev",
+      "title": "Experiment",
+      "aliases": [
+        "experiment"
+      ],
+      "description": "A measured test of one hypothesis, its thresholds set before it runs.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-experiment.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst",
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/launch",
+      "category": "dev",
+      "title": "Launch",
+      "aliases": [
+        "launch"
+      ],
+      "description": "Coordinating the release of an initiative's built work across teams.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-launch.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/migration-plan",
+      "category": "dev",
+      "title": "Migration Plan",
+      "aliases": [
+        "migration-plan"
+      ],
+      "description": "Safety-first data, platform, or API migration plan with parity proof and rollback gates.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-migration-plan.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/narrative",
+      "category": "dev",
+      "title": "Narrative",
+      "aliases": [
+        "narrative"
+      ],
+      "description": "A written argument for leadership to decide a program's strategy or annual plan.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-narrative.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/opportunity",
+      "category": "dev",
+      "title": "Opportunity",
+      "aliases": [
+        "opportunity"
+      ],
+      "description": "Whether a problem is worth an initiative, before any solution.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-opportunity.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/pitch",
+      "category": "dev",
+      "title": "Pitch",
+      "aliases": [
+        "pitch"
+      ],
+      "description": "A shaped, time-boxed initiative or epic proposal for teams that bet fixed cycles.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-pitch.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/postmortem",
+      "category": "dev",
+      "title": "Postmortem",
+      "aliases": [
+        "postmortem"
+      ],
+      "description": "Causes and actions after something went wrong, written blamelessly.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-postmortem.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/prd-epic",
+      "category": "dev",
+      "title": "Epic PRD",
+      "aliases": [
+        "prd-epic"
+      ],
+      "description": "One capability's requirements, with or without a parent PRD: journeys, EARS requirements, rules, measures.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-prd-epic.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/prd-program",
+      "category": "dev",
+      "title": "Program PRD",
+      "aliases": [
+        "prd-program"
+      ],
+      "description": "Outcomes, guardrails, rollout strategy and initiative map for a program.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-prd-program.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/prd",
+      "category": "dev",
+      "title": "Initiative PRD",
+      "aliases": [
+        "prd"
+      ],
+      "description": "Outcomes, guardrails and the epic map for work with several capabilities.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-prd.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/prfaq",
+      "category": "dev",
+      "title": "PRFAQ (Working Backwards)",
+      "aliases": [
+        "prfaq"
+      ],
+      "description": "Testing whether a product concept survives scrutiny, working backwards from its press release.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-prfaq.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-prfaq.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/production-readiness",
+      "category": "dev",
+      "title": "Production Readiness",
+      "aliases": [
+        "production-readiness"
+      ],
+      "description": "Pre-launch production readiness review: SLOs, failure modes, capacity, recovery and verdict.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-production-readiness.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/prototype-plan",
+      "category": "dev",
+      "title": "Prototype Plan",
+      "aliases": [
+        "prototype-plan"
+      ],
+      "description": "A quick build to test an idea, some options or a look and feel; the first offer for a hobby project.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-prototype-plan.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/security-review",
+      "category": "dev",
+      "title": "Security Review",
+      "aliases": [
+        "security-review"
+      ],
+      "description": "Reviewing a system against a standard such as the OWASP Top 10 or STRIDE.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-security-review.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/solution-design",
+      "category": "dev",
+      "title": "Solution Design",
+      "aliases": [
+        "solution-design"
+      ],
+      "description": "Human-facing technical RFC and proposal for ARB, partner team, or client sign-off.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-solution-design.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-architecture.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/srs",
+      "category": "dev",
+      "title": "Software Requirements Specification (SRS)",
+      "aliases": [
+        "srs"
+      ],
+      "description": "An initiative's traceable, verifiable requirements for regulated or contracted work.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-srs.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-pm"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/tech-evaluation",
+      "category": "dev",
+      "title": "Tech Evaluation",
+      "aliases": [
+        "tech-evaluation"
+      ],
+      "description": "Weighted build-vs-buy, vendor, or stack bake-off with TCO and lock-in analysis.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-tech-evaluation.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-architect"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-planning.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/trigger-map",
+      "category": "dev",
+      "title": "Trigger Map",
+      "aliases": [
+        "trigger-map"
+      ],
+      "description": "User-psychology trigger map: business goals, prioritized target groups, positive desires, and negative fears.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-trigger-map.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer",
+        "bmad-agent-analyst"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/ux-audit",
+      "category": "dev",
+      "title": "UX Audit",
+      "aliases": [
+        "ux-audit"
+      ],
+      "description": "Audit existing UI, prototype, or frontend code: hierarchy, anti-slop craft, states, accessibility, and fix plan.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-ux-audit.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux-audit.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/ux-epic",
+      "category": "dev",
+      "title": "Epic UX Design",
+      "aliases": [
+        "ux-epic"
+      ],
+      "description": "Epic UX design: inherits system DESIGN.md; defines epic screens, flows, states, microcopy, and mockups.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-ux-epic.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "EXPERIENCE.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/ux-quick",
+      "category": "dev",
+      "title": "Quick UX Spec",
+      "aliases": [
+        "ux-quick"
+      ],
+      "description": "Lightweight single-flow UX spec: compact EXPERIENCE.md, states, and interactive mockup or wireframe.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-ux-quick.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "EXPERIENCE.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/ux-system",
+      "category": "dev",
+      "title": "System UX Design",
+      "aliases": [
+        "ux-system"
+      ],
+      "description": "Initiative UX system: DESIGN.md visual tokens and EXPERIENCE.md shared IA, components, and accessibility.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-ux-system.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "DESIGN.md",
+        "EXPERIENCE.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/website-design",
+      "category": "dev",
+      "title": "Website Design",
+      "aliases": [
+        "website-design"
+      ],
+      "description": "Marketing site, landing page, docs, or portfolio UX: narrative flow, pages, conversion, and responsive system.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmod-method/doc-templates/template-website-design.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "facilitated",
+      "status": "draft",
+      "sourceAgents": [
+        "bmad-agent-ux-designer"
+      ],
+      "companions": [
+        "DESIGN.md",
+        "EXPERIENCE.md"
+      ],
+      "guidance": "vendor/bmad/skills/method/bmod-method/doc-templates/guidance-method.md",
+      "rubric": "vendor/bmad/skills/method/bmod-method/doc-templates/rubric-ux.md",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      }
+    },
+    {
+      "id": "dev/recon-report",
+      "category": "dev",
+      "title": "Research and Evidence Report",
+      "aliases": [
+        "recon-report",
+        "research-report"
+      ],
+      "description": "Approved question plan with pinned evidence, digests and a claim ledger.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-deep-recon/assets/report.template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-deep-recon/scripts/recon_kit.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/sharded-note",
+      "category": "dev",
+      "title": "Source-preserving sharded note",
+      "aliases": [
+        "sharded-note"
+      ],
+      "description": "Long document index with linked source shards.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-shard-pro/assets/sharded-note.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-shard-pro/scripts/shard_tool.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/bug-ticket",
+      "category": "dev",
+      "title": "Bug Ticket",
+      "aliases": [
+        "bug-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/bug-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/epic-ticket",
+      "category": "dev",
+      "title": "Epic Ticket",
+      "aliases": [
+        "epic-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/epic-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/initiative-ticket",
+      "category": "dev",
+      "title": "Initiative Ticket",
+      "aliases": [
+        "initiative-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/initiative-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/spike-ticket",
+      "category": "dev",
+      "title": "Spike Ticket",
+      "aliases": [
+        "spike-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/spike-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/story-ticket",
+      "category": "dev",
+      "title": "Story Ticket",
+      "aliases": [
+        "story-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/story-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/ticket-ticket",
+      "category": "dev",
+      "title": "Ticket Ticket",
+      "aliases": [
+        "ticket-ticket"
+      ],
+      "description": "Ticket contract with provenance, acceptance evidence, constraints and readiness; draft until approved.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/ticket-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": true
+    },
+    {
+      "id": "dev/ticket-breakdown",
+      "category": "dev",
+      "title": "Ticket Dependency Breakdown",
+      "aliases": [
+        "tickets.toml",
+        "ticket-breakdown"
+      ],
+      "description": "Task dependency structure, IDs, and traceability generated by the ticket workflow.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-po/assets/tickets-template.toml",
+        "kind": "workflow"
+      },
+      "format": "toml",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/review-log",
+      "category": "dev",
+      "title": "Guided Review Log",
+      "aliases": [
+        "review-log"
+      ],
+      "description": "Append-only review findings, decisions and citations rendered by walkthrough.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-walkthrough/templates/log-template.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/document-template",
+      "category": "toolsmith",
+      "title": "Custom Document Template",
+      "aliases": [
+        "document-template"
+      ],
+      "description": "Guided template and rubric for a recurring document type.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-facilitate/assets/template-document-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/document-rubric",
+      "category": "toolsmith",
+      "title": "Custom Document Rubric",
+      "aliases": [
+        "document-rubric"
+      ],
+      "description": "Generate a quality rubric for a document template.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-facilitate/assets/rubric-document-template.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/plain-skill",
+      "category": "toolsmith",
+      "title": "Plain Skill",
+      "aliases": [
+        "plain-skill"
+      ],
+      "description": "Toolsmith generated shape; preserve scaffolding and evaluate behavior before installation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-toolsmith/shapes/plain-skill/assets/SKILL-template.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/agent",
+      "category": "toolsmith",
+      "title": "Agent Skill",
+      "aliases": [
+        "agent"
+      ],
+      "description": "Toolsmith generated shape; preserve scaffolding and evaluate behavior before installation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-toolsmith/shapes/agent/assets/SKILL-template.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/rendered-skill",
+      "category": "toolsmith",
+      "title": "Rendered Skill",
+      "aliases": [
+        "rendered-skill"
+      ],
+      "description": "Toolsmith generated shape; preserve scaffolding and evaluate behavior before installation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-toolsmith/shapes/rendered/assets/SKILL-template.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/memory-agent",
+      "category": "toolsmith",
+      "title": "Memory Agent",
+      "aliases": [
+        "memory-agent"
+      ],
+      "description": "Toolsmith generated shape; preserve scaffolding and evaluate behavior before installation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-toolsmith/shapes/memory-agent/assets/SKILL-template-bootloader.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/module",
+      "category": "toolsmith",
+      "title": "Module Metadata",
+      "aliases": [
+        "module"
+      ],
+      "description": "Toolsmith generated shape; preserve scaffolding and evaluate behavior before installation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-toolsmith/shapes/module/assets/record-bmod-template.toml",
+        "kind": "workflow"
+      },
+      "format": "toml",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py"
+      ],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/change-proposal",
+      "category": "dev",
+      "title": "Change Proposal",
+      "aliases": [
+        "proposal",
+        "openspec-proposal"
+      ],
+      "description": "Motivation, scoped changes, capability impact and affected systems.",
+      "template": {
+        "upstream": "openspec",
+        "path": "vendor/openspec/schemas/spec-driven/templates/proposal.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/spec-delta",
+      "category": "dev",
+      "title": "Specification Delta",
+      "aliases": [
+        "spec",
+        "spec-delta",
+        "openspec-spec"
+      ],
+      "description": "Requirement changes and observable scenarios, not duplicate product requirements.",
+      "template": {
+        "upstream": "openspec",
+        "path": "vendor/openspec/schemas/spec-driven/templates/spec.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/change-design",
+      "category": "dev",
+      "title": "Change Design",
+      "aliases": [
+        "design",
+        "openspec-design"
+      ],
+      "description": "Implementation context, goals/non-goals, alternatives and risks.",
+      "template": {
+        "upstream": "openspec",
+        "path": "vendor/openspec/schemas/spec-driven/templates/design.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/change-tasks",
+      "category": "dev",
+      "title": "Change Tasks",
+      "aliases": [
+        "tasks",
+        "openspec-tasks"
+      ],
+      "description": "Implementation task checklist and dependency grouping.",
+      "template": {
+        "upstream": "openspec",
+        "path": "vendor/openspec/schemas/spec-driven/templates/tasks.md",
+        "kind": "template"
+      },
+      "format": "markdown",
+      "mode": "scaffold",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/anti-slop-audit",
+      "category": "dev",
+      "title": "Anti-Slop Audit Report",
+      "aliases": [
+        "anti-slop-audit",
+        "antislop-audit"
+      ],
+      "description": "Numbered rule-coded observations, concrete evidence, tier priorities and explicitly approved fix numbers.",
+      "template": {
+        "upstream": "anti-slop",
+        "path": "vendor/anti-slop/skills/antislop/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/measured-design-spec",
+      "category": "dev",
+      "title": "Measured Design System Spec",
+      "aliases": [
+        "pixel-design",
+        "measured-design",
+        "design.md"
+      ],
+      "description": "Measured design.md from screenshot(s), recording or live capture. No guessed tokens; preserve measured evidence.",
+      "template": {
+        "upstream": "anti-slop",
+        "path": "vendor/anti-slop/skills/antislop-pixel/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [
+        "vendor/anti-slop/skills/antislop-pixel/scripts/spec.py"
+      ],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/anti-slop-delivery-gate",
+      "category": "dev",
+      "title": "Anti-Slop Delivery Gate Report",
+      "aliases": [
+        "anti-slop-gate",
+        "delivery-gate"
+      ],
+      "description": "Full or scoped PASS/FAIL evidence report with unresolved checks marked unverified.",
+      "template": {
+        "upstream": "anti-slop",
+        "path": "vendor/anti-slop/skills/antislop/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/project-context",
+      "category": "dev",
+      "title": "Project Context (AGENTS.md)",
+      "aliases": [
+        "AGENTS.md",
+        "project-context"
+      ],
+      "description": "Verified project context, commands, rules, standards and pitfalls.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-project-context/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/quick-spec",
+      "category": "dev",
+      "title": "Quick Implementation Specification",
+      "aliases": [
+        "quick-spec"
+      ],
+      "description": "Compact code-grounded intent, invariants, atomic requirements and verification contract.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-dev/references/spec.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/build-result",
+      "category": "dev",
+      "title": "Build and Acceptance Result",
+      "aliases": [
+        "build-result"
+      ],
+      "description": "Baseline revision, actual changed behavior, AC evidence, check results and unresolved risks.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-agent-dev/references/finalize.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/code-review-report",
+      "category": "dev",
+      "title": "Code Review Report",
+      "aliases": [
+        "code-review-report",
+        "review-report"
+      ],
+      "description": "Revision-scoped independent review findings, severity and verified evidence.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-code-review/workflow.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/retrospective",
+      "category": "dev",
+      "title": "Delivery Retrospective",
+      "aliases": [
+        "retrospective"
+      ],
+      "description": "Journey or project verdict and evidence-backed guide/check improvements.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/method/bmad-retrospective/workflow.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/brainstorm-ideas",
+      "category": "dev",
+      "title": "Brainstorming Ideas Record",
+      "aliases": [
+        "brainstorm-ideas",
+        "ideas"
+      ],
+      "description": "Resumable idea record, constraints, candidate directions and user-approved selection.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-brainstorming/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/idea-forge",
+      "category": "dev",
+      "title": "Idea Pressure-test Record",
+      "aliases": [
+        "idea-forge"
+      ],
+      "description": "Record settled, rejected, weak and open branches; hardened, killed or clarified outcome.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-forge-idea/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/elicitation-review",
+      "category": "dev",
+      "title": "Advanced Elicitation Review",
+      "aliases": [
+        "elicitation-review"
+      ],
+      "description": "Challenge existing answer or decision, report supported revisions not invented evidence.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-advanced-elicitation/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "dev/distilled-notes",
+      "category": "dev",
+      "title": "Distilled Source Notes",
+      "aliases": [
+        "distilled-notes"
+      ],
+      "description": "Whole-source understanding or coordination: actual conclusions, decisions, evidence and actions.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-distill/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "dev/party-record",
+      "category": "dev",
+      "title": "Multi-perspective Discussion Record",
+      "aliases": [
+        "party-record"
+      ],
+      "description": "Named participant perspectives, arguments and decisions; optional scoped memory with confirmation.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/core-tools/bmad-party-mode/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "html",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "founder/company-record",
+      "category": "founder",
+      "title": "Company Working Record",
+      "aliases": [
+        "company-record"
+      ],
+      "description": "Local company record with explicitly approved business facts and decision history.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "founder/numbers-report",
+      "category": "founder",
+      "title": "Founder Numbers Report",
+      "aliases": [
+        "numbers-report"
+      ],
+      "description": "Deterministic runway, alive status, unit economics and ownership scenarios using provided inputs.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/references/numbers.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "creative/creative-record",
+      "category": "creative",
+      "title": "Creative Working Record",
+      "aliases": [
+        "creative-record"
+      ],
+      "description": "Local project voice, exemplars, drafts and feedback with owner-controlled retention.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": false,
+      "deprecated": false
+    },
+    {
+      "id": "creative/voice-bible",
+      "category": "creative",
+      "title": "Voice Guide / Voice Bible",
+      "aliases": [
+        "voice-bible",
+        "voice-guide"
+      ],
+      "description": "Build a voice guide from actual owner-provided exemplars using the creative workflow.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/assets/voice-bible-spec.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    },
+    {
+      "id": "toolsmith/eval-report",
+      "category": "toolsmith",
+      "title": "Skill Evaluation Report",
+      "aliases": [
+        "eval-report",
+        "skill-evaluation"
+      ],
+      "description": "Frozen input test cases, evidence-backed grading, comparisons and unverified gaps.",
+      "template": {
+        "upstream": "bmad",
+        "path": "vendor/bmad/skills/toolsmith/bmad-eval/SKILL.md",
+        "kind": "workflow"
+      },
+      "format": "markdown",
+      "mode": "evidence-workflow",
+      "status": "draft",
+      "selection": {
+        "actions": [
+          "generate",
+          "skip"
+        ],
+        "modes": [
+          "fresh",
+          "existing"
+        ]
+      },
+      "helpers": [],
+      "requiresEvidence": true,
+      "deprecated": false
+    }
+  ],
+  "capabilities": [
+    {
+      "upstream": "bmad",
+      "id": "bmad",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad/SKILL.md",
+      "description": "Setup, status, updates, migrations, active_initiative, module help",
+      "phase": "anytime",
+      "outputs": "",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad/scripts/bmod_utils.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/config_utils.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/detect_env.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/knowledge.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/list_templates.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/migrate_v6.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/modules.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/render_skill.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/resolve_config.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/resolve_customization.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/roster.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/setup.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/setup_check.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/stamp_release.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/startup_check.py",
+        "vendor/bmad/skills/core-tools/bmad/scripts/validate_manifests.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-advanced-elicitation",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-advanced-elicitation/SKILL.md",
+      "description": "AE or Advanced Elicitation on answers or drafts",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/elicitation-<topic>/",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "default_mode",
+        "methods_file",
+        "output_dir",
+        "output_folder_name",
+        "default_methods",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete",
+        "additional_methods"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-advanced-elicitation/scripts/pick_methods.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-brainstorming",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-brainstorming/SKILL.md",
+      "description": "Human-led divergent brainstorming to discover and expand your own ideas",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/brainstorm-<topic>/ideas.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "brain_methods",
+        "favorite_techniques",
+        "additional_techniques",
+        "output_dir",
+        "output_folder_name",
+        "on_complete",
+        "external_handoffs"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-brainstorming/scripts/brain.py",
+        "vendor/bmad/skills/core-tools/bmad-brainstorming/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-brainstorming/scripts/ideas.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-customize",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-customize/SKILL.md",
+      "description": "Skill, cross-skill rules, central overrides, and template edits (_bmad/custom/)",
+      "phase": "anytime",
+      "outputs": "{project-root}/_bmad/custom/",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-customize/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-customize/scripts/list_customizable_skills.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-deep-recon",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-deep-recon/SKILL.md",
+      "description": "Cited answers across code, PDFs, datasets or web",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/research-<topic>/research-<topic>.md",
+      "dependencies": [
+        "bmad-review"
+      ],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "research_output_path",
+        "run_folder_pattern",
+        "report_template",
+        "preset",
+        "subagents",
+        "subagent_models",
+        "max_sources_per_round",
+        "max_depth",
+        "file_budget",
+        "history_budget",
+        "validation",
+        "red_team",
+        "use_workflows",
+        "preferred_sources",
+        "banned_sources",
+        "external_sources",
+        "doc_standards",
+        "external_handoffs",
+        "on_complete"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-deep-recon/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-deep-recon/scripts/recon_kit.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-distill",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-distill/SKILL.md",
+      "description": "Whole-source notes with decisions and actions",
+      "phase": "anytime",
+      "outputs": "{output_folder}/distill-sources/ and notes/",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete",
+        "size_threshold_kb",
+        "mode",
+        "purpose",
+        "subagents",
+        "sources_folder",
+        "notes_folder",
+        "source_review_handoff",
+        "combined_review_handoff"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-distill/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-distill/scripts/set_frontmatter.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-facilitate",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-facilitate/SKILL.md",
+      "description": "Coaches, updates, or validates structured docs from unowned templates",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/<id>-<slug>/<id>-<slug>.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "external_sources",
+        "doc_standards",
+        "finalize_reviewers",
+        "external_handoffs",
+        "on_complete",
+        "mode",
+        "output",
+        "template_libraries",
+        "style",
+        "visuals",
+        "view",
+        "voice_guide"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-facilitate/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-facilitate/scripts/progress.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-forge-idea",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-forge-idea/SKILL.md",
+      "description": "Stress-tests a half-formed idea until hardened, killed, or clarified",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/forge-<slug>/forge-<slug>.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete",
+        "forge_output_path",
+        "run_folder_pattern"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-forge-idea/scripts/resolve_personas.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-party-mode",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-party-mode/SKILL.md",
+      "description": "Multi-persona roundtable or focus-group debate",
+      "phase": "anytime",
+      "outputs": "{output_folder}/{active_initiative}/party-<slug>/party-<slug>.html",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "default_party",
+        "party_mode",
+        "output_dir",
+        "party_memory",
+        "memory_dir",
+        "on_complete",
+        "party_members",
+        "party_groups"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-party-mode/scripts/party_memory.py",
+        "vendor/bmad/skills/core-tools/bmad-party-mode/scripts/resolve_party.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-review",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-review/SKILL.md",
+      "description": "Parallel independent review lenses on a diff, branch, or doc",
+      "phase": "anytime",
+      "outputs": "",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "review_guidance",
+        "on_complete",
+        "output_format",
+        "report_path",
+        "output_preferences",
+        "reader_type",
+        "style_guide",
+        "lenses"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-shard-pro",
+      "module": "core-tools",
+      "status": "active",
+      "source": "vendor/bmad/skills/core-tools/bmad-shard-pro/SKILL.md",
+      "description": "Split >50 KB markdown docs or add line-indexed TOC",
+      "phase": "anytime",
+      "outputs": "<doc-folder>/<doc-folder>.md + shards + .source/",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/core-tools/bmad-shard-pro/scripts/frontmatter.py",
+        "vendor/bmad/skills/core-tools/bmad-shard-pro/scripts/shard_tool.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmod-core-tools",
+      "module": "core-tools",
+      "status": "metadata",
+      "source": "vendor/bmad/skills/core-tools/bmod-core-tools/SKILL.md",
+      "description": "Required module metadata, not invoked",
+      "phase": "metadata",
+      "outputs": "",
+      "dependencies": [
+        "bmad"
+      ],
+      "routes": [],
+      "workflowSettings": [],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-creative-agent-director",
+      "module": "creative",
+      "status": "active",
+      "source": "vendor/bmad/skills/creative/bmad-creative-agent-director/SKILL.md",
+      "description": "Author-voiced writing, stories/worlds, talks, decks, TRIZ/rooms",
+      "phase": "anytime",
+      "outputs": "{output_folder}/<id>-<slug>/ + {modules.creative.record_folder}/",
+      "dependencies": [
+        {
+          "skill": "bmad",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        },
+        {
+          "skill": "bmad-facilitate",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [
+        {
+          "code": "CREATE",
+          "description": "Coach through a Creative template (`story`, `character`, `world`, `talk-script`, `presentation`, `problem-solve`, `design-thinking`, `innovation-play`) and render its interactive HTML view",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent create; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "UPDATE",
+          "description": "Revise a Creative document when the angle, canon, audience, or structure shifts",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent update; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "VALIDATE",
+          "description": "Audit a Creative document against its template and rubric without rewriting it",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent validate; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "BRAINDUMP",
+          "description": "Run a verbatim one-question interview (or ingest a raw transcript) capturing unpolished speech into `{record_folder}/braindumps/`",
+          "prompt": "Read `{skill-root}/references/braindump.md` fully and follow it."
+        },
+        {
+          "code": "WEAVE",
+          "description": "Turn a braindump file into a talk, essay, story draft, or script using Gate 1 outline approval and Quote-or-Cut weaving",
+          "prompt": "Read `{skill-root}/references/weave.md` fully and follow it."
+        },
+        {
+          "code": "VOICE",
+          "description": "Build or refresh the voice bible (`{voice_bible}`) from 3 to 5 real writing or speech exemplars",
+          "prompt": "Read `{skill-root}/references/voice.md` fully and follow it."
+        },
+        {
+          "code": "DESLOP",
+          "description": "Run `scripts/creative_lint.py`, blacklist checks, burstiness checks, and the craft checklist on any draft",
+          "prompt": "Read `{skill-root}/references/deslop.md` fully and follow it."
+        },
+        {
+          "code": "PACKAGE",
+          "description": "Craft titles, subtitles, hooks, blurbs, abstracts, and CTAs across the typicality tail and verify the draft cashes every promise",
+          "prompt": "Read `{skill-root}/references/package.md` fully and follow it."
+        },
+        {
+          "code": "CRITIQUE",
+          "description": "Critique slides, decks, talk outlines, or visuals for the 3-second test, eye path, cut discipline, and visual upgrades",
+          "prompt": "Read `{skill-root}/references/critique.md` fully and follow it."
+        },
+        {
+          "code": "VISUAL",
+          "description": "Design the visual metaphor, diagram, SVG, Mermaid chart, interactive HTML, or editable `.excalidraw` that explains an idea faster than prose",
+          "prompt": "Read `{skill-root}/references/visual.md` fully and follow it."
+        },
+        {
+          "code": "REHEARSE",
+          "description": "Dry-run a talk, keynote, or spoken script for WPM timing, open loops, spoken cadence, and tough audience Q&A",
+          "prompt": "Read `{skill-root}/references/rehearse.md` fully and follow it."
+        },
+        {
+          "code": "RETRO",
+          "description": "Turn feedback on a finished piece into dated, append-only taste rules in `{voice_bible}`, `blacklist.md`, and `canon.md`",
+          "prompt": "Read `{skill-root}/references/retro.md` fully and follow it."
+        },
+        {
+          "code": "INTAKE",
+          "description": "File raw notes, sparks, transcripts, feedback, or new exemplars into `{record_folder}`",
+          "prompt": "Read `{skill-root}/references/intake.md` fully and follow it."
+        },
+        {
+          "code": "STUDIO",
+          "description": "Convene The Creative Studio (`creative-studio`), The Midnight Salon (`midnight-salon`), or The Critique Table (`critique-table`) in `bmad-party-mode`",
+          "prompt": "Invoke the `bmad-party-mode` skill with `--party creative-studio`, `--party midnight-salon`, or `--party critique-table` to match the user's goal, passing `{record_folder}/canon.md`, `{record_folder}/audience.md`, and `{record_folder}/threads.md`. When the room closes, capture surviving sparks to `{record_folder}/threads.md` and settled rules or killed angles to `{record_folder}/canon.md`."
+        },
+        {
+          "code": "BRAINSTORM",
+          "description": "Run divergent ideation on any creative challenge, name, hook, or angle",
+          "skill": "bmad-brainstorming"
+        },
+        {
+          "code": "FORGE",
+          "description": "Pressure-test a half-formed creative, narrative, or strategic idea until hardened or killed",
+          "skill": "bmad-forge-idea"
+        },
+        {
+          "code": "RESEARCH",
+          "description": "Research audience behavior, cultural context, domain sources, or alternatives",
+          "skill": "bmad-deep-recon"
+        },
+        {
+          "code": "REVIEW",
+          "description": "Run independent review lenses on a finished draft or creative artifact",
+          "skill": "bmad-review"
+        }
+      ],
+      "workflowSettings": [
+        "view",
+        "visuals",
+        "style",
+        "template_libraries"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/creative/bmad-creative-agent-director/scripts/creative_lint.py",
+        "vendor/bmad/skills/creative/bmad-creative-agent-director/scripts/frontmatter.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-founder-agent-advisor",
+      "module": "founder",
+      "status": "active",
+      "source": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/SKILL.md",
+      "description": "Ideas, pricing/runway math, fundraising, hiring, co-founders",
+      "phase": "anytime",
+      "outputs": "{output_folder}/<id>-<slug>/ + {modules.founder.record_folder}/",
+      "dependencies": [
+        {
+          "skill": "bmad",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        },
+        {
+          "skill": "bmad-facilitate",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [
+        {
+          "code": "CREATE",
+          "description": "Write a business document with coaching: a diagnostic, lean canvas, interview script, pricing, fundraising plan, proposal, pitch deck, investor update, board pack, co-founder agreement, launch plan and more",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent create; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "UPDATE",
+          "description": "Update a business document when the figures, the ask or the reader's guidelines change",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent update; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "VALIDATE",
+          "description": "Review a business document against its template and rubric; the document itself does not change",
+          "prompt": "Invoke the `bmad-facilitate` skill with intent validate; `{skill-root}/references/documents.md` says what to pass and what to do when it closes."
+        },
+        {
+          "code": "DECIDE",
+          "description": "Make a big call on purpose: quit the job, raise or bootstrap, pivot or persist, hire now; with kill criteria and a review date",
+          "prompt": "Read `{skill-root}/references/decide.md` fully and follow it."
+        },
+        {
+          "code": "NUMBERS",
+          "description": "Run the numbers: runway and scenarios, default alive, personal runway, unit economics, bottom-up market size, cap table after a round, a monthly model",
+          "prompt": "Read `{skill-root}/references/numbers.md` fully and follow it."
+        },
+        {
+          "code": "CUSTOMERS",
+          "description": "Turn customer conversations into evidence: what people do and pay today, the patterns, and what it says about the riskiest assumption",
+          "prompt": "Read `{skill-root}/references/customers.md` fully and follow it."
+        },
+        {
+          "code": "PIPELINE",
+          "description": "Build and rank a target list of investors or first customers, with fit, warm paths and next steps",
+          "prompt": "Read `{skill-root}/references/pipeline.md` fully and follow it."
+        },
+        {
+          "code": "MEETING",
+          "description": "Prep for an investor, funder or customer call, or debrief one and keep the objection bank current",
+          "prompt": "Read `{skill-root}/references/meeting.md` fully and follow it."
+        },
+        {
+          "code": "OUTREACH",
+          "description": "Draft a cold email, a warm intro request with a forwardable blurb, or a follow-up",
+          "prompt": "Read `{skill-root}/references/outreach.md` fully and follow it."
+        },
+        {
+          "code": "TERMS",
+          "description": "Read a term sheet or SAFE in plain words: what is standard, what is unusual, your ownership after, questions for your lawyer",
+          "prompt": "Read `{skill-root}/references/terms.md` fully and follow it."
+        },
+        {
+          "code": "DATAROOM",
+          "description": "Check the data room for your stage: what investors will ask for, what is missing, stale or inconsistent",
+          "prompt": "Read `{skill-root}/references/data-room.md` fully and follow it."
+        },
+        {
+          "code": "CHECKIN",
+          "description": "Check in on the raise and the plan, weekly or after a while: what moved, what stalled, decisions due for review, and one thing to do next",
+          "prompt": "Read `{skill-root}/references/check-in.md` fully and follow it."
+        },
+        {
+          "code": "INTAKE",
+          "description": "Take in investor emails, pitch feedback, call or interview notes, or a metrics export and file what they say in the record",
+          "prompt": "Read `{skill-root}/references/intake.md` fully and follow it."
+        },
+        {
+          "code": "REHEARSE",
+          "description": "Rehearse a hard conversation with Nadia playing the other side: investor Q&A, a price negotiation, a co-founder disagreement, letting someone go",
+          "prompt": "Read `{skill-root}/references/rehearse.md` fully and follow it."
+        },
+        {
+          "code": "PANEL",
+          "description": "Pitch to a room of investors who grill you, then make offers or pass; Nadia hosts and debriefs",
+          "prompt": "Invoke the `bmad-party-mode` skill with `--party pitch-room`, giving the room `{record_folder}/company.md` as the business being pitched. When the room closes, add the questions that hurt to `{record_folder}/objections.md` as the record's README says."
+        },
+        {
+          "code": "FORGE",
+          "description": "Test whether an idea is worth pursuing, with different personas probing its weak points",
+          "skill": "bmad-forge-idea"
+        },
+        {
+          "code": "RESEARCH",
+          "description": "Research market size, competitors and the alternatives customers use today, or what customers say",
+          "skill": "bmad-deep-recon"
+        },
+        {
+          "code": "BRAINSTORM",
+          "description": "Brainstorm names, angles, channels and options",
+          "skill": "bmad-brainstorming"
+        }
+      ],
+      "workflowSettings": [
+        "template_libraries"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/founder/bmad-founder-agent-advisor/scripts/founder_numbers.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-analyst",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-analyst/SKILL.md",
+      "description": "Pre-commitment discovery documents, experiments, and repo AGENTS.md context",
+      "phase": "analyze",
+      "outputs": "{output_folder}/{active_initiative}/<id>-<slug>/<id>-<slug>.md",
+      "dependencies": [
+        "bmad-facilitate"
+      ],
+      "routes": [
+        {
+          "code": "BRAINSTORM",
+          "description": "Expert guided brainstorming facilitation",
+          "skill": "bmad-brainstorming"
+        },
+        {
+          "code": "RESEARCH",
+          "description": "Research a market, a domain, a technology, named competitors or what users say, or choose between options with a decision matrix",
+          "skill": "bmad-deep-recon"
+        },
+        {
+          "code": "CONTEXT",
+          "description": "Set up, adopt, refresh, record pitfalls in, or audit this repo's AGENTS.md — verified commands, policy, conventions, and standards pointers",
+          "skill": "bmad-project-context"
+        }
+      ],
+      "workflowSettings": [
+        "template_libraries"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-architect",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-architect/SKILL.md",
+      "description": "Architecture spines, technical seams, APIs, ADRs, security",
+      "phase": "plan",
+      "outputs": "{output_folder}/{active_initiative}/<id>-<slug>/<id>-<slug>.md",
+      "dependencies": [
+        {
+          "skill": "bmad-facilitate",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [],
+      "workflowSettings": [
+        "template_libraries"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-dev",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-dev/SKILL.md",
+      "description": "Quick spec, direct/orchestrated build (interactive/auto), PR comments, simplify, refactor, debug, E2E tests",
+      "phase": "implement",
+      "outputs": "spec-*.md, *-result.md, deferred-work.md",
+      "dependencies": [],
+      "routes": [
+        {
+          "code": "BUILD",
+          "description": "Implement, verify, and review a known change, ticket, spec, feature, clear fix, or external review patch directly in this session (drafts a quick spec first when none is supplied)",
+          "prompt": "Read `{skill-root}/references/build.md` fully and follow it."
+        },
+        {
+          "code": "ORCHESTRATE",
+          "description": "Orchestrate a large build, multi-story sequence, or epic by delegating exploration, implementation, and fixes to fresh subagents or harness workers while keeping parent context small",
+          "prompt": "Read `{skill-root}/references/build-orchestrated.md` fully and follow it."
+        },
+        {
+          "code": "REFACTOR",
+          "description": "Safely restructure code against a green test baseline without changing external behavior",
+          "prompt": "Read `{skill-root}/references/refactor.md` fully and follow it."
+        },
+        {
+          "code": "SIMPLIFY",
+          "description": "Clean up dead code, leftovers, unnecessary guards, and shortcuts in a recent diff or working change",
+          "prompt": "Read `{skill-root}/references/simplify.md` fully and follow it."
+        },
+        {
+          "code": "DEBUG",
+          "description": "Investigate an unexplained bug — reproduce, isolate root cause, then fix",
+          "prompt": "Read `{skill-root}/references/debug.md` fully and follow it."
+        },
+        {
+          "code": "TEST",
+          "description": "Write black-box E2E, API, or browser regression tests without altering product code",
+          "prompt": "Read `{skill-root}/references/test-e2e.md` fully and follow it."
+        },
+        {
+          "code": "REVIEW",
+          "description": "Run a standalone code review on a PR, branch, diff, or built ticket",
+          "skill": "bmad-code-review"
+        },
+        {
+          "code": "WALKTHROUGH",
+          "description": "Walk through a change or unfamiliar codebase block by block",
+          "skill": "bmad-walkthrough"
+        },
+        {
+          "code": "RETRO",
+          "description": "Improve agent checks, rules, and context from recent work (or record an epic verdict)",
+          "skill": "bmad-retrospective"
+        },
+        {
+          "code": "CUSTOMIZE",
+          "description": "Configure agent, workflow, or cross-skill overrides in _bmad/custom/",
+          "skill": "bmad-customize"
+        }
+      ],
+      "workflowSettings": [
+        "interactive",
+        "orchestrator",
+        "review",
+        "review_model",
+        "commit",
+        "verify_commands",
+        "extra_review_lenses",
+        "on_complete",
+        "review_levels"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-pm",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-pm/SKILL.md",
+      "description": "Product discovery and PRDs (program/initiative/epic)",
+      "phase": "plan",
+      "outputs": "{output_folder}/{active_initiative}/<id>-<slug>/<id>-<slug>.md",
+      "dependencies": [
+        "bmad-facilitate"
+      ],
+      "routes": [],
+      "workflowSettings": [
+        "template_libraries"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-po",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-po/SKILL.md",
+      "description": "Minimal Altitude SOT, slicing, Epic Inception, board, REPLAN",
+      "phase": "plan",
+      "outputs": "<type>-<slug>.md, tickets/tickets.toml, story-<slug>.md, backlog/",
+      "dependencies": [],
+      "routes": [
+        {
+          "code": "SPEC",
+          "description": "requirements from an input (PRD, brief, transcript, idea, notes) into a ticket; updated or validated",
+          "prompt": "`{skill-root}/references/spec.md`"
+        },
+        {
+          "code": "TICKETS",
+          "description": "program, initiative, or epic started, authored, or sliced; an epic refined; an epic's stories planned or re-sliced",
+          "prompt": "`{skill-root}/references/slice.md`"
+        },
+        {
+          "code": "REFINE",
+          "description": "one ticket written, reviewed, or refined",
+          "prompt": "`{skill-root}/references/ticket.md`"
+        },
+        {
+          "code": "BOARD",
+          "description": "tickets published, started, moved, assigned, blocked, closed, dropped; a tree cancelled",
+          "prompt": "`{skill-root}/references/board.md`"
+        },
+        {
+          "code": "VALIDATE",
+          "description": "a ticket, set, or tree validated",
+          "prompt": "`{skill-root}/references/validate.md`"
+        },
+        {
+          "code": "REPLAN",
+          "description": "a mid-flight change: impact, stale work, re-slice or drop",
+          "prompt": "`{skill-root}/references/replan.md`"
+        },
+        {
+          "code": "STORE",
+          "description": "tracker connected; store reconfigured or switched",
+          "prompt": "`{skill-root}/references/store-setup.md`"
+        }
+      ],
+      "workflowSettings": [
+        "spec_before",
+        "spec_after",
+        "tickets_before",
+        "tickets_after",
+        "refine_before",
+        "refine_after",
+        "board_before",
+        "board_after",
+        "validate_before",
+        "validate_after",
+        "replan_before",
+        "replan_after",
+        "store_before",
+        "store_after",
+        "ticket_template",
+        "initiative_ticket_template",
+        "epic_ticket_template",
+        "story_ticket_template",
+        "bug_template",
+        "spike_template",
+        "tickets_template",
+        "publication",
+        "checks",
+        "spec_self_validate",
+        "board_closure"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/method/bmad-agent-po/scripts/frontmatter.py",
+        "vendor/bmad/skills/method/bmad-agent-po/scripts/memlog.py",
+        "vendor/bmad/skills/method/bmad-agent-po/scripts/read_store.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-agent-ux-designer",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-agent-ux-designer/SKILL.md",
+      "description": "UX-first, trigger-map, brand, website, DESIGN/EXPERIENCE.md, ux-audit, Stitch/Figma",
+      "phase": "plan",
+      "outputs": "<id>-<slug>/ (DESIGN.md, EXPERIENCE.md, mockups)",
+      "dependencies": [
+        {
+          "skill": "bmad-facilitate",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [],
+      "workflowSettings": [
+        "template_libraries",
+        "design_md_examples",
+        "experience_md_examples",
+        "creative_tools",
+        "design_handoffs"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-build",
+      "module": "method",
+      "status": "deprecated",
+      "source": "vendor/bmad/skills/method/bmad-build/SKILL.md",
+      "description": "Deprecated alias (use bmad-agent-dev)",
+      "phase": "implement",
+      "outputs": "*-plan.md / plan-<slug>.md / <leaf>-result.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "route",
+        "route_selection",
+        "on_complete",
+        "open_plan",
+        "implementation_handoff",
+        "review",
+        "quick_lenses",
+        "thorough_lenses"
+      ],
+      "helpers": [],
+      "replacement": "bmad-agent-dev"
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-build-auto",
+      "module": "method",
+      "status": "deprecated",
+      "source": "vendor/bmad/skills/method/bmad-build-auto/SKILL.md",
+      "description": "Deprecated legacy bmad-loop alias (use bmad-agent-dev auto)",
+      "phase": "implement",
+      "outputs": "*-plan.md / plan-<slug>.md / <leaf>-result.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "route",
+        "route_selection",
+        "on_complete",
+        "implementation_handoff",
+        "review",
+        "quick_lenses",
+        "thorough_lenses"
+      ],
+      "helpers": [],
+      "replacement": "bmad-agent-dev auto"
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-code-review",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-code-review/SKILL.md",
+      "description": "Review PR, branch, commit, diff, ticket or result file, or audit code (low/medium/high)",
+      "phase": "validate",
+      "outputs": "Chat report or handoff, optional patches or PR review comments, ## Code Review in result or plan, deferred-work.md, campaign-manifest.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete",
+        "review",
+        "review_model",
+        "interactive",
+        "fixes",
+        "verify_commands",
+        "handoff_format",
+        "handoff_delivery",
+        "extra_review_lenses",
+        "review_levels",
+        "medium_lenses",
+        "high_lenses"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/method/bmad-code-review/scripts/stage_review.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-project-context",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-project-context/SKILL.md",
+      "description": "Create, adopt, refresh, record pitfalls into, or audit lean AGENTS.md",
+      "phase": "anytime",
+      "outputs": "{project-root}/AGENTS.md",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete",
+        "external_sources"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-retrospective",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-retrospective/SKILL.md",
+      "description": "Improve agent checks, REVIEW.md, CONTRIBUTING.md, and lean AGENTS.md from any session, story, branch, epic, or project (plus compact epic verdict)",
+      "phase": "validate",
+      "outputs": "User-approved check/doc updates; epic-<slug>-retrospective.md for ticket-tree epics",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "activation_steps_prepend",
+        "activation_steps_append",
+        "persistent_facts",
+        "on_complete"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-walkthrough",
+      "module": "method",
+      "status": "active",
+      "source": "vendor/bmad/skills/method/bmad-walkthrough/SKILL.md",
+      "description": "Guided block-by-block human walkthrough of commit, PR, file, or dir",
+      "phase": "validate",
+      "outputs": "{output_folder}/{active_initiative}/walkthrough-<slug>/",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "on_activation",
+        "on_block_activation",
+        "persistent_facts",
+        "on_block_complete",
+        "on_complete",
+        "moves"
+      ],
+      "helpers": []
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmod-method",
+      "module": "method",
+      "status": "metadata",
+      "source": "vendor/bmad/skills/method/bmod-method/SKILL.md",
+      "description": "Required module metadata, not invoked",
+      "phase": "metadata",
+      "outputs": "",
+      "dependencies": [
+        {
+          "skill": "bmad",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [],
+      "workflowSettings": [],
+      "helpers": [
+        "vendor/bmad/skills/method/bmod-method/scripts/frontmatter.py",
+        "vendor/bmad/skills/method/bmod-method/scripts/tickets.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-eval",
+      "module": "toolsmith",
+      "status": "active",
+      "source": "vendor/bmad/skills/toolsmith/bmad-eval/SKILL.md",
+      "description": "Test skills, overrides, triggers or routing. Design and grade evals.",
+      "phase": "validate",
+      "outputs": "Private run folders",
+      "dependencies": [],
+      "routes": [],
+      "workflowSettings": [
+        "icon",
+        "reports_folder",
+        "harness",
+        "harnesses"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/aggregate_benchmark.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/convert_cases.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/customization.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/eval_common.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/frontmatter.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/grade_evals.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/run_evals.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/run_matrix.py",
+        "vendor/bmad/skills/toolsmith/bmad-eval/scripts/run_triggers.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmad-toolsmith",
+      "module": "toolsmith",
+      "status": "active",
+      "source": "vendor/bmad/skills/toolsmith/bmad-toolsmith/SKILL.md",
+      "description": "Build, edit, review, cut or convert skills and agents, design coached templates, package, validate or migrate modules",
+      "phase": "anytime",
+      "outputs": "",
+      "dependencies": [
+        "bmad-eval",
+        {
+          "skill": "bmad-facilitate",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [],
+      "workflowSettings": [
+        "skills_folder",
+        "reports_folder",
+        "review",
+        "review_model"
+      ],
+      "helpers": [
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/check_skill.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/cut_check.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/digest_logs.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/frontmatter.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/prepass.py",
+        "vendor/bmad/skills/toolsmith/bmad-toolsmith/scripts/registry.py"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "id": "bmod-toolsmith",
+      "module": "toolsmith",
+      "status": "metadata",
+      "source": "vendor/bmad/skills/toolsmith/bmod-toolsmith/SKILL.md",
+      "description": "Required module metadata, not invoked",
+      "phase": "metadata",
+      "outputs": "",
+      "dependencies": [
+        {
+          "skill": "bmad",
+          "version": "7.0.0",
+          "source": "github:bmad-code-org/BMAD-METHOD/skills/core-tools"
+        }
+      ],
+      "routes": [],
+      "workflowSettings": [],
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec/SKILL.md",
+      "description": "The starting point for anything OpenSpec. Use for any edit to openspec/config.yaml, even a single rule. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says \"openspec\" and no more specific OpenSpec skill fits.",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-apply-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-apply-change/SKILL.md",
+      "description": "Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue implementation, or work through tasks. Also use when the user says \"openspec apply\", \"opsx apply\", or \"openspec implement\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-archive-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-archive-change/SKILL.md",
+      "description": "Archive a completed OpenSpec change in the experimental workflow. Use when the user wants to finalize and archive a change after implementation is complete. Also use when the user says \"openspec archive\" or \"opsx archive\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-bulk-archive-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-bulk-archive-change/SKILL.md",
+      "description": "Archive multiple completed OpenSpec changes at once. Use when archiving several parallel changes. Also use for a plural archive request - \"openspec bulk-archive\", \"opsx bulk-archive\", \"openspec archive all\", or \"openspec archive these changes\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-continue-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-continue-change/SKILL.md",
+      "description": "Continue working on an OpenSpec change by creating the next artifact. Use when the user wants to progress their change, create the next artifact, or continue their workflow. Also use when the user says \"openspec continue\" or \"opsx continue\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-explore",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-explore/SKILL.md",
+      "description": "Enter OpenSpec explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying requirements in a project that uses OpenSpec. Use when the user wants to think through something before or during an OpenSpec change. Also use when the user says \"openspec explore\" or \"opsx explore\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-ff-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-ff-change/SKILL.md",
+      "description": "Fast-forward through OpenSpec artifact creation. Use when the user wants to quickly create all artifacts needed for implementation without stepping through each one individually. Also use when the user says \"openspec ff\" or \"opsx ff\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-new-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-new-change/SKILL.md",
+      "description": "Start a new OpenSpec change using the experimental artifact workflow. Use when the user wants to create a new feature, fix, or modification with a structured step-by-step approach. Also use when the user says \"openspec new change\" or \"opsx new\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-onboard",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-onboard/SKILL.md",
+      "description": "Guided onboarding for OpenSpec - walk through a complete workflow cycle with narration and real codebase work. Also use when the user says \"openspec onboard\" or \"opsx onboard\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-propose",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-propose/SKILL.md",
+      "description": "Propose a new OpenSpec change with all artifacts generated in one step. Use when the user wants to quickly describe what they want to build and get a complete proposal with design, specs, and tasks ready for implementation. Also use when the user says \"openspec propose\" or \"opsx propose\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-sync-specs",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-sync-specs/SKILL.md",
+      "description": "Sync delta specs from an OpenSpec change to main specs. Use when the user wants to update main specs with changes from a delta spec, without archiving the change. Also use when the user says \"openspec sync\" or \"opsx sync\".",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-update-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-update-change/SKILL.md",
+      "description": "Update an OpenSpec change by revising its existing planning artifacts and keeping them coherent with one another. Use when the user wants to revise a change's plan, fold new decisions into it, or reconcile its artifacts after an edit. Also use when the user says \"openspec update change\" or \"opsx update\". If the user means the openspec update CLI command, which refreshes generated files, run that command instead. Never edits code.",
+      "helpers": []
+    },
+    {
+      "upstream": "openspec",
+      "module": "spec-driven",
+      "id": "openspec-verify-change",
+      "status": "active",
+      "source": "vendor/openspec/skills/openspec-verify-change/SKILL.md",
+      "description": "Verify implementation matches OpenSpec change artifacts. Use when the user wants to validate that implementation is complete, correct, and coherent before archiving. Also use when the user says \"openspec verify\" or \"opsx verify\".",
+      "helpers": []
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop/SKILL.md",
+      "description": "Anti Slop: Rules for AI Coding Agents. Use when a task generates, edits, or reviews UI, web pages, user-facing copy, or code comments. Not for backend, data, infrastructure, or test-only work.",
+      "helpers": []
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-pixel",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-pixel/SKILL.md",
+      "description": "Reproduce a web UI 1:1 (Reference Website) or extract a measured Design System spec (design.md) from Screenshots (single or multi-state), Live Links, or Screen Recordings. Runs Step 0 preflight readiness checks first, adapts keyframes to cover long scrolls cleanly, keeps debug artifacts in .antislop-pixel/, and enforces calibrated pixel, structural, and zoom gates.",
+      "helpers": [
+        "vendor/anti-slop/skills/antislop-pixel/requirements.txt",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/capture.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/diff.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/doctor.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/freeze.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/gate.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/measure.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/record.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/render.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/shots.py",
+        "vendor/anti-slop/skills/antislop-pixel/scripts/spec.py"
+      ]
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-ui",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-ui/SKILL.md",
+      "description": "UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion, and page performance. Load with the core.",
+      "helpers": []
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-human",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-human/SKILL.md",
+      "description": "Human and accessibility skill for antislop. Contrast, keyboard, focus, states, and interaction affordances for real people. Includes the contrast checker. Load with the core.",
+      "helpers": [
+        "vendor/anti-slop/skills/antislop-human/contrast-check.py",
+        "vendor/anti-slop/skills/antislop-human/contrast-mcp.py"
+      ]
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-code",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-code/SKILL.md",
+      "description": "Code comment hygiene for AI coding agents: remove generic AI-slop comments, keep the valuable ones, never touch the code. Load with the core.",
+      "helpers": []
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-copywriting",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-copywriting/SKILL.md",
+      "description": "Copy and text skill for antislop. Use when writing or editing prose: headlines, tone, CTAs, and anti-AI-writing patterns. Load with the core.",
+      "helpers": []
+    },
+    {
+      "upstream": "anti-slop",
+      "module": "quality",
+      "id": "antislop-layoutmobile",
+      "status": "active",
+      "source": "vendor/anti-slop/skills/antislop-layoutmobile/SKILL.md",
+      "description": "Mobile layout skill for antislop. Use for layouts that reflow across screen sizes, phone to desktop: grids, overflow, tap targets. Load with the core.",
+      "helpers": []
+    }
+  ],
+  "methodCatalogs": [
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/core-tools/bmad-advanced-elicitation/assets/methods.csv",
+      "rows": 48,
+      "columns": [
+        "num",
+        "direction",
+        "method_name",
+        "description",
+        "form",
+        "tier",
+        "aliases"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/core-tools/bmad-brainstorming/assets/brain-methods.csv",
+      "rows": 108,
+      "columns": [
+        "category",
+        "technique_name",
+        "description",
+        "detail",
+        "provenance",
+        "good_for",
+        "audience"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-character.csv",
+      "rows": 10,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-design-thinking.csv",
+      "rows": 30,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-innovation.csv",
+      "rows": 20,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-presentation.csv",
+      "rows": 8,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-problem-solving.csv",
+      "rows": 30,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-story.csv",
+      "rows": 25,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-talk.csv",
+      "rows": 8,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    },
+    {
+      "upstream": "bmad",
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/doc-templates/methods-world.csv",
+      "rows": 8,
+      "columns": [
+        "category",
+        "method",
+        "name",
+        "description",
+        "key_questions"
+      ]
+    }
+  ],
+  "retired": [
+    {
+      "path": "vendor/bmad/skills/core-tools/bmod-core-tools/retired.toml",
+      "removed": [
+        "bmad-distillator",
+        "bmad-ingest",
+        "bmad-index-docs",
+        "bmad-init",
+        "bmad-shard-doc",
+        "bmad-market-research",
+        "bmad-domain-research",
+        "bmad-technical-research",
+        "bmad-review-adversarial-general",
+        "bmad-review-edge-case-hunter",
+        "bmad-review-verification-gap",
+        "bmad-editorial-review",
+        "bmad-editorial-review-prose",
+        "bmad-editorial-review-structure"
+      ],
+      "renamed": [
+        {
+          "from": "bmad-help",
+          "to": "bmad"
+        }
+      ]
+    },
+    {
+      "path": "vendor/bmad/skills/creative/bmad-creative-agent-director/retired.toml",
+      "removed": [
+        "bmod-cis",
+        "bmad-cis-agent-brainstorming-coach",
+        "bmad-cis-agent-creative-problem-solver",
+        "bmad-cis-agent-design-thinking-coach",
+        "bmad-cis-agent-innovation-strategist",
+        "bmad-cis-agent-presentation-master",
+        "bmad-cis-agent-storyteller",
+        "bmad-cis-design-thinking",
+        "bmad-cis-innovation-strategy",
+        "bmad-cis-problem-solving",
+        "bmad-cis-storytelling"
+      ],
+      "renamed": []
+    },
+    {
+      "path": "vendor/bmad/skills/founder/bmad-founder-agent-advisor/retired.toml",
+      "removed": [
+        "bmod-founder"
+      ],
+      "renamed": []
+    },
+    {
+      "path": "vendor/bmad/skills/method/bmod-method/retired.toml",
+      "removed": [
+        "bmad-ux",
+        "bmad-create-ux-design",
+        "bmad-architecture",
+        "bmad-create-architecture",
+        "bmad-agent-sm",
+        "bmad-agent-qa",
+        "bmad-agent-quick-flow-solo-dev",
+        "bmad-create-product-brief",
+        "bmad-product-brief-preview",
+        "bmad-quick-spec",
+        "bmad-quick-flow",
+        "bmad-quick-dev-new-preview",
+        "bmad-agent-bmm-analyst",
+        "bmad-agent-bmm-architect",
+        "bmad-agent-bmm-dev",
+        "bmad-agent-bmm-pm",
+        "bmad-agent-bmm-qa",
+        "bmad-agent-bmm-quick-flow-solo-dev",
+        "bmad-agent-bmm-sm",
+        "bmad-agent-bmm-tech-writer",
+        "bmad-agent-bmm-ux-designer",
+        "bmad-bmm-check-implementation-readiness",
+        "bmad-bmm-code-review",
+        "bmad-bmm-correct-course",
+        "bmad-bmm-create-architecture",
+        "bmad-bmm-create-epics-and-stories",
+        "bmad-bmm-create-prd",
+        "bmad-bmm-create-product-brief",
+        "bmad-bmm-create-story",
+        "bmad-bmm-create-ux-design",
+        "bmad-bmm-dev-story",
+        "bmad-bmm-document-project",
+        "bmad-bmm-domain-research",
+        "bmad-bmm-edit-prd",
+        "bmad-bmm-generate-project-context",
+        "bmad-bmm-market-research",
+        "bmad-bmm-qa-generate-e2e-tests",
+        "bmad-bmm-quick-dev",
+        "bmad-bmm-quick-spec",
+        "bmad-bmm-retrospective",
+        "bmad-bmm-sprint-planning",
+        "bmad-bmm-sprint-status",
+        "bmad-bmm-technical-research",
+        "bmad-bmm-validate-prd",
+        "bmad-investigate",
+        "bmad-agent-tech-writer",
+        "bmad-check-implementation-readiness",
+        "bmad-create-epics-and-stories",
+        "bmad-sprint-planning",
+        "bmad-correct-course",
+        "bmad-spec",
+        "bmad-preview-ticketing",
+        "bmad-prfaq",
+        "bmad-product-brief",
+        "bmad-prd",
+        "bmad-sprint-status",
+        "bmad-create-prd",
+        "bmad-edit-prd",
+        "bmad-validate-prd",
+        "bmad-create-story",
+        "bmad-dev-story",
+        "bmad-document-project",
+        "bmad-generate-project-context",
+        "bmad-quick-dev",
+        "bmad-dev-auto",
+        "bmad-qa-generate-e2e-tests"
+      ],
+      "renamed": [
+        {
+          "from": "bmad-ticket",
+          "to": "bmad-agent-po"
+        },
+        {
+          "from": "bmad-checkpoint-preview",
+          "to": "bmad-walkthrough"
+        }
+      ]
+    },
+    {
+      "path": "vendor/bmad/skills/toolsmith/bmod-toolsmith/retired.toml",
+      "removed": [
+        "bmad-agent-builder",
+        "bmad-workflow-builder",
+        "bmad-module-builder",
+        "bmad-bmb-setup"
+      ],
+      "renamed": [
+        {
+          "from": "bmad-eval-runner",
+          "to": "bmad-eval"
+        }
+      ]
+    }
+  ]
+}

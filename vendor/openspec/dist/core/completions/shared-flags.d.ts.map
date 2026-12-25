@@ -1,0 +1,1 @@
+{"version":3,"file":"shared-flags.d.ts","sourceRoot":"","sources":["../../../src/core/completions/shared-flags.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,cAAc,EAAE,MAAM,YAAY,CAAC;AAEjD;;GAEG;AACH,eAAO,MAAM,YAAY;mBAIlB,cAAc;6BAId,cAAc;qBAId,cAAc;4BAId,cAAc;mBAMd,cAAc;oBAMd,cAAc;CACX,CAAC"}
