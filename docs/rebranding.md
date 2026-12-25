@@ -1,6 +1,6 @@
 # Arcwrit compatibility contract
 
-Arcwrit is the new product name, not a second workflow toolkit. The public package is still private (no npm publication), and the GitHub installation source remains `github:rzqllh/Rangkai` until a separately authorized repository rename.
+Arcwrit is the new product name, not a second workflow toolkit. The package remains private (no npm publication). The same public GitHub repository was renamed to `rzqllh/Arcwrit`; the former `rzqllh/Rangkai` URL redirects to it. Use `github:rzqllh/Arcwrit` for new installations.
 
 | Identifier | Treatment |
 |---|---|
