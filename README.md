@@ -9,26 +9,25 @@ workflow CLI.
 
 ## Install from GitHub
 
-Node.js 22.20+ (with npm/npx) is required. After the Arcwrit rebrand is merged,
-the default branch `master` is the rolling installation source. No npm registry
+Node.js 22.20+ (with npm/npx) is required. The default branch `master` is the rolling installation source. No npm registry
 release or publishing step is required.
 
 From your project directory, install for the agents you use:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master arcwrit install --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope project --agents codex,gemini
 ```
 
 For reusable user-level skills across projects, choose global installation:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master arcwrit install --scope global --agents codex,gemini
+npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope global --agents codex,gemini
 ```
 
 Check installation status with the same scope and agent selection:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master arcwrit status --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Arcwrit#master arcwrit status --scope project --agents codex,gemini
 ```
 
 For reproducible installation, replace `#master` with the full commit SHA of a
@@ -36,7 +35,7 @@ verified Arcwrit revision. The following **pre-rebrand** pinned revision was tes
 through direct GitHub installation and must use its original command:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#5e27b57873961da0ab9fead574b28980df6e21b6 rangkai install --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Arcwrit#5e27b57873961da0ab9fead574b28980df6e21b6 rangkai install --scope project --agents codex,gemini
 ```
 
 You can also install a locally packaged tarball without network access:
@@ -57,14 +56,15 @@ overwrite unowned or modified files. The same package provides `status`,
 Run an ordinary update using the new command for the same scope and agents:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master arcwrit update --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Arcwrit#master arcwrit update --scope project --agents codex,gemini
 ```
 
 The old `rangkai` command still works, both names use one installer, and no
 second set of skills is registered. Existing `rangkai` skill IDs, ownership
 manifest, resources and `.rangkai` decision files are intentionally retained.
 User-created or modified files are not silently migrated, overwritten or deleted.
-The GitHub URL is unchanged until the repository is renamed separately.
+The former repository URL `github:rzqllh/Rangkai` redirects to `github:rzqllh/Arcwrit`.
+Use the new URL for new commands and update remembered remotes when convenient.
 
 ## Use in your AI agent
 
