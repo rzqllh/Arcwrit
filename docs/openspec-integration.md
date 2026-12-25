@@ -66,7 +66,7 @@ first failure, returning completed and pending entries.
   existing independent OpenSpec installation.
 - Project initialization creates the planning data tree, not redundant upstream
   tool-specific skills. Installation/update of the merged skills belongs to the
-  Rangkai installer. Upstream UI, feedback submission, completions and interactive
+  Arcwrit installer. Upstream UI, feedback submission, completions and interactive
   CLI conveniences remain source references rather than competing user workflows.
 - The upstream source tree, schema files, role prompts and license are preserved.
   The helper uses compiled engine modules for data operations, not a second parser.

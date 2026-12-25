@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { detectAgents, resolveTargets, runOperation } from '../lib/install.mjs';
 import { parseArgs } from '../bin/rangkai.mjs';
+import { chooseProjectMode, recordDecision, readProjectState } from '../lib/project-state.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function fixture(t) {
@@ -148,7 +149,7 @@ test('non-interactive CLI refuses implicit selection and supports explicit statu
   assert.deepEqual(parseArgs(['remove','--scope','project','--agents','codex','--dry-run']),{operation:'uninstall',dryRun:true,scope:'project',agents:'codex'});
   const version = spawnSync(process.execPath,[cli,'--help'],{encoding:'utf8'});
   assert.equal(version.status,0);
-  assert.match(version.stdout,/Rangkai skills installer/);
+  assert.match(version.stdout,/Arcwrit skills installer/);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rangkai-cli-status-'));
   t.after(() => fs.rmSync(cwd, { recursive:true, force:true }));
   for (const args of [[], ['--dry-run']]) {
@@ -241,4 +242,69 @@ test('runtime archive fails closed on traversal, duplicates, unsafe types, check
     assert.throws(() => f.run(), error);
     assert.deepEqual(fs.readdirSync(f.cwd), []);
   });
+});
+
+
+test('Arcwrit package exposes one canonical implementation through both CLI names', (t) => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'));
+  assert.equal(pkg.name, 'arcwrit');
+  assert.equal(pkg.private, true);
+  assert.equal(pkg.bin.arcwrit, './bin/arcwrit.mjs');
+  assert.equal(pkg.bin.rangkai, pkg.bin.arcwrit);
+  assert.equal(lock.packages[''].name, pkg.name);
+  assert.equal(lock.packages[''].version, pkg.version);
+  assert.deepEqual(lock.packages[''].bin, { arcwrit: 'bin/arcwrit.mjs', rangkai: 'bin/arcwrit.mjs' });
+  const f = fixture(t);
+  for (const name of ['arcwrit', 'rangkai']) {
+    const result = spawnSync(process.execPath, [path.join(ROOT, `bin/${name}.mjs`), '--help'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Arcwrit skills installer/);
+    assert.match(result.stdout, /rangkai remains a compatible command alias/);
+    const status = spawnSync(process.execPath, [path.join(ROOT, `bin/${name}.mjs`), 'status', '--scope', 'project', '--agents', 'codex'], { cwd: f.cwd, encoding: 'utf8' });
+    assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stdout, /codex: not-installed/);
+  }
+});
+
+test('Arcwrit upgrades and removes legacy schema-1 project and global installs without renaming skills or user state', (t) => {
+  const f = fixture(t);
+  const agents = ['codex', 'gemini'];
+  fs.writeFileSync(path.join(f.pkg, 'package.json'), JSON.stringify({ name: 'rangkai-skills', version: '0.1.0' }));
+  const installed = ['project', 'global'].flatMap(scope => f.run({ scope, agents }));
+  chooseProjectMode(f.cwd, { mode: 'existing', confirmed: true, expectedRevision: 0 });
+  recordDecision(f.cwd, { key: 'database', action: 'confirm', value: 'SQLite', reason: 'Legacy fixture', confirmed: true, expectedRevision: 1 });
+  const originalState = readProjectState(f.cwd);
+  const statePath = path.join(f.cwd, '.rangkai/decisions.json');
+  const originalBytes = fs.readFileSync(statePath);
+  for (const row of installed) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(row.resourcesRoot, '.rangkai-install.json'), 'utf8'));
+    assert.equal(manifest.owner, 'rangkai-skills');
+    assert.equal(manifest.schema, 1);
+    assert.equal(manifest.version, '0.1.0');
+    const custom = path.join(row.skillsRoot, 'user-owned');
+    fs.mkdirSync(custom);
+    fs.writeFileSync(path.join(custom, 'SKILL.md'), '# user-owned');
+  }
+  fs.writeFileSync(path.join(f.pkg, 'package.json'), JSON.stringify({ name: 'arcwrit', version: '0.1.1' }));
+  fs.writeFileSync(path.join(f.pkg, 'skills/rangkai-plan/SKILL.md'), '# Arcwrit plan');
+  for (const scope of ['project', 'global']) {
+    assert.ok(f.run({ scope, agents, operation: 'status' }).every(row => row.version === '0.1.0'));
+    f.run({ scope, agents, operation: 'update' });
+    for (const row of f.run({ scope, agents, operation: 'status' })) {
+      assert.equal(row.version, '0.1.1');
+      assert.deepEqual(fs.readdirSync(row.skillsRoot).sort(), ['rangkai-plan', 'rangkai-review', 'user-owned']);
+      assert.equal(fs.readFileSync(path.join(row.skillsRoot, 'rangkai-plan/SKILL.md'), 'utf8'), '# Arcwrit plan');
+      assert.equal(path.basename(row.resourcesRoot), 'rangkai-resources');
+      assert.equal(JSON.parse(fs.readFileSync(path.join(row.resourcesRoot, '.rangkai-install.json'), 'utf8')).owner, 'rangkai-skills');
+    }
+    f.run({ scope, agents, operation: 'uninstall' });
+    for (const row of f.run({ scope, agents, operation: 'status' })) {
+      assert.equal(row.status, 'not-installed');
+      assert.equal(fs.readFileSync(path.join(row.skillsRoot, 'user-owned/SKILL.md'), 'utf8'), '# user-owned');
+    }
+  }
+  assert.deepEqual(readProjectState(f.cwd), originalState);
+  assert.deepEqual(fs.readFileSync(statePath), originalBytes);
+  assert.equal(fs.existsSync(path.join(f.cwd, '.arcwrit')), false);
 });

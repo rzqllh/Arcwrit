@@ -1,10 +1,10 @@
 ---
 name: rangkai-review
-description: "Verify actual implementation against specifications, evaluate docs/code/UI, run Anti-Slop quality gates, independent code review, accessibility, responsive, performance, copy/comment checks or retrospective."
+description: "Arcwrit: Verify actual implementation against specifications, evaluate docs/code/UI, run Anti-Slop quality gates, independent code review, accessibility, responsive, performance, copy/comment checks or retrospective."
 license: MIT
 ---
 
-# rangkai review
+# Arcwrit: review
 
 Identify scope (full or targeted), base/diff, requirements and important user journeys; inspect actual files and behavior. Use independent perspectives for contract, edge cases, security, data, reliability, performance, design and tests when useful. Trace every accepted requirement and scenario to implementation and executed checks, separating completeness, correctness and coherence from mere artifact existence. Report findings with severity, location, reproduction, expected vs actual and actionable fix; do not rubber-stamp. Offer read-only review, permitted fix/handoff or comments only when authorized.
 For generated or modified work, apply relevant Anti-Slop rules during work; after work run scoped/full audit with explicit results. Open the *entire* applicable pinned rulebook(s) listed below to retain every rule, numbered R01–R40, hard gate, purpose gate, liveliness/energy/rhythm/motion and craftsmanship. UI rules cover hierarchy, styling, consistency, controls, semantic browser platform and web-vitals baseline; mobile rules cover reflow and touch; copy rules cover human language and useful labels; code rules cover comment hygiene, not behavior rewrites; human rules cover contrast, semantics, keyboard, focus, accessibility and actual barriers. Do not equate absent evidence to PASS. Check actual screens and interactions where relevant; use contrast-check.py or equivalent locally after preflight, not an automatically activated MCP server. Return per-rule PASS/FAIL/not-applicable/not-tested with evidence and resolve serious findings before claiming verified. For pixel reproduction only use rangkai-pixel, which defers normal Anti-Slop polish until fidelity gate.

@@ -1,4 +1,6 @@
-# Rangkai (working name)
+# Arcwrit
+
+Formerly Rangkai. The same skills, reference sources and project history, with a new name.
 
 A skills-first development toolkit: discover the problem, choose the documents
 you need, make explicit decisions, and carry a change through implementation
@@ -7,31 +9,31 @@ workflow CLI.
 
 ## Install from GitHub
 
-Node.js 22.20+ (with npm/npx) is required. After the skills toolkit is merged,
+Node.js 22.20+ (with npm/npx) is required. After the Arcwrit rebrand is merged,
 the default branch `master` is the rolling installation source. No npm registry
 release or publishing step is required.
 
 From your project directory, install for the agents you use:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master rangkai install --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Rangkai#master arcwrit install --scope project --agents codex,gemini
 ```
 
 For reusable user-level skills across projects, choose global installation:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master rangkai install --scope global --agents codex,gemini
+npx --yes --package=github:rzqllh/Rangkai#master arcwrit install --scope global --agents codex,gemini
 ```
 
 Check installation status with the same scope and agent selection:
 
 ```sh
-npx --yes --package=github:rzqllh/Rangkai#master rangkai status --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Rangkai#master arcwrit status --scope project --agents codex,gemini
 ```
 
 For reproducible installation, replace `#master` with the full commit SHA of a
-verified revision. For example, the following toolkit revision was tested
-through direct GitHub installation:
+verified Arcwrit revision. The following **pre-rebrand** pinned revision was tested
+through direct GitHub installation and must use its original command:
 
 ```sh
 npx --yes --package=github:rzqllh/Rangkai#5e27b57873961da0ab9fead574b28980df6e21b6 rangkai install --scope project --agents codex,gemini
@@ -40,7 +42,7 @@ npx --yes --package=github:rzqllh/Rangkai#5e27b57873961da0ab9fead574b28980df6e21
 You can also install a locally packaged tarball without network access:
 
 ```sh
-npx --offline --yes --package=/absolute/path/to/rangkai-skills-0.1.0.tgz rangkai install --scope project --agents codex,gemini
+npx --offline --yes --package=/absolute/path/to/arcwrit-0.1.1.tgz arcwrit install --scope project --agents codex,gemini
 ```
 
 Omit scope and agent flags for interactive terminal selection, and use
@@ -50,9 +52,25 @@ outside skill discovery. Shared roots are deduplicated; installation refuses to
 overwrite unowned or modified files. The same package provides `status`,
 `update`, and `uninstall`; the update command only uses the package you invoke.
 
+### Already using Rangkai?
+
+Run an ordinary update using the new command for the same scope and agents:
+
+```sh
+npx --yes --package=github:rzqllh/Rangkai#master arcwrit update --scope project --agents codex,gemini
+```
+
+The old `rangkai` command still works, both names use one installer, and no
+second set of skills is registered. Existing `rangkai` skill IDs, ownership
+manifest, resources and `.rangkai` decision files are intentionally retained.
+User-created or modified files are not silently migrated, overwritten or deleted.
+The GitHub URL is unchanged until the repository is renamed separately.
+
 ## Use in your AI agent
 
-Start by invoking the **rangkai** skill in your agent, not a terminal command.
+Arcwrit is the toolkit name; start by invoking its **rangkai** skill ID in
+your agent, not a terminal command. The stable discovery IDs below have not
+changed, so existing workflows and saved instructions still work.
 Say what you want to accomplish. Choose a fresh project or continue an
 existing one, and pick which artifacts to generate or skip. You can also
 invoke a specific skill directly:

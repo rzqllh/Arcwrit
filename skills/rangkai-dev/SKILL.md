@@ -1,10 +1,10 @@
 ---
 name: rangkai-dev
-description: "Implement an approved change, build, automate, debug, refactor, simplify, test, walk through code, or resume delivery from task state."
+description: "Arcwrit: Implement an approved change, build, automate, debug, refactor, simplify, test, walk through code, or resume delivery from task state."
 license: MIT
 ---
 
-# rangkai dev
+# Arcwrit: dev
 
 Select the active approved change and current task DAG. Inspect callers, invariants, actual code and tests. Use direct build or autonomous orchestration only within scope; clarify material ambiguity, keep parallel ownership disjoint, and avoid overengineering. For bugs reproduce first and isolate cause; for refactors protect behavior via regression tests; for features implement complete vertical slices with tests. Apply one task at a time or conflict-free batches, record evidence and only check tasks after their criteria pass. If implementation reveals gaps, pause affected work, update the change and ask about materially different behavior. Perform development checks for code quality and user-facing output via rangkai-review, choose review depth (low/medium/high or none only as explicitly justified), and report unsupported checks. Guided walkthrough mode presents actual code block-by-block with rationale and checkpoints, not just a high-level summary. Retrospective and final evidence belong to rangkai-review; archive only via rangkai-archive.
 

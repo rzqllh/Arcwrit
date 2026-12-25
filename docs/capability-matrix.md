@@ -1,6 +1,6 @@
 # Upstream capability matrix
 
-Rangkai is an independent skills-first package. This matrix is derived from the pinned source trees, not from README feature claims. Each pointer is relative to the installed resource root. An available route is not by itself a claim of executed parity. Optional modules remain selectable; no source capability is removed merely because two workflows overlap.
+Arcwrit is an independent skills-first package. This matrix is derived from the pinned source trees, not from README feature claims. Each pointer is relative to the installed resource root. An available route is not by itself a claim of executed parity. Optional modules remain selectable; no source capability is removed merely because two workflows overlap.
 
 ## Rules for merging
 

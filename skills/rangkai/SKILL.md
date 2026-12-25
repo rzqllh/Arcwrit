@@ -1,10 +1,12 @@
 ---
 name: rangkai
-description: "Choose and coordinate the right Rangkai workflow; use for project setup, onboarding, help, initiative management, status, existing or fresh project, updates, and capability discovery."
+description: "Choose and coordinate the right Arcwrit workflow; use for project setup, onboarding, help, initiative management, status, existing or fresh project, updates, and capability discovery."
 license: MIT
 ---
 
-# rangkai
+# Arcwrit
+
+Arcwrit is the product name. The actionable skill ID remains `rangkai`, so a request for Arcwrit selects this same skill without creating a duplicate installation.
 
 Begin with what the person wants to achieve and inspect the existing project before asking. Offer **Fresh start** or **Continue existing**; never initialize over existing artifacts. Show a small capability menu matching the goal, including optional founder, creative and toolsmith workflows. For a new project, ask which deliverables to generate or skip using rangkai-documents, and proceed without making them choose internal tooling. Offer a guided onboarding through a tiny, real change when useful. For status, read actual artifacts and task evidence, identify the current initiative and pending decisions, and distinguish structurally present from verified done. Select one initiative explicitly if multiple match. Setup, repair, migration, version and configuration diagnosis belong here; use the installed package manager entrypoint only for installing/updating/removing skills, and rangkai-context for workspace state. Never start a web service or invoke upstream installers. Route old commands by the table in references/routing.md. A user can invoke any merged skill directly; do not chain all skills by default.
 
