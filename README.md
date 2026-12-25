@@ -5,17 +5,46 @@ you need, make explicit decisions, and carry a change through implementation
 and evidence-based review. No web app, required cloud account, or separate
 workflow CLI.
 
-## Install a local release
+## Install from GitHub
 
-Node.js 22.20+ is required. From a project directory, use the packaged tarball
-(the final npm name has not been decided):
+Node.js 22.20+ (with npm/npx) is required. After the skills toolkit is merged,
+the default branch `master` is the rolling installation source. No npm registry
+release or publishing step is required.
+
+From your project directory, install for the agents you use:
 
 ```sh
-npx --offline --package /absolute/path/to/rangkai-skills-0.1.0.tgz rangkai install --scope project --agents codex,gemini
+npx --yes --package=github:rzqllh/Rangkai#master rangkai install --scope project --agents codex,gemini
 ```
 
-Omit flags for terminal selection, use `--scope global` for reusable user-level
-skills, and `--dry-run` to preview. Skills live in the selected agent's conventional
+For reusable user-level skills across projects, choose global installation:
+
+```sh
+npx --yes --package=github:rzqllh/Rangkai#master rangkai install --scope global --agents codex,gemini
+```
+
+Check installation status with the same scope and agent selection:
+
+```sh
+npx --yes --package=github:rzqllh/Rangkai#master rangkai status --scope project --agents codex,gemini
+```
+
+For reproducible installation, replace `#master` with the full commit SHA of a
+verified revision. For example, the following toolkit revision was tested
+through direct GitHub installation:
+
+```sh
+npx --yes --package=github:rzqllh/Rangkai#5e27b57873961da0ab9fead574b28980df6e21b6 rangkai install --scope project --agents codex,gemini
+```
+
+You can also install a locally packaged tarball without network access:
+
+```sh
+npx --offline --yes --package=/absolute/path/to/rangkai-skills-0.1.0.tgz rangkai install --scope project --agents codex,gemini
+```
+
+Omit scope and agent flags for interactive terminal selection, and use
+`--dry-run` to preview. Skills live in the selected agent's conventional
 discovery directory. Supporting upstream resources live in a sibling directory,
 outside skill discovery. Shared roots are deduplicated; installation refuses to
 overwrite unowned or modified files. The same package provides `status`,
@@ -64,7 +93,7 @@ documentation for exact reference and runtime coverage.
 
 `npm test` checks the installer, catalog and state helpers, capability routing,
 and available integration fixtures. `npm pack` builds the local install archive.
-This working candidate has not been published to npm.
+The package is private to prevent accidental npm publication; GitHub installation remains available.
 
 [Upstream notices](THIRD_PARTY_NOTICES.md) ·
 [Skill routing](docs/skill-routing.md) ·
