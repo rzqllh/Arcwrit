@@ -1,118 +1,74 @@
 # Arcwrit
 
-Formerly Rangkai. The same skills, reference sources and project history, with a new name.
+**Turn ideas into buildable plans, one decision at a time.**
 
-A skills-first development toolkit: discover the problem, choose the documents
-you need, make explicit decisions, and carry a change through implementation
-and evidence-based review. No web app, required cloud account, or separate
-workflow CLI.
+Arcwrit is a collection of development skills for AI coding assistants. Describe what you want to build, choose the documents you actually need, and carry those decisions from discovery to implementation and evidence-based review.
 
-## Install from GitHub
+Use it for a small feature, a new product, or an existing codebase. You don't need to learn a separate workflow CLI, run a web server, or sign up for another cloud service. Your own assistant does the work in your project.
 
-Node.js 22.20+ (with npm/npx) is required. The default branch `master` is the rolling installation source. No npm registry
-release or publishing step is required.
+## Get started
 
-From your project directory, install for the agents you use:
+**1. Install the skills.** Open a terminal with [Node.js](https://nodejs.org/) 22.20 or newer and npm/npx. Run this command from your project folder:
+
+```sh
+npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install
+```
+
+Choose **project** to install for this project, or **global** to reuse the skills across projects. Choose your AI assistant from the interactive list.
+
+Prefer an explicit command? For example, install for Codex and Gemini CLI:
 
 ```sh
 npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope project --agents codex,gemini
 ```
 
-For reusable user-level skills across projects, choose global installation:
+**2. Open your AI assistant.** Reload the skills if needed, then invoke the installed `rangkai` skill. Arcwrit is the product name; `rangkai` remains the skill identifier for compatibility. Tell the assistant what you want in everyday language:
 
-```sh
-npx --yes --package=github:rzqllh/Arcwrit#master arcwrit install --scope global --agents codex,gemini
-```
+> Use the rangkai skill to help me plan a booking app. Start fresh. Recommend the documents I need, ask before generating each one, and keep the first release small.
 
-Check installation status with the same scope and agent selection:
+**3. Choose what to generate.** The skill asks whether to start fresh or continue existing work, then recommends relevant artifacts. Choose Generate or Skip individually. Review drafts and resolve questions when they matter; an undecided item does not become a rule.
 
-```sh
-npx --yes --package=github:rzqllh/Arcwrit#master arcwrit status --scope project --agents codex,gemini
-```
+## What you can do
 
-For reproducible installation, replace `#master` with the full commit SHA of a
-verified Arcwrit revision. The following **pre-rebrand** pinned revision was tested
-through direct GitHub installation and must use its original command:
+| Goal | Arcwrit workflow |
+| --- | --- |
+| Understand a product idea | Discovery, product brief, business case or customer research |
+| Define what to build | Product requirements (PRD), specifications and acceptance criteria |
+| Decide how to build it | Architecture, API design, design direction and decision records |
+| Plan implementation | Change proposals, task breakdowns and incremental development |
+| Improve an existing app | Inspect current code and documents, propose a targeted change, preserve existing work |
+| Verify and finish | Code review, tests, UX checks, evidence and specification archive |
 
-```sh
-npx --yes --package=github:rzqllh/Arcwrit#5e27b57873961da0ab9fead574b28980df6e21b6 rangkai install --scope project --agents codex,gemini
-```
+Optional workflows cover founder research, creative work, pixel comparisons and skill authoring. Use only the ones you need. See the [user guide](docs/user-guide.md) for actual skill IDs and supported document examples.
 
-You can also install a locally packaged tarball without network access:
+## How it works
 
-```sh
-npx --offline --yes --package=/absolute/path/to/arcwrit-0.1.1.tgz arcwrit install --scope project --agents codex,gemini
-```
+- **Fresh or existing:** start a new project, or inspect the current work and continue without replacing valid documents.
+- **Generate or skip:** choose deliverables individually instead of filling every template.
+- **Decisions that can change:** distinguish confirmed decisions from proposals and unresolved choices. If a later request conflicts, compare alternatives and decide whether to revise the standing rule or make an exception for this scope.
+- **One change at a time:** reuse the project's existing documents and link overlapping requirements instead of creating competing sources of truth.
+- **Evidence before completion:** distinguish a draft, a test result, and a verified implementation. Optional helpers require their real tools and dependencies.
 
-Omit scope and agent flags for interactive terminal selection, and use
-`--dry-run` to preview. Skills live in the selected agent's conventional
-discovery directory. Supporting upstream resources live in a sibling directory,
-outside skill discovery. Shared roots are deduplicated; installation refuses to
-overwrite unowned or modified files. The same package provides `status`,
-`update`, and `uninstall`; the update command only uses the package you invoke.
+## Installation and compatibility
 
-### Already using Rangkai?
+Arcwrit provides installation targets for Codex, Gemini CLI, Antigravity, OpenCode, Claude Code, Cursor, Cline, Amp, Hermes Agent, GitHub Copilot, Kimi Code, DeepSeek Harness, Muse Code, Kilo Code, Qoder, Pi, Qwen Code and the shared `.agents` convention. These are installer-supported discovery paths, not a claim that every assistant has been tested end to end. See the [agent and installer reference](docs/user-guide.md#installation-reference).
 
-Run an ordinary update using the new command for the same scope and agents:
+Use the CLI only to install, update, check status or uninstall skills. Normal development happens inside your assistant. The package is private to prevent accidental npm publication, but installable directly from this public GitHub repository. No separate npm registry release is required.
+
+**Already using Rangkai?** Use the same scope and agent selection with the new command:
 
 ```sh
 npx --yes --package=github:rzqllh/Arcwrit#master arcwrit update --scope project --agents codex,gemini
 ```
 
-The old `rangkai` command still works, both names use one installer, and no
-second set of skills is registered. Existing `rangkai` skill IDs, ownership
-manifest, resources and `.rangkai` decision files are intentionally retained.
-User-created or modified files are not silently migrated, overwritten or deleted.
-The former repository URL `github:rzqllh/Rangkai` redirects to `github:rzqllh/Arcwrit`.
-Use the new URL for new commands and update remembered remotes when convenient.
+The old `rangkai` command, 17 skill IDs and existing project decisions remain compatible. Installations are not duplicated, and the former GitHub repository URL redirects here. See the [compatibility contract](docs/rebranding.md).
 
-## Use in your AI agent
+## Upstream credits
 
-Arcwrit is the toolkit name; start by invoking its **rangkai** skill ID in
-your agent, not a terminal command. The stable discovery IDs below have not
-changed, so existing workflows and saved instructions still work.
-Say what you want to accomplish. Choose a fresh project or continue an
-existing one, and pick which artifacts to generate or skip. You can also
-invoke a specific skill directly:
+Arcwrit is an independent integration of [OpenSpec](https://github.com/Fission-AI/OpenSpec) for specification-driven changes, [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) for discovery and development workflows, and [Anti-Slop](https://github.com/miqdadbadjuber/anti-slop) for design, accessibility, copy and code quality. It is not endorsed by the upstream projects. Overlapping workflows share a single entrypoint; pinned upstream source, licensing and attribution are preserved.
 
-| Skill | Purpose |
-|---|---|
-| rangkai-discovery | Clarify goals, context and scope |
-| rangkai-research | Evidence and technical/domain research |
-| rangkai-facilitate | Interviews, clarification, discussion |
-| rangkai-documents | Select and generate development documents |
-| rangkai-change | Propose, update, apply and track changes |
-| rangkai-architecture | Architecture, interfaces and design decisions |
-| rangkai-design | UX/UI and design quality |
-| rangkai-tasks | Break changes into implementable tasks |
-| rangkai-dev | Implementation and regression prevention |
-| rangkai-review | Evidence-based review and validation |
-| rangkai-pixel | Optional visual comparison and pixel workflows |
-| rangkai-archive | Synchronize specifications and archive changes |
-| rangkai-context | Project context, decision history and configuration |
-| rangkai-founder | Optional founder/product research workflows |
-| rangkai-creative | Optional creative workshops |
-| rangkai-toolsmith | Optional custom skills and workflow tools |
+[Source pins and license notices](THIRD_PARTY_NOTICES.md) · [Capability matrix](docs/capability-matrix.md) · [Skill routing](docs/skill-routing.md)
 
-The catalog enumerates specific artifacts and originating upstream capabilities.
-A skipped document is not silently required. Confirmed decisions are different
-from proposals; a later contradiction can lead to a standing revision or a
-scoped exception, with history preserved. A standing revision leaves existing
-scope exceptions effective and flags them for review; each remains until
-explicitly revised or withdrawn in that scope. It is never necessary to
-pre-decide every future scenario.
+## Development
 
-Repository and document edits are only performed within authorized project scope.
-Optional Python helpers may require Python and specifically documented dependencies;
-there is no automatic global installation. See the capability matrix and routing
-documentation for exact reference and runtime coverage.
-
-## Development and credits
-
-`npm test` checks the installer, catalog and state helpers, capability routing,
-and available integration fixtures. `npm pack` builds the local install archive.
-The package is private to prevent accidental npm publication; GitHub installation remains available.
-
-[Upstream notices](THIRD_PARTY_NOTICES.md) ·
-[Skill routing](docs/skill-routing.md) ·
-[Capability matrix](docs/capability-matrix.md)
+Run `npm test` to verify the installer, catalog, decision-state helpers and available native runtime fixtures. Run `npm pack` to build an installable local archive. Read the [implementation audit](docs/implementation-audit.md) for coverage and limits.
