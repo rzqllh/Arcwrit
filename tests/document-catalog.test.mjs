@@ -45,6 +45,40 @@ test('catalog retains every facilitated BMAD template, canonical IDs, outputs, c
   assert.equal(catalog.retired.reduce((total, item) => total + item.removed.length, 0), 96);
 });
 
+test('BMAD catalog indexes the actual installed template and method files, not merely totals', async () => {
+  const catalog = JSON.parse(await readFile(path.join(root, 'lib/catalog.json'), 'utf8'));
+  const skillsDir = 'vendor/bmad/skills';
+  const files = (await readdir(path.join(root, skillsDir), { recursive: true, withFileTypes: true }))
+    .filter(entry => entry.isFile())
+    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+  const templates = files.filter(file => /\/doc-templates\/template-[^/]+\.md$/.test(file)).sort();
+  const registered = catalog.artifacts.filter(a => a.template.upstream === 'bmad' && a.template.path.includes('/doc-templates/template-'));
+  assert.deepEqual(registered.map(a => a.template.path).sort(), templates);
+  const methods = files.filter(file => /\/(?:methods(?:-[^/]*)?|brain-methods)\.csv$/.test(file)).sort();
+  assert.deepEqual(catalog.methodCatalogs.map(c => c.path).sort(), methods);
+  for (const artifact of registered) {
+    const template = await readFile(path.join(root, artifact.template.path), 'utf8');
+    const frontmatter = template.split(/^---\r?$/m)[1];
+    assert.ok(frontmatter, artifact.id);
+    for (const key of ['guidance', 'rubric', 'methods']) {
+      const value = frontmatter.match(new RegExp(`^${key}: *([^\\r\\n]+)$`, 'm'))?.[1]?.trim();
+      if (!value) {
+        assert.ok(key === 'methods' || !artifact[key], `${artifact.id}: unexpected ${key}`);
+        continue;
+      }
+      const expected = path.posix.join(path.posix.dirname(artifact.template.path), value);
+      if (key === 'methods') assert.ok(methods.includes(expected), `${artifact.id}: missing ${expected}`);
+      else assert.equal(artifact[key], expected, `${artifact.id}: mismatched ${key}`);
+    }
+  }
+  for (const method of catalog.methodCatalogs) {
+    const source = await readFile(path.join(root, method.path), 'utf8');
+    const records = source.trimEnd().split(/\r?\n/);
+    assert.equal(records[0], method.columns.join(','), method.path);
+    assert.equal(records.length - 1, method.rows, method.path);
+  }
+});
+
 test('resolve canonical, unambiguous aliases, and explicit category without guessing conflicts', async () => {
   assert.equal((await getArtifact('prd')).id, 'dev/prd');
   assert.equal((await getArtifact('founder/proposal')).category, 'founder');
