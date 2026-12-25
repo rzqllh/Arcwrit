@@ -1,0 +1,56 @@
+name: Verify Rangkai
+
+'on':
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rangkai-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Install test prerequisites
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python3 -m venv "$RUNNER_TEMP/rangkai-venv"
+          "$RUNNER_TEMP/rangkai-venv/bin/python" -m pip install --only-binary=:all: PyYAML==6.0.3 numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 playwright==1.62.0
+          echo "$RUNNER_TEMP/rangkai-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify actual upstream runtimes and installer
+        shell: bash
+        run: |
+          node --test --test-reporter=tap tests/*.test.mjs | tee "$RUNNER_TEMP/tests.tap"
+          grep -x '# skipped 0' "$RUNNER_TEMP/tests.tap"
+      - name: Verify native Anti-Slop browser capture
+        run: |
+          python -m playwright install --with-deps chromium
+          printf '%s' '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;box-sizing:border-box}h1{font-size:1.5rem}</style><h1>Rangkai fixture</h1><p>Local responsive sample</p>' > "$RUNNER_TEMP/fixture.html"
+          python vendor/anti-slop/skills/antislop-pixel/scripts/render.py "$RUNNER_TEMP/fixture.html" "$RUNNER_TEMP/fixture.png" --width 390 --height 844 --strict
+      - name: Check installable package content
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/package.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const [{files}]=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/package.json"));
+            const paths=new Set(files.map(f=>f.path));
+            for (const required of ["bin/rangkai.mjs","lib/catalog.json","skills/rangkai/SKILL.md","vendor/openspec/runtime-dependencies.tar.gz","vendor/openspec/runtime-dependencies.sha256.json","THIRD_PARTY_NOTICES.md"]) {
+              if (!paths.has(required)) throw new Error("Missing packaged file: "+required);
+            }
+            if (!files.some(f=>f.path.startsWith("vendor/openspec/dist/cli/"))) throw new Error("Missing OpenSpec CLI runtime");
+          '
