@@ -1,72 +1,84 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { catalog, type CatalogTemplate } from '../catalog'
-import { createWorkspace, renameProject, addDecision, editDecision, deleteDecision, unlinkDecision, setDecisionState, addCustomTemplate, editCustomTemplate, deleteCustomTemplate, removeDocument, restoreDocument, reorderDocument, setExportExcluded } from '../domain/workspace'
+import { catalog } from '../catalog'
+import { createWorkspace, renameProject, addDecision, editDecision, deleteDecision, addCustomTemplate, editCustomTemplate, deleteCustomTemplate, removeDocument, restoreDocument, setExportExcluded } from '../domain/workspace'
 import { createDocument, getCompletion } from '../domain/document'
-import type { Workspace, Document, Decision, TemplateSnapshot, Question, CustomTemplate } from '../domain/schema'
+import type { Workspace, Document, TemplateSnapshot, Question } from '../domain/schema'
 import { MemoryRepository } from '../storage/memory'
+import { DurableRepository } from '../storage/durable'
 import { normalizeLegacy, serializeBackup } from '../storage/migration'
-import { createZip, detectSecretWarnings, selectExportable } from '../features/export/export-files'
+import { createZip, selectExportable } from '../features/export/export-files'
 import { DocumentEditor } from '../features/editor/DocumentEditor'
 import { InterviewPanel } from '../features/interview/InterviewPanel'
+import { go, useRoute, type View } from './router'
+import { snapshot, customSnapshot } from '../catalog/snapshot'
+import type { Modal } from './contracts'
+import { Field } from './ui'
+import { Header, Sidebar, Inspector, MobileNav, WorkflowSteps } from './WorkspaceShell'
+import { ProjectsPage } from '../features/projects/ProjectsPage'
+import { ChecklistPage } from '../features/checklist/ChecklistPage'
+import { DocumentsPage } from '../features/documents/DocumentsPage'
+import { DecisionsPage } from '../features/decisions/DecisionsPage'
+import { ExportPage } from '../features/export/ExportPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
 import '../styles/studio.css'
+import '../styles/workspace-design.css'
 
-type View='projects'|'checklist'|'interview'|'documents'|'review'|'decisions'|'export'|'settings'
-type Modal={kind:'project';item?:Workspace}|{kind:'delete-project';item:Workspace}|{kind:'decision';item?:Decision}|{kind:'delete-decision';item:Decision}|{kind:'custom';item?:CustomTemplate}|{kind:'delete-template';item:CustomTemplate}
-const snapshot=(t:CatalogTemplate):TemplateSnapshot=>({id:t.key,title:t.name,filename:t.file,revision:0,questions:t.qs.map(q=>({...q,options:[...q.options]}))})
-const customSnapshot=(t:CustomTemplate):TemplateSnapshot=>({id:t.id,title:t.title,filename:t.filename,revision:t.revision,questions:t.questions})
 const freshQuestion=():Question=>({id:crypto.randomUUID(),title:'',prompt:'',options:[],example:''})
 function makeProject(name:string,description:string,preset:string){
  let w=createWorkspace(name,description,preset)
  for(const t of catalog.filter(t=>preset==='lean'?['brief','prd','plan','agents'].includes(t.key):preset==='frontend'?t.core&&t.key!=='db':t.core))w=createDocument(w,snapshot(t))
  return w
 }
-function demo(){const w=makeProject('Fieldnotes','Help independent designers turn scattered client feedback into traceable revision tasks.','app');return {...w,project:{...w.project,isDemo:true}}}
+export function demo(){const w=makeProject('Fieldnotes','Help independent designers turn scattered client feedback into traceable revision tasks.','app');return {...w,project:{...w.project,isDemo:true}}}
 function triggerDownload(name:string,blob:Blob){const url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download=name;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function defaultName(w:Workspace){return w.project.name.normalize('NFC').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'arcwrit-project'}
-const BUTTONS=['Checklist','Interview','Documents','Export'] as const
-const VIEWS:Record<typeof BUTTONS[number],View>={Checklist:'checklist',Interview:'interview',Documents:'documents',Export:'export'}
-const showStatus=(d:Document)=>({pending:'To interview',interview:'In progress',draft:'Draft',approved:'Approved'})[d.status]
 const showError=(e:unknown)=>e instanceof Error?e.message:'Unable to complete action'
-function Field({label,name,defaultValue='',multi=false,required=true}:{label:string;name:string;defaultValue?:string;multi?:boolean;required?:boolean}){return <label className="field">{label}{multi?<textarea name={name} defaultValue={defaultValue} required={required}/>:<input name={name} defaultValue={defaultValue} required={required}/>}</label>}
-function Page({title,description,children}:{title:string;description:string;children:ReactNode}){return <section className="page"><h1>{title}</h1><p className="subtle">{description}</p>{children}</section>}
-export function App(){
- const [repository]=useState(()=>new MemoryRepository([demo()]))
+
+export function App({persistent}:{persistent?:DurableRepository}={}){
+ const [repository]=useState(()=>persistent??new MemoryRepository([demo()]))
  const [projects,setProjects]=useState(()=>repository.list())
- const [active,setActive]=useState(projects[0]?.project.id??'')
- const w=projects.find(x=>x.project.id===active)
- const [view,setView]=useState<View>('checklist')
- const [docId,setDocId]=useState('')
- const [questionId,setQuestionId]=useState<string>()
- const [focusDecision,setFocusDecision]=useState<string>()
+ useEffect(()=>persistent?.subscribe(()=>setProjects(persistent.list())),[persistent])
+ const route=useRoute(projects),view=route.view
+ const w=projects.find(x=>x.project.id===route.projectId)??(route.view==='projects'?projects[0]:undefined)
+ const docId='docId' in route?route.docId:''
+ const questionId=route.view==='interview'?route.questionId:undefined
+ const focusDecision=route.view==='decisions'?route.decisionId:undefined
+ const [resumeDocs,setResumeDocs]=useState<Record<string,string>>({})
  const [filter,setFilter]=useState<'core'|'extra'|'all'>('core')
  const [query,setQuery]=useState('')
  const [modal,setModal]=useState<Modal|null>(null)
  const [error,setError]=useState('')
  const [toast,setToast]=useState('')
+ useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(timer)},[toast])
  const [recoverRaw,setRecoverRaw]=useState('')
  const [theme,setTheme]=useState('light')
  const [accent,setAccent]=useState('green')
  const [density,setDensity]=useState('comfortable')
  const [questions,setQuestions]=useState<Question[]>([])
  const [busy,setBusy]=useState(false)
+ const [contextOpen,setContextOpen]=useState(false)
+ useEffect(()=>{const clear=()=>{setModal(null);setContextOpen(false);setError('')};window.addEventListener('popstate',clear);return()=>window.removeEventListener('popstate',clear)},[])
  function refresh(){setProjects(repository.list())}
  function update(next:Workspace){if(!w)throw new Error('Select a project');repository.save(next,w.project.revision);refresh()}
  function safe(fn:()=>void){try{fn();setError('');return true}catch(e){setError(showError(e));return false}}
  function showModal(next:Modal){setError('');setModal(next);if(next.kind==='custom')setQuestions(next.item?structuredClone(next.item.questions):[freshQuestion()])}
  function closeModal(){setModal(null);setError('')}
- function activate(x:Workspace){setActive(x.project.id);setView('checklist');setDocId('');setQuestionId(undefined);setError('')}
- function openDoc(d:Document,interview=false,q?:string){setDocId(d.id);setQuestionId(q);setView(interview||d.status==='pending'||d.status==='interview'?'interview':'review')}
- function finish(d:Document){if(!w)return;const c=getCompletion(w,d.id);const q=c.reasons.find(r=>r.code==='unanswered-question'||r.code==='uncommitted-answer');const linked=c.reasons.find(r=>r.code==='open-decision');if(q)openDoc(d,true,q.questionId);else if(linked){setFocusDecision(linked.decisionId);setView('decisions')}else openDoc(d,d.origin==='interview'&&!d.markdown)}
- function navigate(next:View){setError('');if(next==='interview'&&w){const d=w.documents.find(d=>d.id===docId&&d.included&&d.origin==='interview')||w.documents.find(d=>d.included&&d.origin==='interview'&&d.status==='interview')||w.documents.find(d=>d.included&&d.origin==='interview'&&d.status==='pending');if(d){const q=getCompletion(w,d.id).reasons.find(r=>r.questionId);openDoc(d,true,q?.questionId);return}}setView(next)}
+ function activate(x:Workspace){go({view:'checklist',projectId:x.project.id});setError('')}
+ function rememberDoc(d:Document){setResumeDocs(prev=>prev[d.projectId]===d.id?prev:{...prev,[d.projectId]:d.id})}
+ function openDoc(d:Document,interview=false,q?:string){rememberDoc(d);if(d.origin==='interview'&&d.templateSnapshot.questions.length&&(interview||d.status==='pending'||d.status==='interview'))go({view:'interview',projectId:d.projectId,docId:d.id,questionId:q??d.templateSnapshot.questions[0]?.id});else reviewDoc(d)}
+ function reviewDoc(d:Document){rememberDoc(d);go({view:'review',projectId:d.projectId,docId:d.id})}
+ function focus(id?:string){if(w)go({view:'decisions',projectId:w.project.id,decisionId:id})}
+ function finish(d:Document){if(!w)return;const c=getCompletion(w,d.id);const q=c.reasons.find(r=>r.code==='unanswered-question'||r.code==='uncommitted-answer');const linked=c.reasons.find(r=>r.code==='open-decision');if(q)openDoc(d,true,q.questionId);else if(linked){focus(linked.decisionId)}else openDoc(d,d.origin==='interview'&&!d.markdown)}
+ function navigate(next:View){setError('');if(doc)rememberDoc(doc);if(next==='interview'&&w){const d=w.documents.find(d=>d.id===(docId||resumeDocs[w.project.id])&&d.included&&d.origin==='interview')||w.documents.find(d=>d.included&&d.origin==='interview'&&d.status==='interview')||w.documents.find(d=>d.included&&d.origin==='interview'&&d.status==='pending');if(d){const q=getCompletion(w,d.id).reasons.find(r=>r.questionId);openDoc(d,true,q?.questionId);return}}if(next==='projects'||!w)go({view:'projects',projectId:w?.project.id});else if(next==='decisions')focus();else if(next==='interview'||next==='review')go({view:'documents',projectId:w.project.id});else go({view:next,projectId:w.project.id})}
  function toggleTemplate(t:TemplateSnapshot){if(!w)return;const d=w.documents.find(d=>d.templateId===t.id);safe(()=>update(d?d.included?removeDocument(w,d.id):restoreDocument(w,d.id):createDocument(w,t)))}
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!modal)return;const data=new FormData(e.currentTarget),str=(k:string)=>String(data.get(k)||'')
  if(safe(()=>{
   if(modal.kind==='project'){
-   if(modal.item){update(renameProject(modal.item,str('name'),str('description')))}
+   if(modal.item){if(!w||w.project.id!==modal.item.project.id||w.project.revision!==modal.item.project.revision)throw Error('Project changed while this form was open. Reopen the form to edit the latest version.');update(renameProject(w,str('name'),str('description')))}
    else{const x=makeProject(str('name'),str('description'),str('preset'));repository.create(x);refresh();activate(x)}
   }else if(modal.kind==='delete-project'){
-   repository.delete(modal.item.project.id,true);refresh();const next=repository.list()[0];if(next)activate(next);else{setActive('');setView('projects')}
+   if(repository.read(modal.item.project.id).project.revision!==modal.item.project.revision)throw Error('Project changed while this confirmation was open. Reopen the confirmation.');repository.delete(modal.item.project.id,true);refresh();const next=repository.list()[0];if(next)activate(next);else go({view:'projects'})
   }else{if(!w)throw new Error('Select a project first')
    if(modal.kind==='decision'){
     const linked=modal.item?.source==='interview'?modal.item.documentId:str('document')||null
@@ -79,11 +91,11 @@ export function App(){
     else{const next=addCustomTemplate(w,fields),t=next.customTemplates.at(-1)!;update(createDocument(next,customSnapshot(t)))}
    }else if(modal.kind==='delete-template'){update(deleteCustomTemplate(w,modal.item.id))}
   }
-  setToast('Changes saved for this session')
+  setToast(persistent?'Changes queued for local save':'Changes saved for this session')
  }))closeModal()
  }
  async function importBackup(file:File){setError('');if(file.size>10*1024*1024)return setError('Backup is larger than 10 MiB');const raw=await file.text(),r=normalizeLegacy(raw,repository.importedFingerprints());if(!r.ok){setError(r.error);setRecoverRaw(r.raw);return}if(safe(()=>{repository.importWorkspaces(r.workspaces,r.fingerprint);refresh();activate(r.workspaces[0]!);setToast(r.warnings.length?'Workspace imported with review warnings':'Workspace imported')})){setRecoverRaw('')}}
- async function importMarkdown(file:File){if(!w)return;if(file.size>1_000_000){setError('Markdown is larger than 1 MB');return}try{const contents=await file.text();const name=file.name.replace(/\.md$/i,'')||'Imported document',next=createDocument(w,{id:'import-'+crypto.randomUUID(),title:name,filename:file.name,revision:0,questions:[]},{markdown:contents});update(next);const d=next.documents.at(-1)!;setDocId(d.id);setView('review');setToast('Imported. Review the original content before approval.');setError('')}catch(e){setError(showError(e))}}
+ async function importMarkdown(file:File){if(!w)return;if(file.size>1_000_000){setError('Markdown is larger than 1 MB');return}try{const contents=await file.text();const name=file.name.replace(/\.md$/i,'')||'Imported document',next=createDocument(w,{id:'import-'+crypto.randomUUID(),title:name,filename:file.name,revision:0,questions:[]},{markdown:contents});update(next);const d=next.documents.at(-1)!;reviewDoc(d);setToast('Imported. Review the original content before approval.');setError('')}catch(e){setError(showError(e))}}
  const included=w?.documents.filter(d=>d.included).sort((a,b)=>a.position-b.position)||[]
  const docs=w?included.map(d=>({...d,eligible:getCompletion(w,d.id).eligible})):[]
  const downloadable=selectExportable(docs,w?.exportExcludedIds||[])
@@ -91,43 +103,33 @@ export function App(){
  const complete=docs.filter(d=>d.eligible).length
  const openDecisions=w?.decisions.filter(d=>d.state==='open').length||0
  const doc=w?.documents.find(d=>d.id===docId)
- async function downloadZip(){if(!w||busy)return;setBusy(true);try{const current=repository.read(w.project.id),eligible=current.documents.filter(d=>d.included).map(d=>({...d,eligible:getCompletion(current,d.id).eligible})),zip=await createZip(eligible,current.exportExcludedIds);triggerDownload(defaultName(current)+'-documents.zip',new Blob([new Uint8Array(zip)],{type:'application/zip'}));setToast('ZIP downloaded')}catch(e){setError(showError(e))}finally{setBusy(false)}}
+ async function downloadZip(){if(!w||busy)return;setBusy(true);try{if(persistent)await persistent.flush();const current=repository.read(w.project.id),eligible=current.documents.filter(d=>d.included).map(d=>({...d,eligible:getCompletion(current,d.id).eligible})),zip=await createZip(eligible,current.exportExcludedIds);triggerDownload(defaultName(current)+'-documents.zip',new Blob([new Uint8Array(zip)],{type:'application/zip'}));setToast('ZIP downloaded')}catch(e){setError(showError(e))}finally{setBusy(false)}}
  function exportToggle(id:string,checked:boolean){if(!w)return;const eligible=docs.find(d=>d.id===id)?.eligible;if(!eligible)return;safe(()=>update(setExportExcluded(w,checked?w.exportExcludedIds.filter(x=>x!==id):[...w.exportExcludedIds,id])))}
  function customField(i:number,key:'title'|'prompt'|'example',value:string){setQuestions(qs=>qs.map((q,j)=>i===j?{...q,[key]:value}:q))}
  function moveQuestion(i:number,delta:number){setQuestions(qs=>{const j=i+delta;if(j<0||j>=qs.length)return qs;const next=[...qs];[next[i],next[j]]=[next[j],next[i]];return next})}
  const dialogTitle=modal?.kind==='project'?(modal.item?'Edit project':'New project'):modal?.kind==='decision'?(modal.item?'Edit decision':'New decision'):modal?.kind==='custom'?(modal.item?'Edit custom template':'New custom template'):modal?.kind==='delete-project'?'Delete project?':modal?.kind==='delete-decision'?'Delete decision?':'Delete custom template?'
  return <div className="studio-shell" data-theme={theme} data-accent={accent} data-density={density}>
-  <header className="topbar"><div className="wordmark"><span className="brand-mark">A</span> arcwrit <span>studio</span><small> F1</small></div><div className="header-actions"><button aria-label="Projects" onClick={()=>navigate('projects')} title="Projects">Projects</button><button onClick={()=>navigate('decisions')} title="Decisions" aria-label="Project decisions">Decisions</button><button onClick={()=>navigate('settings')} title="Settings">Settings</button></div></header>
-  <div className="harness-notice">Phase 1 verification workspace · Changes are held in memory during this session. Offline storage and routing are later phases.</div>
+  <div className="harness-notice" role="status">{persistent?(persistent.state==='saved'?'Saved on this device':persistent.state==='saving'?'Saving on this device…':persistent.error):'Session preview · Changes reset on reload.'}{persistent&&(persistent.state==='conflict'||persistent.state==='error')&&<><button onClick={()=>{if(w)triggerDownload(defaultName(w)+'-unsaved.json',new Blob([serializeBackup(w)],{type:'application/json'}))}}>Download current draft</button><button onClick={()=>{if(window.confirm('Reload saved version? Download unsaved work first.'))void persistent.reload().catch(e=>setError(showError(e)))}}>Reload latest</button>{persistent.state==='conflict'&&<button onClick={()=>{if(window.confirm('Overwrite changed Markdown only? Other unsaved edits require a backup.'))void persistent.overwriteMarkdown().catch(e=>setError(showError(e)))}}>Overwrite Markdown</button>}</>}</div>
+  <Dialog.Root open={contextOpen} onOpenChange={setContextOpen}>
   <div className="workspace-board">
-   <aside aria-label="Project navigation" className="sidebar">
-    <button className="project-switch" onClick={()=>navigate('projects')}>{w?.project.name||'Choose project'}</button>
-    <small>PROJECT FLOW</small>
-    {BUTTONS.map(name=><button key={name} className={view===VIEWS[name]||(view==='review'&&name==='Documents')?'active':''} onClick={()=>navigate(VIEWS[name])}>{name}</button>)}
-    <small>WORKSPACE</small><button onClick={()=>navigate('decisions')}>Decisions</button>
-    <small>DOCUMENTS</small>
-    {included.map(d=><button key={d.id} onClick={()=>openDoc(d)} className={docId===d.id?'active':''}>{d.filename}<span>{d.status==='approved'?'✓':''}</span></button>)}
-   </aside>
+   <Sidebar w={w} view={view} included={included} docId={docId} navigate={navigate} openDoc={openDoc}/>
+   <Header navigate={navigate} w={w} view={view}/>
    <main className="main">
+    <WorkflowSteps view={view}/>
     {error&&!modal&&<div className="error" role="alert">{error}{recoverRaw&&<button onClick={()=>triggerDownload('arcwrit-recovery.json',new Blob([recoverRaw],{type:'application/json'}))}>Download original backup</button>}</div>}
-    {view==='projects'||!w?<Page title="Projects" description="A separate workspace for every idea."><div className="row"><button className="primary" onClick={()=>showModal({kind:'project'})}>New project</button><label className="file-button">Import backup<input type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)void importBackup(f);e.target.value=''}}/></label></div><div className="entries">{projects.map(x=><article className="entry" key={x.project.id}><div><h3>{x.project.name}</h3><p>{x.project.description}</p>{x.project.isDemo&&<small>Demo project</small>}</div><div className="row"><button onClick={()=>activate(x)}>Open</button><button onClick={()=>{activate(x);showModal({kind:'project',item:x})}}>Edit</button><button onClick={()=>showModal({kind:'delete-project',item:x})}>Delete</button></div></article>)}</div></Page>:
-    view==='checklist'?<Page title="Choose your documents" description="Start with essentials. Add only what your project needs.">
-     {w.project.isDemo&&<div className="demo-label">Demo project <button onClick={()=>showModal({kind:'project'})}>Create your own</button></div>}
-     <div className="summary"><strong>{included.length} selected</strong><span>{catalog.length} templates available</span><button className="primary" onClick={()=>navigate('interview')} disabled={!included.length}>Start interview</button></div>
-     <div className="row filter"><div className="segmented">{([['core','Essentials'],['extra','Additional'],['all','All']] as const).map(([k,v])=><button key={k} aria-pressed={filter===k} onClick={()=>setFilter(k)}>{v}</button>)}</div><input aria-label="Search templates" placeholder="Find a template…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-     {['Discovery','Product & experience','Engineering','Quality & delivery','Agent & project context'].map((label,i)=>{const items=catalog.filter(t=>t.group===i&&(filter==='all'||(filter==='core'?t.core:!t.core))&&(t.file+' '+t.name+' '+t.desc).toLowerCase().includes(query.toLowerCase()));return items.length>0&&<section key={i}><h2 className="group-title">{label}</h2><div className="entries">{items.map(t=><label key={t.key} className="check-row"><input type="checkbox" aria-label={'Include '+t.file} checked={included.some(d=>d.templateId===t.key)} onChange={()=>toggleTemplate(snapshot(t))}/><span><strong>{t.name}</strong><code>{t.file}</code><small>{t.desc}</small></span></label>)}</div></section>})}
-     <h2 className="group-title">Custom templates</h2><div className="entries">{w.customTemplates.map(t=><article className="entry" key={t.id}><label className="row"><input type="checkbox" checked={included.some(d=>d.templateId===t.id)} onChange={()=>toggleTemplate(customSnapshot(t))} aria-label={'Include '+t.filename}/><span>{t.title} <code>{t.filename}</code></span></label><div className="row"><button onClick={()=>showModal({kind:'custom',item:t})}>Edit</button><button onClick={()=>showModal({kind:'delete-template',item:t})}>Delete</button></div></article>)}</div><button onClick={()=>showModal({kind:'custom'})}>Add custom template</button>
-     </Page>:
-    view==='interview'&&doc?<InterviewPanel key={doc.id+':'+(questionId||'')} workspace={w} documentId={doc.id} questionId={questionId} onChange={update} onReview={()=>setView('review')}/>:
-    view==='review'&&doc?<DocumentEditor key={doc.id} workspace={w} documentId={doc.id} onChange={update} onInterview={q=>openDoc(doc,true,q)} onDecision={id=>{setFocusDecision(id);setView('decisions')}}/>:
-    view==='documents'||view==='interview'||view==='review'?<Page title="Documents" description="Resume interviews, review Markdown or import an existing document."><label className="file-button">Import Markdown<input type="file" accept=".md,.markdown,text/markdown" onChange={e=>{const f=e.target.files?.[0];if(f)void importMarkdown(f);e.target.value=''}}/></label><div className="entries">{included.map((d,i)=><article className="entry" key={d.id}><div><strong>{d.title}</strong><code>{d.filename}</code><small>{showStatus(d)}</small></div><div className="row"><button onClick={()=>openDoc(d)}>Open</button><button disabled={i===0} onClick={()=>safe(()=>update(reorderDocument(w,d.id,-1)))} aria-label={'Move '+d.filename+' up'}>↑</button><button disabled={i===included.length-1} onClick={()=>safe(()=>update(reorderDocument(w,d.id,1)))} aria-label={'Move '+d.filename+' down'}>↓</button><button onClick={()=>safe(()=>update(removeDocument(w,d.id)))}>Skip</button></div></article>)}</div><h2 className="group-title">Skipped documents</h2>{w.documents.filter(d=>!d.included).map(d=><article className="entry" key={d.id}><span>{d.filename}</span><button onClick={()=>safe(()=>update(restoreDocument(w,d.id)))}>Restore</button></article>)}</Page>:
-    view==='decisions'?<Page title="Decisions" description="Open linked decisions block completion until resolved."><button className="primary" onClick={()=>showModal({kind:'decision'})}>New decision</button><div className="entries">{w.decisions.map(d=><article className={'entry decision '+(focusDecision===d.id?'highlight':'')} key={d.id}><div><small>{d.state} · {d.source}</small><h3>{d.title}</h3><p>{d.detail}</p><small>{w.documents.find(x=>x.id===d.documentId)?.filename||'Project-wide'}</small></div><div className="row"><button onClick={()=>showModal({kind:'decision',item:d})}>Edit</button><button onClick={()=>showModal({kind:'delete-decision',item:d})}>Delete</button>{d.source==='manual'&&d.documentId&&<button onClick={()=>safe(()=>update(unlinkDecision(w,d.id)))}>Unlink</button>}{d.state==='open'?<button onClick={()=>{if(d.source==='interview'&&d.documentId){const linked=w.documents.find(x=>x.id===d.documentId);if(linked)openDoc(linked,true,d.questionId??undefined)}else safe(()=>update(setDecisionState(w,d.id,'resolved')))}}>Resolve</button>:<><button onClick={()=>safe(()=>update(setDecisionState(w,d.id,'open')))}>Reopen</button>{d.state==='resolved'&&<button onClick={()=>safe(()=>update(setDecisionState(w,d.id,'approved')))}>Approve decision</button>}</>}</div></article>)}</div></Page>:
-    view==='export'?<Page title="Export documents" description="Only complete, approved documents can be selected."><div className="summary"><strong>{complete} / {included.length} complete</strong><span>{selected} selected</span><progress aria-label="Readiness" max={included.length||1} value={complete}/><button className="primary" disabled={!selected||busy} onClick={()=>void downloadZip()}>Download ZIP</button></div>{downloadable.some(d=>detectSecretWarnings(d.markdown).length>0)&&<p className="warning" role="status">Possible credential patterns in selected files. Review before sharing. Export is not blocked.</p>}<div className="entries">{docs.map(d=><article className="entry" key={d.id}><label className="row"><input type="checkbox" aria-label={'Export '+d.filename} disabled={!d.eligible} checked={d.eligible&&!w.exportExcludedIds.includes(d.id)} onChange={e=>exportToggle(d.id,e.target.checked)}/><span><strong>{d.title}</strong><code>{d.filename}</code><small>{d.eligible?'Complete and approved':getCompletion(w,d.id).reasons[0]?.message}</small></span></label>{!d.eligible&&<button onClick={()=>finish(d)}>Complete</button>}</article>)}</div></Page>:
-    <Page title="Settings" description="Personalize the workspace. Backup JSON retains editable project data."><div className="settings-list"><label className="field">Theme<select value={theme} onChange={e=>setTheme(e.target.value)}><option>light</option><option>dark</option></select></label><label className="field">Accent<select value={accent} onChange={e=>setAccent(e.target.value)}><option>green</option><option>indigo</option><option>terracotta</option></select></label><label className="field">Density<select value={density} onChange={e=>setDensity(e.target.value)}><option>comfortable</option><option>compact</option></select></label></div><button onClick={()=>triggerDownload(defaultName(w)+'-workspace.json',new Blob([serializeBackup(w)],{type:'application/json'}))}>Backup workspace JSON</button></Page>}
+    {view==='projects'||!w?<ProjectsPage projects={projects} showModal={showModal} importBackup={importBackup} activate={activate}/>:
+    view==='checklist'?<ChecklistPage w={w} included={included} showModal={showModal} navigate={navigate} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} toggleTemplate={toggleTemplate}/>:
+    view==='interview'&&doc?<InterviewPanel key={doc.id+':'+(questionId||'')} workspace={w} documentId={doc.id} questionId={questionId} onChange={update} onQuestionChange={q=>openDoc(doc,true,q)} onReview={()=>reviewDoc(doc)}/>:
+    view==='review'&&doc?<DocumentEditor key={doc.id} workspace={w} documentId={doc.id} onChange={update} onInterview={q=>openDoc(doc,true,q)} onDecision={focus}/>:
+    view==='documents'||view==='interview'||view==='review'?<DocumentsPage w={w} included={included} importMarkdown={importMarkdown} openDoc={openDoc} safe={safe} update={update}/>:
+    view==='decisions'?<DecisionsPage w={w} focusDecision={focusDecision} showModal={showModal} safe={safe} update={update} openDoc={openDoc}/>:
+    view==='export'?<ExportPage w={w} complete={complete} included={included} selected={selected} busy={busy} downloadZip={downloadZip} downloadable={downloadable} docs={docs} exportToggle={exportToggle} finish={finish}/>:
+    <SettingsPage theme={theme} setTheme={setTheme} accent={accent} setAccent={setAccent} density={density} setDensity={setDensity} backup={()=>triggerDownload(defaultName(w)+'-workspace.json',new Blob([serializeBackup(w)],{type:'application/json'}))}/>}
    </main>
-   <aside aria-label="Project readiness" className="inspector"><h2>Project readiness</h2><strong className="metric">{included.length?Math.round(complete/included.length*100):0}%</strong><small>{complete} of {included.length} complete</small><progress aria-label="Project readiness" max={included.length||1} value={complete}/><h3>Decisions</h3><p>{openDecisions} open</p><button onClick={()=>navigate('decisions')}>Decision log</button><h3>Checklist</h3>{included.map(d=><button key={d.id} onClick={()=>openDoc(d)}>{d.filename}<small>{showStatus(d)}</small></button>)}</aside>
+   <Inspector w={w} doc={doc} included={included} complete={complete} openDecisions={openDecisions} navigate={v=>{setContextOpen(false);navigate(v)}} openDoc={d=>{setContextOpen(false);openDoc(d)}} theme={theme} accent={accent} density={density}/>
   </div>
-  <nav className="mobile-nav" aria-label="Project flow">{BUTTONS.map(name=><button key={name} aria-current={view===VIEWS[name]||(view==='review'&&name==='Documents')?'page':undefined} onClick={()=>navigate(VIEWS[name])}>{name}</button>)}</nav>
+  </Dialog.Root>
+  <MobileNav view={view} navigate={navigate}/>
   <div className="toast" role="status" aria-live="polite">{toast}</div>
   <Dialog.Root open={!!modal} onOpenChange={open=>{if(!open)closeModal()}}>
   {modal&&<Dialog.Portal><Dialog.Overlay className="studio-dialog-overlay"/><Dialog.Content className="studio-dialog"><Dialog.Title>{dialogTitle}</Dialog.Title><Dialog.Description>{modal.kind.startsWith('delete')?'This action cannot be undone.':'Complete the fields. Nothing is auto-approved.'}</Dialog.Description>

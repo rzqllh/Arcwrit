@@ -139,10 +139,12 @@ function migrateProject(input:unknown,namespace:string,warnings:string[]):Worksp
       if(answer.kind==='answer'){
         committed={kind:'answered',text:nonempty(answer.text,'Interview answer text'),reason:optionalString(answer.reason,'Interview rationale')}
       }else if(answer.kind==='deferred'){
-        committed={kind:'deferred',text:optionalString(answer.text,'Deferred answer text'),reason:optionalString(answer.reason,'Deferred rationale')}
+        committed={kind:'deferred',text:'',reason:''}
         decisions.push({id:uuid(namespace+'/deferred/'+position+'/'+index),projectId,documentId:docId,questionId:q.id,source:'interview',title:q.title,detail:q.prompt,state:'open',revision:0,updatedAt:timestamp})
       }else fail('Unknown interview answer kind')
-      answers.push({documentId:docId,questionId:q.id,committed,draftText:committed.text,draftReason:committed.reason,draftDirty:false,revision:0})
+      const draftText=committed.kind==='deferred'?optionalString(answer.text,'Deferred answer text'):committed.text
+      const draftReason=committed.kind==='deferred'?optionalString(answer.reason,'Deferred rationale'):committed.reason
+      answers.push({documentId:docId,questionId:q.id,committed,draftText,draftReason,draftDirty:draftText!==committed.text||draftReason!==committed.reason,revision:0})
     })
     const actualOrigin=isImported?'imported':'interview'
     const status=markdown.trim()?'draft':oldStatus==='interview'||entries.length?'interview':'pending'

@@ -68,3 +68,22 @@ jobs:
           npx --offline --yes --package="$package" rangkai status --scope project --agents codex | grep -F 'installed (v0.1.1)'
           npx --offline --yes --package="$package" rangkai remove --scope project --agents codex
           test ! -e .agents/rangkai-resources
+
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/studio
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

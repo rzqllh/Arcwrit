@@ -5,7 +5,8 @@ import { saveWithExpectedRevision } from '../domain/document'
 export class MemoryRepository {
  private readonly records = new Map<string,Workspace>()
  private readonly fingerprints = new Set<string>()
- constructor(initial:readonly Workspace[]=[]){for(const workspace of initial){const parsed=WorkspaceSchema.parse(workspace);if(this.records.has(parsed.project.id))throw new Error('Duplicate project identity');this.records.set(parsed.project.id,structuredClone(parsed))}}
+ constructor(initial:readonly Workspace[]=[],fingerprints:readonly string[]=[]){for(const workspace of initial){const parsed=WorkspaceSchema.parse(workspace);if(this.records.has(parsed.project.id))throw new Error('Duplicate project identity');this.records.set(parsed.project.id,structuredClone(parsed))}for(const f of fingerprints)this.fingerprints.add(f)}
+ protected replaceAll(records:readonly Workspace[],fingerprints:readonly string[]){this.records.clear();this.fingerprints.clear();for(const w of records)this.records.set(w.project.id,WorkspaceSchema.parse(w));for(const f of fingerprints)this.fingerprints.add(f)}
  list():Workspace[]{return Array.from(this.records.values(),v=>structuredClone(v))}
  read(id:string):Workspace{const w=this.records.get(id);if(!w)throw new Error('Project not found');return structuredClone(w)}
  save(next:Workspace,expectedRevision:number){const old=this.read(next.project.id);if(old.project.revision!==expectedRevision)throw new Error('Revision conflict: reload latest');const parsed=WorkspaceSchema.parse(next);this.records.set(next.project.id,structuredClone(parsed));return structuredClone(parsed)}

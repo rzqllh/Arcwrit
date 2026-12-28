@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe,it,expect,afterEach } from 'vitest'
+import { describe,it,expect,afterEach,beforeEach } from 'vitest'
 import { render,screen,within,fireEvent,cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { App } from './App'
-afterEach(cleanup)
+beforeEach(()=>window.history.replaceState(null,'','/'))
+afterEach(()=>{cleanup();window.history.replaceState(null,'','/')})
 describe('F1 workspace UI',()=>{
  it('shows the demo checklist and prevents incomplete exports',()=>{
   render(<App/>)
