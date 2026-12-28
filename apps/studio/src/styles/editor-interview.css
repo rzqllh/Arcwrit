@@ -1,0 +1,31 @@
+.studio-document{display:grid;gap:1rem;min-width:0;max-width:64rem}
+.studio-feature-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-width:0}
+.studio-feature-header h2{margin:.2rem 0;overflow-wrap:anywhere}
+.studio-eyebrow,.studio-help{font-size:.85rem;color:var(--muted-foreground,GrayText)}
+.studio-segmented,.studio-action-row,.studio-question-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.studio-segmented [data-state=active],.studio-question-nav [aria-current=step]{font-weight:700;box-shadow:inset 0 -2px currentColor}
+.studio-document button,.studio-dialog button{min-height:44px;min-width:44px;padding:.5rem .9rem;border:1px solid var(--border,GrayText);border-radius:.4rem;background:transparent;color:inherit;cursor:pointer}
+.studio-document button:disabled,.studio-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.studio-document .studio-primary,.studio-dialog .studio-primary{background:var(--primary,#315c51);color:var(--primary-foreground,white);border-color:transparent}
+.studio-document :focus-visible,.studio-dialog :focus-visible{outline:2px solid var(--ring,#458f82);outline-offset:3px}
+.studio-markdown{overflow-wrap:anywhere;min-height:12rem}
+.studio-markdown pre,.studio-markdown table{display:block;max-width:100%;overflow:auto}
+.studio-markdown th,.studio-markdown td{border:1px solid var(--border,GrayText);padding:.4rem}
+.studio-field{display:grid;gap:.35rem;margin:.75rem 0;font-weight:600}
+.studio-field textarea{width:100%;box-sizing:border-box;padding:.75rem;resize:vertical;min-height:80px;border:1px solid var(--border,GrayText);border-radius:.4rem;background:transparent;color:inherit;font:inherit;font-weight:400}
+.studio-field .studio-editor{min-height:18rem;font:400 .9rem/1.6 ui-monospace,monospace}
+.studio-review-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
+.studio-completion{padding:.75rem;border:1px solid var(--border,GrayText);border-radius:.4rem}
+.studio-completion li{margin-block:.5rem}
+.studio-document .studio-inline-button{border:0;text-decoration:underline;margin-inline-start:.5rem}
+.studio-revisions li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-block:.4rem}
+.studio-field-error{color:var(--destructive,#b94343);margin:0;min-height:1em}
+.studio-dialog-overlay{position:fixed;inset:0;background:#0007;z-index:50}
+.studio-dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 2rem),30rem);padding:1.4rem;background:var(--background,Canvas);color:var(--foreground,CanvasText);border:1px solid var(--border,GrayText);border-radius:.7rem;box-shadow:0 10px 30px #0003;z-index:51}
+.studio-prompt{font-weight:600;line-height:1.5}
+.studio-interview progress{width:100%;height:.45rem;accent-color:var(--primary,#315c51)}
+.studio-options{display:grid;gap:.5rem}
+.studio-options label{display:flex;align-items:center;gap:.75rem}
+.studio-options .studio-radio{display:grid;place-items:center;min-height:2rem;min-width:2rem;border-radius:50%;padding:0}
+.studio-example{border-inline-start:2px solid var(--border,GrayText);padding:.5rem .75rem}
+@media(max-width:520px){.studio-feature-header{align-items:flex-start}.studio-action-row>button{flex:1}.studio-dialog{padding:1rem}}

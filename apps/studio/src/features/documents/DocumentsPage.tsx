@@ -1,0 +1,8 @@
+import type { Workspace, Document } from '../../domain/schema'
+import type { Safe } from '../../app/contracts'
+import { reorderDocument, removeDocument, restoreDocument } from '../../domain/workspace'
+import { showStatus } from '../../app/ui'
+import { Page } from '../../app/ui'
+export function DocumentsPage({w,included,importMarkdown,openDoc,safe,update}:{w:Workspace;included:Document[];importMarkdown:(file:File)=>Promise<void>;openDoc:(d:Document)=>void;safe:Safe;update:(w:Workspace)=>void}){
+ return <Page title="Documents" description="Resume interviews, review Markdown or import an existing document."><label className="file-button">Import Markdown<input type="file" accept=".md,.markdown,text/markdown" onChange={e=>{const f=e.target.files?.[0];if(f)void importMarkdown(f);e.target.value=''}}/></label><div className="entries">{included.map((d,i)=><article className="entry" key={d.id}><div><strong>{d.title}</strong><code>{d.filename}</code><small>{showStatus(d)}</small></div><div className="row"><button onClick={()=>openDoc(d)}>Open</button><button disabled={i===0} onClick={()=>safe(()=>update(reorderDocument(w,d.id,-1)))} aria-label={'Move '+d.filename+' up'}>↑</button><button disabled={i===included.length-1} onClick={()=>safe(()=>update(reorderDocument(w,d.id,1)))} aria-label={'Move '+d.filename+' down'}>↓</button><button onClick={()=>safe(()=>update(removeDocument(w,d.id)))}>Skip</button></div></article>)}</div><h2 className="group-title">Skipped documents</h2>{w.documents.filter(d=>!d.included).map(d=><article className="entry" key={d.id}><span>{d.filename}</span><button onClick={()=>safe(()=>update(restoreDocument(w,d.id)))}>Restore</button></article>)}</Page>
+}
