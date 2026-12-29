@@ -97,6 +97,34 @@ def test_desktop(browser, width):
     print(f"PASS desktop {width}px: desktop navigation and context presentation")
 
 
+def test_motion(browser, width, reduced):
+    context = browser.new_context(viewport={"width": width, "height": 812}, reduced_motion=reduced)
+    page = context.new_page()
+    page.goto(URL)
+    expect(page.get_by_role("heading", name="Choose your documents")).to_be_visible()
+    trigger = page.get_by_role("button", name="Open project context")
+    trigger.focus()
+    page.keyboard.press("Enter")
+    sheet = page.get_by_role("dialog", name="Project context")
+    expect(sheet).to_be_visible()
+    expected = "none" if reduced == "reduce" else ("context-sheet-enter" if width <= 800 else "context-panel-enter")
+    assert sheet.evaluate("el => getComputedStyle(el).animationName") == expected
+    overlay = page.locator(".studio-dialog-overlay")
+    assert overlay.evaluate("el => getComputedStyle(el).animationName") == ("none" if reduced == "reduce" else "studio-dialog-enter")
+    page.keyboard.press("Escape")
+    expect(sheet).not_to_be_visible()
+    expect(trigger).to_be_focused()
+    page.get_by_role("button", name="Add custom template").click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_visible()
+    assert dialog.evaluate("el => getComputedStyle(el).animationName") == ("none" if reduced == "reduce" else "studio-dialog-enter")
+    page.keyboard.press("Escape")
+    expect(dialog).not_to_be_visible()
+    no_overflow(page)
+    context.close()
+    print(f"PASS motion {width}px {reduced}: sheet and dialog entrance, overlay, keyboard focus, no overflow")
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
@@ -104,4 +132,7 @@ if __name__ == "__main__":
             test_mobile(browser, width)
         for width in (801, 1100, 1440):
             test_desktop(browser, width)
+        for width in (390, 1000):
+            for reduced in ("no-preference", "reduce"):
+                test_motion(browser, width, reduced)
         browser.close()

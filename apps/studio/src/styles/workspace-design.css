@@ -52,3 +52,14 @@
  @media(prefers-reduced-motion:no-preference){.studio-context-sheet[data-state=open]{animation:context-sheet-enter .18s ease-out}}
 }
 @keyframes context-sheet-enter{from{translate:0 24px;opacity:.4}to{translate:0 0;opacity:1}}
+
+/* Feedback is tied to real workflow state, not page motion. */
+@media(prefers-reduced-motion:no-preference){
+ .studio-shell .workflow-steps li,.studio-shell .document-status,.studio-shell .check-row{transition:background-color .16s ease,color .16s ease}
+ .studio-dialog:not(.studio-context-sheet) button,.studio-shell .file-button{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+ .studio-dialog-overlay[data-state=open],.studio-dialog:not(.studio-context-sheet)[data-state=open]{animation:studio-dialog-enter .14s ease-out}
+ @media(min-width:801px){.studio-context-sheet[data-state=open]{animation:context-panel-enter .18s ease-out}}
+}
+@keyframes studio-dialog-enter{from{opacity:0}to{opacity:1}}
+@keyframes context-panel-enter{from{translate:12px 0;opacity:.4}to{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:reduce){.studio-shell button:active:not(:disabled){transform:none}}
