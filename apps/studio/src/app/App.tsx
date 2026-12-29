@@ -126,7 +126,7 @@ export function App({persistent}:{persistent?:DurableRepository}={}){
     view==='export'?<ExportPage w={w} complete={complete} included={included} selected={selected} busy={busy} downloadZip={downloadZip} downloadable={downloadable} docs={docs} exportToggle={exportToggle} finish={finish}/>:
     <SettingsPage theme={theme} setTheme={setTheme} accent={accent} setAccent={setAccent} density={density} setDensity={setDensity} backup={()=>triggerDownload(defaultName(w)+'-workspace.json',new Blob([serializeBackup(w)],{type:'application/json'}))}/>}
    </main>
-   <Inspector w={w} doc={doc} included={included} complete={complete} openDecisions={openDecisions} navigate={v=>{setContextOpen(false);navigate(v)}} openDoc={d=>{setContextOpen(false);openDoc(d)}} theme={theme} accent={accent} density={density}/>
+   <Inspector w={w} doc={doc} included={included} complete={complete} openDecisions={openDecisions} navigate={v=>{setContextOpen(false);navigate(v)}} openDoc={d=>{setContextOpen(false);openDoc(d)}} onDismiss={()=>setContextOpen(false)} theme={theme} accent={accent} density={density}/>
   </div>
   </Dialog.Root>
   <MobileNav view={view} navigate={navigate}/>
