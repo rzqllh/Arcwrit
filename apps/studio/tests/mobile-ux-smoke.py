@@ -6,7 +6,8 @@ URL = os.environ.get("STUDIO_SMOKE_URL", "http://127.0.0.1:4175/")
 
 
 def no_overflow(page):
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), page.viewport_size
+    sizes = page.evaluate("({scroll:document.documentElement.scrollWidth,layout:document.documentElement.clientWidth,viewport:innerWidth})")
+    assert sizes["scroll"] <= sizes["layout"] + 1 and sizes["viewport"] <= page.viewport_size["width"] + 1, sizes
 
 
 def touch_drag(page, handle, dx, dy):
@@ -98,7 +99,7 @@ def test_desktop(browser, width):
 
 if __name__ == "__main__":
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium"), args=["--no-sandbox"])
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
         for width in (320, 390, 768):
             test_mobile(browser, width)
         for width in (801, 1100, 1440):
