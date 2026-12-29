@@ -87,3 +87,23 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Install Studio browser acceptance prerequisites
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arcwrit-studio-venv"
+          "$RUNNER_TEMP/arcwrit-studio-venv/bin/python" -m pip install --only-binary=:all: playwright==1.62.0
+          "$RUNNER_TEMP/arcwrit-studio-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Verify Studio mobile and hostile local-first acceptance
+        shell: bash
+        env:
+          STUDIO_SMOKE_URL: http://127.0.0.1:4175/
+        run: |
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/studio-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$STUDIO_SMOKE_URL" > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --show-error "$STUDIO_SMOKE_URL" > /dev/null
+          "$RUNNER_TEMP/arcwrit-studio-venv/bin/python" tests/mobile-ux-smoke.py
+          "$RUNNER_TEMP/arcwrit-studio-venv/bin/python" tests/hostile-qa-smoke.py

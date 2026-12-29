@@ -1,5 +1,6 @@
 .studio-document{display:grid;gap:1rem;min-width:0;max-width:64rem}
 .studio-feature-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-width:0}
+.studio-feature-header>div{min-width:0;overflow-wrap:anywhere}
 .studio-feature-header h2{margin:.2rem 0;overflow-wrap:anywhere}
 .studio-eyebrow,.studio-help{font-size:.85rem;color:var(--muted-foreground,GrayText)}
 .studio-segmented,.studio-action-row,.studio-question-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}

@@ -26,3 +26,21 @@ describe('durable workspace transactions',()=>{
   }finally{await db.delete()}
  })
 })
+
+it('rolls back all earlier project writes and the import fingerprint when the later project conflicts',async()=>{
+ const db=new StudioDatabase(crypto.randomUUID())
+ try{
+  const a=createDocument(createWorkspace('Synthetic A','','lean'),tpl,{markdown:'A saved'})
+  const b=createDocument(createWorkspace('Synthetic B','','lean'),tpl,{markdown:'B saved'})
+  await db.commit([], [a,b], [])
+  const remoteB=editMarkdown(b,b.documents[0].id,'Another tab B')
+  await db.commit([a,b],[a,remoteB],[])
+  const nextA=editMarkdown(a,a.documents[0].id,'Must not survive rollback')
+  const nextB=editMarkdown(b,b.documents[0].id,'Stale B')
+  await expect(db.commit([a,b],[nextA,nextB],['stale-import'])).rejects.toThrow(/conflict/i)
+  const stored=await db.readAll()
+  expect(stored.find(w=>w.project.id===a.project.id)).toEqual(a)
+  expect(stored.find(w=>w.project.id===b.project.id)).toEqual(remoteB)
+  expect(await db.fingerprints()).not.toContain('stale-import')
+ }finally{await db.delete()}
+})
