@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef, useState, type TouchEvent} from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import {FileText, ListChecks, MessagesSquare, Download, PanelRightOpen, X, Search, CircleHelp, Check, FolderOpen, Settings2} from 'lucide-react'
 import type {Document, Workspace} from '../domain/schema'
@@ -29,9 +29,32 @@ export function WorkflowSteps({view}:{view:View}){
  return <ol className="workflow-steps" aria-label="Document flow">{steps.map(({label,view:step},i)=><li key={step} aria-current={active(view,step)?'step':undefined}><span>{i+1}.</span> {label==='Documents'?'Review':label}</li>)}</ol>
 }
 
-export function Inspector({w,doc,included,complete,openDecisions,navigate,openDoc,theme,accent,density}:{w?:Workspace;doc?:Document;included:Document[];complete:number;openDecisions:number;navigate:(v:View)=>void;openDoc:(d:Document)=>void;theme:string;accent:string;density:string}){
+export function Inspector({w,doc,included,complete,openDecisions,navigate,openDoc,onDismiss,theme,accent,density}:{w?:Workspace;doc?:Document;included:Document[];complete:number;openDecisions:number;navigate:(v:View)=>void;openDoc:(d:Document)=>void;onDismiss:()=>void;theme:string;accent:string;density:string}){
+ const sheet=useRef<HTMLDivElement>(null)
+ const gesture=useRef<{id:number;x:number;y:number}|null>(null)
+ const resetGesture=()=>{gesture.current=null;sheet.current?.style.removeProperty('--sheet-drag-offset')}
+ function startDrag(e:TouchEvent<HTMLDivElement>){
+  resetGesture()
+  if(e.touches.length!==1)return
+  const touch=e.touches[0]
+  gesture.current={id:touch.identifier,x:touch.clientX,y:touch.clientY}
+ }
+ function moveDrag(e:TouchEvent<HTMLDivElement>){
+  const start=gesture.current
+  const touch=e.touches[0]
+  if(!start||e.touches.length!==1||touch.identifier!==start.id){resetGesture();return}
+  const dy=touch.clientY-start.y,dx=Math.abs(touch.clientX-start.x)
+  sheet.current?.style.setProperty('--sheet-drag-offset',dy>dx?`${dy}px`:'0px')
+ }
+ function endDrag(e:TouchEvent<HTMLDivElement>){
+  const start=gesture.current
+  const touch=start&&Array.from(e.changedTouches).find(t=>t.identifier===start.id)
+  const dismiss=start&&touch&&touch.clientY-start.y>=80&&touch.clientY-start.y>1.5*Math.abs(touch.clientX-start.x)
+  resetGesture()
+  if(dismiss)onDismiss()
+ }
  const details=<><div className="inspector-heading"><div className="document-glyph">{(w?.project.name||'A').slice(0,1).toUpperCase()}</div><div><h2>{w?.project.name||'Workspace'}</h2><small>Project readiness</small></div></div><section><h3>Complete and approved</h3><strong className="metric">{complete} / {included.length}</strong><progress aria-label="Project readiness" max={included.length||1} value={complete}/><div className="context-detail"><span>Open decisions</span><strong>{openDecisions}</strong></div><button onClick={()=>navigate('decisions')}>Decision log</button></section><section><h3>Selected document</h3>{doc?<><strong>{doc.filename}</strong><p className="context-detail">{showStatus(doc)}</p></>:<p className="context-detail">Choose a document to start.</p>}</section><section><h3>Export boundary</h3><p className="context-detail">Explicit approval. Only complete and approved documents can be included.</p><button onClick={()=>navigate('export')}>Review export</button></section><section><h3>Checklist</h3>{included.map(d=><button key={d.id} onClick={()=>openDoc(d)}><span>{d.filename}</span><small>{showStatus(d)}</small></button>)}</section></>
- return <><aside aria-label="Project readiness" className="inspector">{details}</aside><Dialog.Portal><Dialog.Overlay className="studio-dialog-overlay"/><Dialog.Content className="studio-dialog studio-context-sheet studio-shell" data-theme={theme} data-accent={accent} data-density={density}><div className="context-sheet-title"><Dialog.Title>Project context</Dialog.Title><Dialog.Close asChild><button aria-label="Close project context"><X aria-hidden="true" size={20}/></button></Dialog.Close></div><Dialog.Description>Approval readiness, decisions and document shortcuts.</Dialog.Description>{details}</Dialog.Content></Dialog.Portal></>
+ return <><aside aria-label="Project readiness" className="inspector">{details}</aside><Dialog.Portal><Dialog.Overlay className="studio-dialog-overlay"/><Dialog.Content ref={sheet} className="studio-dialog studio-context-sheet studio-shell" data-theme={theme} data-accent={accent} data-density={density}><div className="context-sheet-grip" aria-hidden="true" onTouchStart={startDrag} onTouchMove={moveDrag} onTouchEnd={endDrag} onTouchCancel={resetGesture}/><div className="context-sheet-title"><Dialog.Title>Project context</Dialog.Title><Dialog.Close asChild><button aria-label="Close project context"><X aria-hidden="true" size={20}/></button></Dialog.Close></div><Dialog.Description>Approval readiness, decisions and document shortcuts.</Dialog.Description>{details}</Dialog.Content></Dialog.Portal></>
 }
 
 export function MobileNav({view,navigate}:{view:View;navigate:(v:View)=>void}){

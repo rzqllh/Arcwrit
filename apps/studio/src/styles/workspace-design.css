@@ -34,3 +34,21 @@
 
 /* Noninteractive status announcements must not intercept primary controls. */
 .toast{pointer-events:none}
+
+/* Only the read-only context drawer has a drag region; editable dialogs keep explicit dismissal. */
+.context-sheet-grip{display:none}
+@media(max-width:800px){
+ .studio-shell:not(.studio-context-sheet){padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+ .topbar{top:env(safe-area-inset-top)}
+ .topbar::before{content:'';position:absolute;inset-inline:0;bottom:100%;height:env(safe-area-inset-top);background:var(--background);pointer-events:none}
+ .document-items{scroll-snap-type:x proximity;scroll-padding-inline:3px}
+ .sidebar .document-item{scroll-snap-align:start}
+ .mobile-nav{padding-inline:calc(8px + env(safe-area-inset-left)) calc(8px + env(safe-area-inset-right))}
+ .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+ .file-button{min-height:44px}
+ .studio-dialog.studio-context-sheet{inset:auto 0 0;width:100%;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 16px));border-radius:18px 18px 0 0;padding:0 calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));transform:translateY(var(--sheet-drag-offset,0px));overscroll-behavior:contain}
+ .context-sheet-grip{display:grid;place-items:center;min-height:44px;touch-action:none;user-select:none;cursor:grab}
+ .context-sheet-grip::before{content:'';height:4px;width:36px;border-radius:999px;background:var(--muted-foreground);opacity:.45}
+ @media(prefers-reduced-motion:no-preference){.studio-context-sheet[data-state=open]{animation:context-sheet-enter .18s ease-out}}
+}
+@keyframes context-sheet-enter{from{translate:0 24px;opacity:.4}to{translate:0 0;opacity:1}}
